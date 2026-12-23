@@ -3,11 +3,12 @@ package com.rylanhurley.weddingportal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.rylanhurley.weddingportal.document.Audience;
 import com.rylanhurley.weddingportal.document.DocumentService;
+import com.rylanhurley.weddingportal.file.FileService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.task.TaskService;
+import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,8 @@ class PlannerWorkTest extends PortalTest {
 	PrivateNoteService notes;
 	@Autowired
 	DocumentService documents;
+	@Autowired
+	FileService files;
 	@Autowired
 	RequestMappingHandlerMapping requestMappingHandlerMapping;
 
@@ -86,6 +89,8 @@ class PlannerWorkTest extends PortalTest {
 		UUID document = published(Audience.EVERYONE, "secret plan");
 		tasks.add(wedding, "Pick a cake", null, true);
 		UUID task = tasks.of(wedding).getFirst().id();
+		UUID file = files.add(wedding, "budget.pdf", new byte[] { 1 });
+		files.share(wedding, file, Audience.EVERYONE);
 		int checked = 0;
 		for (var route : requestMappingHandlerMapping.getHandlerMethods().keySet()) {
 			for (String path : route.getPatternValues()) {
@@ -94,7 +99,8 @@ class PlannerWorkTest extends PortalTest {
 				}
 				for (var method : route.getMethodsCondition().getMethods()) {
 					String url = path.replace("{weddingId}", wedding.toString())
-							.replace("{documentId}", document.toString()).replace("{taskId}", task.toString());
+							.replace("{documentId}", document.toString()).replace("{taskId}", task.toString())
+							.replace("{fileId}", file.toString());
 					assertThat(url).as("this test must know every id in %s", path).doesNotContain("{");
 					mvc.perform(request(HttpMethod.valueOf(method.name()), url).with(as(priya)).with(csrf())
 							.param("done", "true").param("version", "1").param("name", "Priya"))
@@ -103,7 +109,7 @@ class PlannerWorkTest extends PortalTest {
 				}
 			}
 		}
-		assertThat(checked).isGreaterThanOrEqualTo(4);
+		assertThat(checked).isGreaterThanOrEqualTo(5);
 		assertThat(tasks.of(wedding).getFirst().done()).isFalse();
 		assertThat(documents.agreements(document)).isEmpty();
 	}

@@ -3,6 +3,8 @@ package com.rylanhurley.weddingportal.document;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.rylanhurley.weddingportal.wedding.Audience;
+
 /**
  * A document with its newest published version. Version, body and date are null until it is first published.
  * Dates are in the planner's time zone.

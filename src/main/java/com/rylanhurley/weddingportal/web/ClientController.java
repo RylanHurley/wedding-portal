@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.document.Document;
 import com.rylanhurley.weddingportal.document.DocumentService;
+import com.rylanhurley.weddingportal.file.FileService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.MemberService;
@@ -30,12 +31,15 @@ class ClientController {
 	private final MemberService members;
 	private final TaskService tasks;
 	private final DocumentService documents;
+	private final FileService files;
 	private final PortalProperties portal;
 
-	ClientController(MemberService members, TaskService tasks, DocumentService documents, PortalProperties portal) {
+	ClientController(MemberService members, TaskService tasks, DocumentService documents, FileService files,
+			PortalProperties portal) {
 		this.members = members;
 		this.tasks = tasks;
 		this.documents = documents;
+		this.files = files;
 		this.portal = portal;
 	}
 
@@ -56,6 +60,7 @@ class ClientController {
 		model.addAttribute("wedding", membership.getWedding());
 		model.addAttribute("role", membership.getRole());
 		model.addAttribute("documents", documents.visibleTo(membership.getRole(), weddingId));
+		model.addAttribute("files", files.visibleTo(membership.getRole(), weddingId));
 		model.addAttribute("tasks", membership.getRole() == Role.COUPLE ? tasks.forCouple(weddingId) : List.of());
 		model.addAttribute("today", portal.today());
 		return "client/wedding";

@@ -8,7 +8,7 @@
 	<h1 th:text="${wedding.name}">Names</h1>
 	<p th:text="${wedding.weddingDate == null ? 'No date yet' : #temporals.format(wedding.weddingDate, 'EEEE, MMMM d, yyyy')}">Date</p>
 
-	<nav class="jump"><a href="#todo">To do</a><a href="#documents">Documents</a><a href="#notes">Private notes</a><a href="#people">People</a></nav>
+	<nav class="jump"><a href="#todo">To do</a><a href="#documents">Documents</a><a href="#files">Files</a><a href="#notes">Private notes</a><a href="#people">People</a></nav>
 
 	<section id="todo">
 		<h2>To do</h2>
@@ -47,6 +47,35 @@
 		<form th:action="@{/planner/weddings/{w}/documents(w=${wedding.id})}" method="post" class="line two">
 			<div><label for="document">New document</label><input id="document" name="title" placeholder="Timeline" maxlength="200" required></div>
 			<button>Create</button>
+		</form>
+	</section>
+
+	<section id="files">
+		<h2>Files</h2>
+		<p th:if="${fileNotice}" class="notice" role="status" th:text="${fileNotice}">Uploaded</p>
+		<p th:if="${fileProblem}" class="problem" role="alert" th:text="${fileProblem}">Too big</p>
+		<ul class="rows files">
+			<li th:each="file : ${files}">
+				<div class="who">
+					<a th:href="@{/planner/weddings/{w}/files/{f}(w=${wedding.id},f=${file.id})}" th:text="${file.name}">Mood board.png</a>
+					<span th:text="|${file.readableSize()}, ${#temporals.format(file.uploadedAt, 'MMM d')}|">2 MB</span>
+				</div>
+				<form th:action="@{/planner/weddings/{w}/files/{f}/share(w=${wedding.id},f=${file.id})}" method="post" class="share">
+					<select name="audience" th:aria-label="|Who can see ${file.name}|"><option th:each="a : ${audiences}" th:value="${a.name()}" th:text="${a.label}" th:selected="${a == file.audience}">The couple</option></select>
+					<button class="second">Save</button>
+				</form>
+				<details>
+					<summary>Replace or delete</summary>
+					<form th:action="@{/planner/weddings/{w}/files/{f}/replace(w=${wedding.id},f=${file.id})}" method="post" enctype="multipart/form-data" class="note-form">
+						<input type="file" name="file" th:aria-label="|New version of ${file.name}|" required><button class="second">Replace</button>
+					</form>
+					<form th:action="@{/planner/weddings/{w}/files/{f}/delete(w=${wedding.id},f=${file.id})}" method="post"><button class="danger">Delete for everyone</button></form>
+				</details>
+			</li>
+		</ul>
+		<form th:action="@{/planner/weddings/{w}/files(w=${wedding.id})}" method="post" enctype="multipart/form-data" class="line two">
+			<div><label for="file">Add a file (up to 25 MB)</label><input id="file" name="file" type="file" required></div>
+			<button>Upload</button>
 		</form>
 	</section>
 

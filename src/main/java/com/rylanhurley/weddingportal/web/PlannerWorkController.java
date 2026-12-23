@@ -3,10 +3,10 @@ package com.rylanhurley.weddingportal.web;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.rylanhurley.weddingportal.document.Audience;
 import com.rylanhurley.weddingportal.document.DocumentService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
 import com.rylanhurley.weddingportal.task.TaskService;
+import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
