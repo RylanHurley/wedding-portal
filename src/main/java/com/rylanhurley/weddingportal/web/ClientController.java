@@ -1,18 +1,13 @@
 package com.rylanhurley.weddingportal.web;
 
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
-import com.rylanhurley.weddingportal.PortalProperties;
-import com.rylanhurley.weddingportal.document.Document;
 import com.rylanhurley.weddingportal.document.DocumentService;
-import com.rylanhurley.weddingportal.file.FileService;
-import com.rylanhurley.weddingportal.file.SharedFile;
-import com.rylanhurley.weddingportal.link.LinkService;
-import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.person.PortalUser;
-import com.rylanhurley.weddingportal.task.Task;
 import com.rylanhurley.weddingportal.task.TaskService;
+import com.rylanhurley.weddingportal.web.CouplePages.Viewer;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.Membership;
 import com.rylanhurley.weddingportal.wedding.Wedding;
@@ -33,20 +28,13 @@ class ClientController {
 	private final MemberService members;
 	private final TaskService tasks;
 	private final DocumentService documents;
-	private final FileService files;
-	private final LinkService links;
-	private final PaymentService payments;
-	private final PortalProperties portal;
+	private final CouplePages pages;
 
-	ClientController(MemberService members, TaskService tasks, DocumentService documents, FileService files,
-			LinkService links, PaymentService payments, PortalProperties portal) {
+	ClientController(MemberService members, TaskService tasks, DocumentService documents, CouplePages pages) {
 		this.members = members;
 		this.tasks = tasks;
 		this.documents = documents;
-		this.files = files;
-		this.links = links;
-		this.payments = payments;
-		this.portal = portal;
+		this.pages = pages;
 	}
 
 	@GetMapping("/weddings")
@@ -64,24 +52,13 @@ class ClientController {
 
 	@GetMapping("/weddings/{weddingId}")
 	String wedding(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId, Model model) {
-		Wedding wedding = members.requireMember(user.personId(), weddingId).getWedding();
-		List<Task> todo = tasks.forCouple(weddingId);
-		List<Document> shared = documents.forCouple(weddingId);
-		List<SharedFile> sharedFiles = files.forCouple(weddingId);
-		model.addAttribute("wedding", wedding);
-		model.addAttribute("invitation", Invitation.of(wedding, portal.today()));
-		model.addAttribute("tasks", todo.stream().filter(task -> task.isSoon(portal.today())).toList());
-		model.addAttribute("later", todo.stream().filter(task -> task.isForLater(portal.today())).toList());
-		model.addAttribute("finished", todo.stream().filter(Task::done).toList());
-		model.addAttribute("documents", shared);
-		model.addAttribute("toAgree", shared.stream().filter(Document::needsAgreement)
-				.filter(document -> documents.agreement(document, user.personId()).isEmpty()).toList());
-		model.addAttribute("pictures", sharedFiles.stream().filter(SharedFile::isImage).toList());
-		model.addAttribute("files", sharedFiles.stream().filter(file -> !file.isImage()).toList());
-		model.addAttribute("links", links.forCouple(weddingId));
-		model.addAttribute("payments", payments.of(weddingId));
-		model.addAttribute("today", portal.today());
-		return "client/wedding";
+		return pages.wedding(theirs(user, weddingId), Viewer.member(user.personId(), weddingId), model);
+	}
+
+	@GetMapping("/weddings/{weddingId}/calendar")
+	String calendar(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId,
+			@RequestParam(required = false) YearMonth month, Model model) {
+		return pages.calendar(theirs(user, weddingId), month, Viewer.member(user.personId(), weddingId), model);
 	}
 
 	@PostMapping("/weddings/{weddingId}/tasks/{taskId}/done")
@@ -95,13 +72,7 @@ class ClientController {
 	@GetMapping("/weddings/{weddingId}/documents/{documentId}")
 	String document(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId,
 			@PathVariable UUID documentId, Model model) {
-		Membership membership = members.requireMember(user.personId(), weddingId);
-		Document document = documents.forCouple(weddingId, documentId);
-		model.addAttribute("wedding", membership.getWedding());
-		model.addAttribute("document", document);
-		model.addAttribute("canAgree", document.needsAgreement());
-		model.addAttribute("agreement", documents.agreement(document, user.personId()).orElse(null));
-		return "client/document";
+		return pages.document(theirs(user, weddingId), documentId, Viewer.member(user.personId(), weddingId), model);
 	}
 
 	@PostMapping("/weddings/{weddingId}/documents/{documentId}/agree")
@@ -112,5 +83,9 @@ class ClientController {
 			flash.addFlashAttribute("notice", "Your planner just updated this. Please read the new version first.");
 		}
 		return "redirect:/weddings/{weddingId}/documents/{documentId}";
+	}
+
+	private Wedding theirs(PortalUser user, UUID weddingId) {
+		return members.requireMember(user.personId(), weddingId).getWedding();
 	}
 }

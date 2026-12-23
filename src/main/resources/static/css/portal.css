@@ -207,3 +207,9 @@ progress::-moz-progress-bar { background: #6f8c78; }
 	.month .big-day { font-size: 1rem; }
 	.line.steps { grid-template-columns: 1fr 13rem 9rem auto; }
 }
+
+/* The planner looking at a couple's page */
+.preview { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: center; justify-content: space-between; padding: .7rem 1rem; background: #26302a; color: #fff; }
+.preview p { margin: 0; }
+.preview a { padding: .35rem 0; color: #fff; }
+button:disabled { opacity: .55; cursor: default; }

@@ -40,6 +40,7 @@ class FakeInternet {
 	private final RSAKey key;
 	private volatile JWTClaimsSet googleAnswer;
 	volatile int emailStatus = 200;
+	volatile int refused;
 	volatile String lastKey;
 
 	FakeInternet() {
@@ -60,6 +61,9 @@ class FakeInternet {
 				mails.add(new Mail(JSONObjectUtils.getStringList(mail, "to").getFirst(),
 						(String) mail.get("subject"), (String) mail.get("text")));
 			}
+			else {
+				refused++;
+			}
 			return Map.of("id", "1");
 		});
 		server.start();
@@ -72,6 +76,7 @@ class FakeInternet {
 	void reset() {
 		mails.clear();
 		emailStatus = 200;
+		refused = 0;
 	}
 
 	List<Mail> mails() {

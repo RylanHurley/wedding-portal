@@ -2,9 +2,10 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Calendar')}"></head>
 <body class="paper">
-<header th:replace="~{layout :: bar('/weddings')}"></header>
+<header th:replace="~{layout :: bar(${preview ? '/planner' : '/weddings'})}"></header>
+<th:block th:replace="~{client/preview :: banner}"/>
 <main class="work">
-	<nav class="views" aria-label="Your to-dos"><a th:href="@{/weddings/{w}(w=${wedding.id})}">List</a><a th:href="@{/weddings/{w}/calendar(w=${wedding.id})}" aria-current="page">Calendar</a></nav>
+	<nav class="views" aria-label="Your to-dos"><a th:href="@{${base}}">List</a><a th:href="@{|${base}/calendar|}" aria-current="page">Calendar</a></nav>
 	<th:block th:replace="~{month :: month(${page}, false)}"/>
 </main>
 </body>

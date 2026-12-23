@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="banner">
+	<div class="preview" role="note" th:if="${preview}">
+		<p><strong>Preview.</strong> <span th:text="${previewOf == null ? 'This is what the couple will see once they join.' : 'This is what ' + previewOf + ' sees.'}">This is what Sofia sees.</span> Buttons are off here.</p>
+		<a th:href="@{/planner/weddings/{w}(w=${wedding.id})}">Back to planning</a>
+	</div>
+</th:block>
+</body>
+</html>

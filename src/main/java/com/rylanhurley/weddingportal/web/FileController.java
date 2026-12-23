@@ -53,6 +53,12 @@ class FileController {
 		return send(files.get(weddingId, fileId), weddingId);
 	}
 
+	/** Only what the couple can open, so the preview shows it if something isn't shared yet. */
+	@GetMapping("/planner/weddings/{weddingId}/preview/files/{fileId}")
+	ResponseEntity<Resource> openAsPreview(@PathVariable UUID weddingId, @PathVariable UUID fileId) {
+		return send(files.forCouple(weddingId, fileId), weddingId);
+	}
+
 	private ResponseEntity<Resource> send(SharedFile file, UUID weddingId) {
 		boolean opensInBrowser = file.isImage() || file.contentType().equals(MediaType.APPLICATION_PDF_VALUE);
 		var disposition = opensInBrowser ? ContentDisposition.inline() : ContentDisposition.attachment();

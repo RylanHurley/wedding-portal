@@ -8,6 +8,7 @@
 	<h1 th:text="${wedding.name}">Names</h1>
 	<p th:text="${wedding.weddingDate == null ? 'No date yet' : #temporals.format(wedding.weddingDate, 'EEEE, MMMM d, yyyy')}">Date</p>
 	<p th:if="${wedding.place}" th:text="${wedding.place}">Place</p>
+	<p><a class="button second" th:href="@{/planner/weddings/{w}/preview(w=${wedding.id})}">See it as the couple</a></p>
 	<details>
 		<summary>Edit names, date or place</summary>
 		<form th:action="@{/planner/weddings/{w}/details(w=${wedding.id})}" method="post" class="panel note-form">
