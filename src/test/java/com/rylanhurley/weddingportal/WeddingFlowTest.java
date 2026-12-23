@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -16,6 +17,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** The normal day: a wedding is made, the couple types the code and they are in. */
 class WeddingFlowTest extends PortalTest {
+
+	@Test
+	void thePlannerGetsAMessageToSendUntilTheCodeIsUsedUp() throws Exception {
+		var boss = signIn("Planner");
+		var wedding = wedding("Sofia & James");
+		String code = planner.wedding(wedding).getJoinCode();
+		mvc.perform(get("/planner/weddings/" + wedding).with(as(boss)))
+				.andExpect(content().string(containsString("Open http://localhost/join and type this code: " + code)))
+				.andExpect(content().string(containsString("sms:?&amp;body=Hi!%20I%20made")))
+				.andExpect(content().string(containsString("mailto:?subject=Your%20wedding%20page&amp;body=Hi!%20I")));
+		join(signIn("Sofia"), wedding);
+		join(signIn("James"), wedding);
+		mvc.perform(get("/planner/weddings/" + wedding).with(as(boss)))
+				.andExpect(content().string(not(containsString("sms:"))));
+	}
 
 	@Test
 	void fromNewWeddingToACoupleSeeingIt() throws Exception {

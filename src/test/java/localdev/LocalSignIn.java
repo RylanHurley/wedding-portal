@@ -24,6 +24,8 @@ import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.person.AccountService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.person.SignIns;
+import com.rylanhurley.weddingportal.site.Site;
+import com.rylanhurley.weddingportal.site.SiteService;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.MemberService;
@@ -64,7 +66,7 @@ class LocalSignIn {
 	@Bean
 	ApplicationRunner madeUpWeddings(AccountService users, PlannerService planner, MemberService members,
 			TaskService tasks, PrivateNoteService notes, DocumentService documents, FileService files, LinkService links,
-			PaymentService payments) {
+			PaymentService payments, SiteService site) {
 		return args -> {
 			Wedding first = planner.create("Sofia & James", LocalDate.of(2027, 6, 19));
 			UUID second = planner.create("Priya & Dan", LocalDate.of(2027, 8, 7)).getId();
@@ -93,6 +95,13 @@ class LocalSignIn {
 			files.share(first.getId(), files.add(first.getId(), "Candlelight.png", picture(0xE9B865, 0x4A3C36)), Audience.COUPLE);
 			files.share(first.getId(), files.add(first.getId(), "Linen.png", picture(0xF3E9D8, 0xC7A47A)), Audience.COUPLE);
 			members.join(signIn(users, "Sofia").personId(), first.getJoinCode());
+			site.save(new Site("Juniper & Vale", "Weddings and private events", """
+					We plan weddings that feel like the two of you, from the first idea to the last dance.
+
+					Everything lives in one private place, so you always know what's next.""", "hello@example.com",
+					"(555) 010-0199", "https://www.instagram.com/example", "https://www.facebook.com/example",
+					"https://www.tiktok.com/@example", ""));
+			site.changePhoto(picture(0xF1D9C9, 0x5E7F6B));
 		};
 	}
 

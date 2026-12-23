@@ -22,7 +22,7 @@ public class SecurityConfig {
 			CookieCsrfTokenRepository formTokens) throws Exception {
 		return http
 				.authorizeHttpRequests(requests -> requests
-						.requestMatchers("/", "/login", "/login/email", "/login/code", "/join", "/join/account",
+						.requestMatchers("/", "/photo", "/login", "/login/email", "/login/code", "/join", "/join/account",
 								"/error", "/health", "/css/**").permitAll()
 						.requestMatchers("/planner/**").hasRole("ADMIN")
 						.requestMatchers("/weddings/**").hasRole("CLIENT")

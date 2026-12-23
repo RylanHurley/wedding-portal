@@ -1,11 +1,53 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Wedding Portal')}"></head>
-<body class="paper">
-<nav class="corner"><a th:href="@{/login}">Login</a></nav>
-<main class="center">
-	<h1>Your wedding, all in one place</h1>
-	<p>A private space for every couple and the people planning with them.</p>
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${page.tagline.isEmpty() ? page.name : page.name + ' | ' + page.tagline}">Wedding Portal</title>
+	<meta name="description" th:unless="${page.tagline.isEmpty()}" th:content="${page.tagline}">
+	<meta property="og:title" th:content="${page.name}">
+	<meta property="og:description" th:unless="${page.tagline.isEmpty()}" th:content="${page.tagline}">
+	<meta property="og:url" th:content="${address}">
+	<meta property="og:image" th:if="${page.hasPhoto()}" th:content="|${address}/photo?v=${page.photoVersion}|">
+	<meta name="theme-color" content="#234133">
+	<link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body class="public">
+<div class="cover">
+	<header>
+		<nav aria-label="On this page">
+			<a href="#about" th:unless="${page.about.isEmpty()}">About</a>
+			<a href="#contact" th:if="${page.hasContact()}">Contact</a>
+		</nav>
+		<nav aria-label="Social and login">
+			<a th:unless="${page.instagram.isEmpty()}" th:href="${page.instagram}" rel="me noopener">Instagram</a>
+			<a th:unless="${page.facebook.isEmpty()}" th:href="${page.facebook}" rel="me noopener">Facebook</a>
+			<a th:unless="${page.tiktok.isEmpty()}" th:href="${page.tiktok}" rel="me noopener">TikTok</a>
+			<a th:href="@{/login}">Login</a>
+		</nav>
+	</header>
+	<div class="arch">
+		<img th:if="${page.hasPhoto()}" th:src="@{/photo(v=${page.photoVersion})}" alt="">
+		<span th:unless="${page.hasPhoto()}" aria-hidden="true">&amp;</span>
+	</div>
+	<h1 th:text="${page.name}">Wedding Portal</h1>
+	<p class="tagline" th:unless="${page.tagline.isEmpty()}" th:text="${page.tagline}">Weddings and events</p>
+</div>
+<main th:if="${page.hasContact() or not page.about.isEmpty()}">
+	<section id="about" th:unless="${page.about.isEmpty()}">
+		<h2>About</h2>
+		<p class="words" th:text="${page.about}">Hello.</p>
+	</section>
+	<section id="contact" th:if="${page.hasContact()}">
+		<h2>Contact</h2>
+		<ul>
+			<li th:unless="${page.email.isEmpty()}"><a th:href="|mailto:${page.email}|" th:text="${page.email}">hello@example.com</a></li>
+			<li th:unless="${page.phone.isEmpty()}"><a th:href="|tel:${page.dial()}|" th:text="${page.phone}">555 0100</a></li>
+			<li th:unless="${page.instagram.isEmpty()}"><a th:href="${page.instagram}" rel="me noopener">Instagram</a></li>
+			<li th:unless="${page.facebook.isEmpty()}"><a th:href="${page.facebook}" rel="me noopener">Facebook</a></li>
+			<li th:unless="${page.tiktok.isEmpty()}"><a th:href="${page.tiktok}" rel="me noopener">TikTok</a></li>
+		</ul>
+	</section>
 </main>
 </body>
 </html>

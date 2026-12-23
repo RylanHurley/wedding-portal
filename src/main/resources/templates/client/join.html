@@ -4,6 +4,7 @@
 <body class="paper">
 <th:block th:if="${signedIn}"><header th:replace="~{layout :: bar('/weddings')}"></header></th:block>
 <main class="center">
+	<p class="label" th:unless="${signedIn}"><a th:href="@{/}" th:text="${@site.name()}">Wedding Portal</a></p>
 	<h1>Enter your code</h1>
 	<p>It's in the message from your planner.</p>
 	<form th:action="@{/join}" method="post" class="stack">
