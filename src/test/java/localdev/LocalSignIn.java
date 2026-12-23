@@ -19,8 +19,9 @@ import com.rylanhurley.weddingportal.file.FileService;
 import com.rylanhurley.weddingportal.link.LinkService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
 import com.rylanhurley.weddingportal.payment.PaymentService;
+import com.rylanhurley.weddingportal.person.AccountService;
 import com.rylanhurley.weddingportal.person.PortalUser;
-import com.rylanhurley.weddingportal.person.PortalUserService;
+import com.rylanhurley.weddingportal.person.SignIns;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.MemberService;
@@ -33,13 +34,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -60,7 +57,7 @@ class LocalSignIn {
 	}
 
 	@Bean
-	ApplicationRunner madeUpWeddings(PortalUserService users, PlannerService planner, MemberService members,
+	ApplicationRunner madeUpWeddings(AccountService users, PlannerService planner, MemberService members,
 			TaskService tasks, PrivateNoteService notes, DocumentService documents, FileService files, LinkService links,
 			PaymentService payments) {
 		return args -> {
@@ -104,20 +101,22 @@ class LocalSignIn {
 		return bytes.toByteArray();
 	}
 
-	static PortalUser signIn(PortalUserService users, String name) {
+	static PortalUser signIn(AccountService users, String name) {
 		Instant now = Instant.now();
 		Map<String, Object> claims = Map.of("iss", "https://accounts.google.com", "sub", name, "name", name,
 				"email", name.toLowerCase() + "@example.com", "email_verified", true);
-		return users.signIn(new DefaultOidcUser(List.of(), new OidcIdToken("local", now, now.plusSeconds(3600), claims)));
+		return users.withGoogle(new DefaultOidcUser(List.of(), new OidcIdToken("local", now, now.plusSeconds(3600), claims)));
 	}
 
 	@RestController
 	static class Page {
 
-		private final PortalUserService users;
+		private final AccountService users;
+		private final SignIns signIns;
 
-		Page(PortalUserService users) {
+		Page(AccountService users, SignIns signIns) {
 			this.users = users;
+			this.signIns = signIns;
 		}
 
 		@GetMapping(path = "/dev-login", produces = "text/html")
@@ -134,10 +133,7 @@ class LocalSignIn {
 				response.sendError(404);
 				return;
 			}
-			PortalUser user = signIn(users, name);
-			SecurityContext context = SecurityContextHolder.createEmptyContext();
-			context.setAuthentication(new OAuth2AuthenticationToken(user, user.getAuthorities(), "google"));
-			new HttpSessionSecurityContextRepository().saveContext(context, request, response);
+			signIns.start(signIn(users, name).personId(), name.toLowerCase() + "@example.com", request, response);
 			response.sendRedirect("/home");
 		}
 	}

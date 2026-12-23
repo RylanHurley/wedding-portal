@@ -1,12 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Sign in')}"></head>
+<head th:replace="~{layout :: head('Login')}"></head>
 <body class="paper">
 <main class="center">
-	<h1>Welcome</h1>
-	<p>Sign in first. If this is your first time, have the code from your planner ready.</p>
+	<h1>Welcome back</h1>
 	<p th:if="${param.error}" class="problem" role="alert">That sign-in didn't work. Please try again.</p>
-	<a class="button" th:href="@{/oauth2/authorization/google}">Continue with Google</a>
+	<p th:if="${tooMany}" class="problem" role="alert">That's a lot of codes. Wait an hour, or use Google.</p>
+	<div class="stack">
+		<a class="button" th:href="@{/oauth2/authorization/google}">Continue with Google</a>
+	</div>
+	<th:block th:if="${emailReady}">
+		<p class="or">or</p>
+		<form th:replace="~{layout :: email('Email me a code')}"></form>
+	</th:block>
+	<section class="first">
+		<h2>First time here?</h2>
+		<p>Your planner sent you a code.</p>
+		<p><a th:href="@{/join}">Enter your code</a></p>
+	</section>
 </main>
 </body>
 </html>

@@ -44,6 +44,11 @@
 		</form>
 	</section>
 	<p><a th:href="@{/planner/download}">Download everything</a> as ordinary files, any time you want your own copy.</p>
+	<details>
+		<summary>Lost a phone or laptop?</summary>
+		<p>This signs you out on every device, including this one.</p>
+		<form th:action="@{/sign-out-everywhere}" method="post"><button class="danger">Sign out everywhere</button></form>
+	</details>
 </main>
 </body>
 </html>

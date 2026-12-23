@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Check your email')}"></head>
+<body class="paper">
+<main class="center">
+	<h1>Check your email</h1>
+	<p th:if="${joining}">We sent a 6-digit code to <strong th:text="${step.email}">you@example.com</strong>.</p>
+	<p th:unless="${joining}">If <strong th:text="${step.email}">you@example.com</strong> has an account, a 6-digit code is on its way.</p>
+	<form th:action="@{/login/code}" method="post" class="stack">
+		<label for="code">6-digit code</label>
+		<input id="code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required autofocus>
+		<p th:if="${problem == 'WRONG'}" class="problem" role="alert">That code didn't match. Try again.</p>
+		<p th:if="${problem == 'OVER'}" class="problem" role="alert">That code doesn't work anymore. Send a new one below.</p>
+		<button>Continue</button>
+	</form>
+	<p class="note">Nothing after a minute? Check your spam folder.</p>
+	<form th:action="@{/login/email}" method="post">
+		<input type="hidden" name="email" th:value="${step.email}">
+		<input type="hidden" name="name" th:value="${step.name}">
+		<button class="quiet">Send a new code</button>
+	</form>
+	<p><a th:href="${joining} ? @{/join/account} : @{/login}">Use a different email</a></p>
+</main>
+</body>
+</html>

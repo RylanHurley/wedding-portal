@@ -44,6 +44,11 @@ summary { min-height: 2.75rem; padding: .6rem 0; color: var(--green); cursor: po
 .note { color: #46534a; font-size: .875rem; }
 .stack { display: grid; gap: .75rem; max-width: 20rem; margin: 1.5rem auto 0; }
 .stack .code { text-align: center; text-transform: uppercase; }
+.stack label { text-align: left; }
+.stack label + input { margin-top: -.5rem; }
+.or { margin: 1.25rem 0 0; color: var(--soft); }
+.first { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.center .label { margin: 0 0 .5rem; }
 .cards { display: grid; gap: .75rem; margin: 0 0 2rem; padding: 0; list-style: none; }
 .cards a { display: grid; padding: 1.25rem; border: 1px solid #a9bba7; border-radius: .5rem; background: #f3f7f1; text-decoration: none; }
 .cards strong { font: 400 1.4rem var(--serif); overflow-wrap: anywhere; }

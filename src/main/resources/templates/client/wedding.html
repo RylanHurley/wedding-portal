@@ -90,6 +90,11 @@
 	</section>
 
 	<p class="empty" th:if="${tasks.isEmpty() and finished.isEmpty() and documents.isEmpty() and files.isEmpty() and pictures.isEmpty() and links.isEmpty() and payments.isEmpty()}">Your planner will share plans and documents here.</p>
+	<details class="note">
+		<summary>Lost your phone?</summary>
+		<p>This signs you out on every device, including this one.</p>
+		<form th:action="@{/sign-out-everywhere}" method="post"><button class="second">Sign out everywhere</button></form>
+	</details>
 </main>
 </body>
 </html>

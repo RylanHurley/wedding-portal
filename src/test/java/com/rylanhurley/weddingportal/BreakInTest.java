@@ -9,6 +9,7 @@ import java.util.stream.IntStream;
 
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.wedding.MemberService;
+import com.rylanhurley.weddingportal.wedding.MemberService.JoinResult;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
@@ -25,13 +26,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Each test is someone trying to get at something that isn't theirs. */
 class BreakInTest extends PortalTest {
 
-	private static final Set<String> OPEN_TO_EVERYONE = Set.of("/", "/login", "/error", "/health");
+	private static final Set<String> OPEN_TO_EVERYONE = Set.of("/", "/login", "/login/email", "/login/code", "/join",
+			"/join/account", "/error", "/health");
 
 	@Autowired
 	RequestMappingHandlerMapping requestMappingHandlerMapping;
@@ -101,8 +104,7 @@ class BreakInTest extends PortalTest {
 		member("James", wedding);
 		PortalUser stranger = signIn("Stranger");
 		mvc.perform(post("/join").with(as(stranger)).with(csrf()).param("code", planner.wedding(wedding).getJoinCode()))
-				.andExpect(content().string(containsString("already been used by two people")))
-				.andExpect(content().string(not(containsString("Sofia"))));
+				.andExpect(flash().attribute("problem", JoinResult.CODE_USED_UP));
 		mvc.perform(get("/weddings/{id}", wedding).with(as(stranger))).andExpect(status().isNotFound());
 
 		mvc.perform(post("/planner/weddings/{w}/let-one-more-in", wedding).with(as(signIn("Planner"))).with(csrf()));
@@ -118,7 +120,7 @@ class BreakInTest extends PortalTest {
 		List<PortalUser> crowd = IntStream.range(0, 12).mapToObj(i -> signIn("Guest" + i)).toList();
 		try (var pool = Executors.newFixedThreadPool(12)) {
 			for (var done : pool.invokeAll(crowd.stream()
-					.<Callable<MemberService.JoinResult>>map(user -> () -> members.join(user.personId(), code)).toList())) {
+					.<Callable<JoinResult>>map(user -> () -> members.join(user.personId(), code)).toList())) {
 				done.get();
 			}
 		}
@@ -136,7 +138,7 @@ class BreakInTest extends PortalTest {
 		mvc.perform(get("/weddings/{id}", wedding).with(as(jake))).andExpect(status().isNotFound());
 
 		mvc.perform(post("/join").with(as(jake)).with(csrf()).param("code", oldCode))
-				.andExpect(content().string(containsString("didn't match")));
+				.andExpect(flash().attribute("problem", JoinResult.WRONG_CODE));
 		mvc.perform(get("/weddings/{id}", wedding).with(as(jake))).andExpect(status().isNotFound());
 	}
 
@@ -170,11 +172,22 @@ class BreakInTest extends PortalTest {
 		PortalUser guesser = signIn("Guesser");
 		for (int i = 0; i < 10; i++) {
 			mvc.perform(post("/join").with(as(guesser)).with(csrf()).param("code", "WRONG" + i))
-					.andExpect(content().string(containsString("didn't match")));
+					.andExpect(flash().attribute("problem", JoinResult.WRONG_CODE));
 		}
 		mvc.perform(post("/join").with(as(guesser)).with(csrf()).param("code", planner.wedding(wedding).getJoinCode()))
-				.andExpect(content().string(containsString("Too many wrong codes")));
+				.andExpect(flash().attribute("problem", JoinResult.LOCKED));
 		assertThat(count("membership")).isZero();
+	}
+
+	@Test
+	void guessingCodesWithoutAnAccountLocksThatAddress() throws Exception {
+		String code = planner.wedding(wedding("Sofia & James")).getJoinCode();
+		for (int i = 0; i < 60; i++) {
+			mvc.perform(post("/join").with(csrf()).param("code", "WRONG" + i))
+					.andExpect(flash().attribute("problem", JoinResult.WRONG_CODE));
+		}
+		mvc.perform(post("/join").with(csrf()).param("code", code))
+				.andExpect(flash().attribute("problem", JoinResult.LOCKED));
 	}
 
 	@Test
@@ -184,7 +197,7 @@ class BreakInTest extends PortalTest {
 		planner.replaceJoinCode(wedding);
 
 		mvc.perform(post("/join").with(as(signIn("Late"))).with(csrf()).param("code", oldCode))
-				.andExpect(content().string(containsString("didn't match")));
+				.andExpect(flash().attribute("problem", JoinResult.WRONG_CODE));
 		assertThat(count("membership")).isZero();
 	}
 
