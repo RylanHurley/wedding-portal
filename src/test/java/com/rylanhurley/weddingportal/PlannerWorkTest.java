@@ -199,11 +199,11 @@ class PlannerWorkTest extends PortalTest {
 		tasks.add(wedding, "Call the florist", null, false);
 		see(sofia, "/weddings/" + wedding).andExpect(content().string(not(containsString("florist"))));
 		UUID plannersTask = tasks.of(wedding).getFirst().id();
+		tasks.add(wedding, "Send the guest count", null, true);
 		act(sofia, "/weddings/" + wedding + "/tasks/" + plannersTask + "/done", "done", "true")
 				.andExpect(status().isNotFound());
 		tasks.delete(wedding, plannersTask);
 
-		tasks.add(wedding, "Send the guest count", null, true);
 		String done = "/weddings/" + wedding + "/tasks/" + tasks.of(wedding).getFirst().id() + "/done";
 		see(parent, "/weddings/" + wedding).andExpect(content().string(not(containsString("guest count"))));
 		act(parent, done, "done", "true").andExpect(status().isNotFound());
