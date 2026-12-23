@@ -12,6 +12,7 @@ public class LocalPortal {
 
 	public static void main(String[] args) throws Exception {
 		EmbeddedPostgres database = EmbeddedPostgres.start();
+		String port = System.getenv().getOrDefault("PORT", "8080");
 		SpringApplication.from(WeddingPortalApplication::main).with(LocalSignIn.class).run(
 				"--server.address=127.0.0.1",
 				"--server.servlet.session.cookie.secure=false",
@@ -20,6 +21,9 @@ public class LocalPortal {
 				"--spring.datasource.password=postgres",
 				"--spring.security.oauth2.client.registration.google.client-id=local",
 				"--spring.security.oauth2.client.registration.google.client-secret=local",
+				"--portal.email.api=http://127.0.0.1:" + port + "/dev-login/mail",
+				"--portal.email.api-key=local",
+				"--portal.email.from=Local portal <local@example.com>",
 				"--portal.admin-email=" + LocalSignIn.PLANNER_EMAIL);
 	}
 }

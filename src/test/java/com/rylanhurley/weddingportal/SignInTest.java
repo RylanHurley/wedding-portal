@@ -78,6 +78,13 @@ class SignInTest extends PortalTest {
 	}
 
 	@Test
+	void onlySomeoneSignedInIsOfferedSignOut() throws Exception {
+		assertThat(phone.open("/join").page).contains("Already have an account?").doesNotContain("Sign out");
+		phone.google(INTERNET, "g2", "maya@example.com", true, "Maya");
+		assertThat(phone.open("/join").page).contains("Sign out").doesNotContain("Already have an account?");
+	}
+
+	@Test
 	void aCodeAndGoogleAndTheyAreIn() throws Exception {
 		phone.open("/join").submit("/join", "code", weddingCode());
 		phone.google(INTERNET, "g1", "james@example.com", true, "James");
