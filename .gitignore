@@ -1,0 +1,7 @@
+target/
+.env
+*.local.properties
+.idea/
+*.iml
+.vscode/
+.claude/
