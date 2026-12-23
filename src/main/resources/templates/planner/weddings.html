@@ -4,6 +4,23 @@
 <body>
 <header th:replace="~{layout :: bar('/planner')}"></header>
 <main class="work">
+	<h1>To do</h1>
+	<p th:if="${tasks.isEmpty()}">Nothing open. Add to-dos from inside a wedding.</p>
+	<ul class="rows todo" th:unless="${tasks.isEmpty()}">
+		<li th:each="task : ${tasks}">
+			<form th:action="@{/planner/weddings/{w}/tasks/{t}/done(w=${task.weddingId},t=${task.id})}" method="post">
+				<input type="hidden" name="done" value="true"><input type="hidden" name="fromHome" value="true">
+				<button class="tick" th:aria-label="|Mark done: ${task.title}|"></button>
+			</form>
+			<div class="who">
+				<strong th:text="${task.title}">Task</strong>
+				<a th:href="@{/planner/weddings/{w}(w=${task.weddingId})}" th:text="${task.weddingName}">Names</a>
+			</div>
+			<span><th:block th:replace="~{planner/parts :: due(${task})}"/></span>
+			<span th:text="${task.forCouple} ? 'Waiting on couple' : 'You'">You</span>
+		</li>
+	</ul>
+
 	<h1>Weddings</h1>
 	<p th:if="${weddings.isEmpty()}">No weddings yet. Add your first one below.</p>
 	<ul class="rows" th:unless="${weddings.isEmpty()}">

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="due(task)">
+	<th:block th:if="${task.dueDate}" th:text="${#temporals.format(task.dueDate, 'MMM d')}">May 3</th:block>
+	<strong class="problem" th:if="${task.isLate(today)}">Late</strong>
+</th:block>
+</body>
+</html>

@@ -6,7 +6,31 @@
 <main class="center">
 	<h1 class="names" th:text="${wedding.name}">Names</h1>
 	<p th:if="${wedding.weddingDate}" class="date" th:text="${#temporals.format(wedding.weddingDate, 'EEEE, MMMM d, yyyy')}">Date</p>
-	<p>Your planner will share plans and documents here.</p>
+	<section th:unless="${tasks.isEmpty()}">
+		<h2>Next up for you</h2>
+		<ul class="list">
+			<li th:each="task : ${tasks}" th:classappend="${task.done} ? 'done'">
+				<form th:action="@{/weddings/{w}/tasks/{t}/done(w=${wedding.id},t=${task.id})}" method="post">
+					<input type="hidden" name="done" th:value="${!task.done}">
+					<button class="tick" th:aria-label="|${task.done ? 'Mark not done' : 'Mark done'}: ${task.title}|" th:text="${task.done} ? '✓'"></button>
+				</form>
+				<strong th:text="${task.title}">Task</strong>
+				<span><th:block th:replace="~{planner/parts :: due(${task})}"/></span>
+			</li>
+		</ul>
+	</section>
+	<section th:unless="${documents.isEmpty()}">
+		<h2>From your planner</h2>
+		<ul class="cards">
+			<li th:each="document : ${documents}">
+				<a th:href="@{/weddings/{w}/documents/{d}(w=${wedding.id},d=${document.id})}">
+					<strong th:text="${document.title}">Timeline</strong>
+					<span th:text="|Updated ${#temporals.format(document.publishedAt, 'MMMM d')}|">Updated</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+	<p th:if="${tasks.isEmpty() and documents.isEmpty()}">Your planner will share plans and documents here.</p>
 	<p class="note">You're here as: <span th:text="${role.label}">Couple</span></p>
 </main>
 </body>

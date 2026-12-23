@@ -3,6 +3,10 @@ package com.rylanhurley.weddingportal.web;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.rylanhurley.weddingportal.PortalProperties;
+import com.rylanhurley.weddingportal.document.DocumentService;
+import com.rylanhurley.weddingportal.note.PrivateNoteService;
+import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
 import com.rylanhurley.weddingportal.wedding.Role;
 import jakarta.validation.constraints.NotBlank;
@@ -22,14 +26,25 @@ import org.springframework.web.bind.annotation.RequestParam;
 class PlannerController {
 
 	private final PlannerService planner;
+	private final TaskService tasks;
+	private final PrivateNoteService notes;
+	private final DocumentService documents;
+	private final PortalProperties portal;
 
-	PlannerController(PlannerService planner) {
+	PlannerController(PlannerService planner, TaskService tasks, PrivateNoteService notes, DocumentService documents,
+			PortalProperties portal) {
 		this.planner = planner;
+		this.tasks = tasks;
+		this.notes = notes;
+		this.documents = documents;
+		this.portal = portal;
 	}
 
 	@GetMapping
 	String weddings(Model model) {
 		model.addAttribute("weddings", planner.weddings());
+		model.addAttribute("tasks", tasks.open());
+		model.addAttribute("today", portal.today());
 		return "planner/weddings";
 	}
 
@@ -44,6 +59,10 @@ class PlannerController {
 		model.addAttribute("wedding", planner.wedding(weddingId));
 		model.addAttribute("people", planner.people(weddingId));
 		model.addAttribute("roles", Role.values());
+		model.addAttribute("tasks", tasks.of(weddingId));
+		model.addAttribute("notes", notes.of(weddingId));
+		model.addAttribute("documents", documents.of(weddingId));
+		model.addAttribute("today", portal.today());
 		return "planner/wedding";
 	}
 

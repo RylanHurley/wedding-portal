@@ -71,7 +71,7 @@ abstract class PortalTest {
 
 	@BeforeEach
 	void emptyDatabase() {
-		jdbc.sql("truncate person, wedding, membership").update();
+		jdbc.sql("truncate person, wedding cascade").update();
 	}
 
 	static OidcUser providerUser(String issuer, String subject, String email, Boolean verified, String name) {
