@@ -18,7 +18,7 @@
 		</form>
 	</details>
 
-	<nav class="jump"><a href="#todo">To do</a><a href="#documents">Documents</a><a href="#files">Files</a><a href="#links">Links</a><a href="#payments">Payments</a><a href="#notes">Private notes</a><a href="#people">People</a></nav>
+	<nav class="jump"><a href="#todo">To do</a><a href="#documents">Documents</a><a href="#files">Files</a><a href="#links">Links</a><a href="#payments">Payments</a><a href="#notes">Private notes</a><a href="#people">The couple</a></nav>
 
 	<section id="todo">
 		<h2>To do</h2>
@@ -148,44 +148,37 @@
 	</section>
 
 	<section class="panel" id="people">
-		<h2>Join code</h2>
-		<p class="code" th:text="${wedding.joinCode}">ABCD-2345</p>
-		<p>Send this to the people in this wedding. They can't see anything until you give them a role.</p>
-		<details>
-			<summary>Replace this code</summary>
-			<p>The old code stops working. Everyone who already joined stays.</p>
-			<form th:action="@{/planner/weddings/{id}/code(id=${wedding.id})}" method="post"><button>Replace code</button></form>
-		</details>
-	</section>
-
-	<section>
-		<h2>People</h2>
+		<h2>The couple</h2>
 		<p th:if="${people.isEmpty()}">Nobody has joined yet.</p>
-		<ul class="rows people">
+		<ul class="rows people" th:unless="${people.isEmpty()}">
 			<li th:each="member : ${people}">
 				<div class="who">
 					<strong th:text="${member.person.name}">Name</strong>
 					<span th:text="${member.person.email}">email</span>
-					<span th:if="${member.waiting}" class="flag">Waiting for a role</span>
 				</div>
-				<form th:action="@{/planner/weddings/{w}/people/{m}/role(w=${wedding.id},m=${member.id})}" method="post">
-					<label th:for="|role-${member.id}|">Role</label>
-					<select th:id="|role-${member.id}|" name="role" required>
-						<option value="" th:if="${member.waiting}">Choose a role</option>
-						<option th:each="role : ${roles}" th:value="${role.name()}" th:text="${role.label}"
-							th:selected="${role == member.role}">Couple</option>
-					</select>
-					<button th:text="${member.waiting} ? 'Let in' : 'Save role'">Let in</button>
-				</form>
 				<details>
-					<summary>Remove</summary>
-					<p>They lose access right away. If they still have the code they can ask to join again, but they won't see anything unless you let them in.</p>
+					<summary th:aria-label="|Remove ${member.person.name}|">Remove</summary>
+					<p>They lose access right away, and the join code changes.</p>
 					<form th:action="@{/planner/weddings/{w}/people/{m}/remove(w=${wedding.id},m=${member.id})}" method="post">
 						<button class="danger" th:text="|Remove ${member.person.name}|">Remove</button>
 					</form>
 				</details>
 			</li>
 		</ul>
+		<th:block th:if="${wedding.openSpots > 0}">
+			<h3>Join code</h3>
+			<p class="code" th:text="${wedding.joinCode}">ABCD-2345</p>
+			<p th:text="${wedding.openSpots == 1 ? 'Works for one more person, then switches off.' : 'Works for ' + wedding.openSpots + ' people, then switches off.'}">Works for 2 people, then switches off.</p>
+			<details>
+				<summary>Replace this code</summary>
+				<p>The old code stops working. Everyone who already joined stays.</p>
+				<form th:action="@{/planner/weddings/{id}/code(id=${wedding.id})}" method="post"><button>Replace code</button></form>
+			</details>
+		</th:block>
+		<th:block th:if="${wedding.openSpots == 0}">
+			<p>Everyone's in, so the join code is switched off.</p>
+			<form th:action="@{/planner/weddings/{id}/let-one-more-in(id=${wedding.id})}" method="post"><button class="second">Let one more person in</button></form>
+		</th:block>
 	</section>
 </main>
 </body>

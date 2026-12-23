@@ -7,7 +7,6 @@ import java.util.UUID;
 import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.NotFoundException;
-import com.rylanhurley.weddingportal.wedding.Role;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -83,13 +82,13 @@ public class FileService {
 				.param("id", fileId).param("wedding", weddingId).update());
 	}
 
-	public List<SharedFile> visibleTo(Role role, UUID weddingId) {
-		return of(weddingId).stream().filter(file -> file.audience().includes(role)).toList();
+	public List<SharedFile> forCouple(UUID weddingId) {
+		return of(weddingId).stream().filter(file -> file.audience() == Audience.COUPLE).toList();
 	}
 
-	public SharedFile visibleTo(Role role, UUID weddingId, UUID fileId) {
+	public SharedFile forCouple(UUID weddingId, UUID fileId) {
 		SharedFile file = get(weddingId, fileId);
-		if (!file.audience().includes(role)) {
+		if (file.audience() != Audience.COUPLE) {
 			throw new NotFoundException();
 		}
 		return file;

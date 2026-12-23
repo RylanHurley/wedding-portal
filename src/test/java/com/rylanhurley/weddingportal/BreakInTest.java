@@ -1,10 +1,14 @@
 package com.rylanhurley.weddingportal;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
 
 import com.rylanhurley.weddingportal.person.PortalUser;
-import com.rylanhurley.weddingportal.wedding.Role;
+import com.rylanhurley.weddingportal.wedding.MemberService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
@@ -31,6 +35,8 @@ class BreakInTest extends PortalTest {
 
 	@Autowired
 	RequestMappingHandlerMapping requestMappingHandlerMapping;
+	@Autowired
+	MemberService members;
 
 	@Test
 	void everyPageExceptThePublicOnesNeedsASignIn() throws Exception {
@@ -54,7 +60,7 @@ class BreakInTest extends PortalTest {
 	@Test
 	void clientsCannotUseAnyPlannerPage() throws Exception {
 		UUID wedding = wedding("Sofia & James");
-		PortalUser sofia = member("Sofia", wedding, Role.COUPLE);
+		PortalUser sofia = member("Sofia", wedding);
 		int checked = 0;
 		for (var route : requestMappingHandlerMapping.getHandlerMethods().keySet()) {
 			for (String path : route.getPatternValues()) {
@@ -78,8 +84,8 @@ class BreakInTest extends PortalTest {
 	void changingTheIdInTheLinkDoesNotOpenAnotherWedding() throws Exception {
 		UUID hers = wedding("Sofia & James");
 		UUID someoneElses = wedding("Priya & Dan");
-		PortalUser sofia = member("Sofia", hers, Role.COUPLE);
-		member("Priya", someoneElses, Role.COUPLE);
+		PortalUser sofia = member("Sofia", hers);
+		member("Priya", someoneElses);
 
 		mvc.perform(get("/weddings/{id}", hers).with(as(sofia))).andExpect(status().isOk());
 		mvc.perform(get("/weddings/{id}", someoneElses).with(as(sofia)))
@@ -89,55 +95,62 @@ class BreakInTest extends PortalTest {
 	}
 
 	@Test
-	void someoneWaitingCannotSeeTheWeddingOrItsName() throws Exception {
+	void aForwardedCodeStopsWorkingOnceTheCoupleIsIn() throws Exception {
 		UUID wedding = wedding("Sofia & James");
+		member("Sofia", wedding);
+		member("James", wedding);
 		PortalUser stranger = signIn("Stranger");
-		join(stranger, wedding);
-
+		mvc.perform(post("/join").with(as(stranger)).with(csrf()).param("code", planner.wedding(wedding).getJoinCode()))
+				.andExpect(content().string(containsString("already been used by two people")))
+				.andExpect(content().string(not(containsString("Sofia"))));
 		mvc.perform(get("/weddings/{id}", wedding).with(as(stranger))).andExpect(status().isNotFound());
-		mvc.perform(get("/weddings").with(as(stranger)))
-				.andExpect(status().isOk())
-				.andExpect(content().string(not(containsString("James"))))
-				.andExpect(content().string(not(containsString(wedding.toString()))));
+
+		mvc.perform(post("/planner/weddings/{w}/let-one-more-in", wedding).with(as(signIn("Planner"))).with(csrf()));
+		join(stranger, wedding);
+		mvc.perform(get("/weddings/{id}", wedding).with(as(stranger))).andExpect(status().isOk());
+		assertThat(planner.wedding(wedding).getOpenSpots()).isZero();
 	}
 
 	@Test
-	void nobodyCanGiveThemselvesARoleWhileJoining() throws Exception {
+	void aRushOfPeopleWithTheCodeStillOnlyGetsTwoIn() throws Exception {
 		UUID wedding = wedding("Sofia & James");
-		PortalUser stranger = signIn("Stranger");
-		mvc.perform(post("/join").with(as(stranger)).with(csrf())
-				.param("code", planner.wedding(wedding).getJoinCode()).param("role", "COUPLE"));
-
-		assertThat(planner.people(wedding)).singleElement().satisfies(m -> assertThat(m.isWaiting()).isTrue());
+		String code = planner.wedding(wedding).getJoinCode();
+		List<PortalUser> crowd = IntStream.range(0, 12).mapToObj(i -> signIn("Guest" + i)).toList();
+		try (var pool = Executors.newFixedThreadPool(12)) {
+			for (var done : pool.invokeAll(crowd.stream()
+					.<Callable<MemberService.JoinResult>>map(user -> () -> members.join(user.personId(), code)).toList())) {
+				done.get();
+			}
+		}
+		assertThat(count("membership")).isEqualTo(2);
 	}
 
 	@Test
-	void removedPeopleLoseAccessAtOnceAndOnlyGetBackToWaiting() throws Exception {
+	void removedPeopleLoseAccessAtOnceAndTheOldCodeStopsWorking() throws Exception {
 		UUID wedding = wedding("Sofia & James");
-		PortalUser jake = member("Jake", wedding, Role.WEDDING_PARTY);
+		String oldCode = planner.wedding(wedding).getJoinCode();
+		PortalUser jake = member("Jake", wedding);
 		mvc.perform(get("/weddings/{id}", wedding).with(as(jake))).andExpect(status().isOk());
 
 		planner.remove(wedding, membershipOf(jake, wedding));
 		mvc.perform(get("/weddings/{id}", wedding).with(as(jake))).andExpect(status().isNotFound());
 
-		join(jake, wedding);
+		mvc.perform(post("/join").with(as(jake)).with(csrf()).param("code", oldCode))
+				.andExpect(content().string(containsString("didn't match")));
 		mvc.perform(get("/weddings/{id}", wedding).with(as(jake))).andExpect(status().isNotFound());
 	}
 
 	@Test
-	void aPersonCannotBeChangedThroughADifferentWedding() throws Exception {
+	void aPersonCannotBeRemovedThroughADifferentWedding() throws Exception {
 		UUID wedding = wedding("Sofia & James");
 		UUID other = wedding("Priya & Dan");
-		PortalUser sofia = member("Sofia", wedding, Role.COUPLE);
+		PortalUser sofia = member("Sofia", wedding);
 		UUID membership = membershipOf(sofia, wedding);
 		PortalUser plannerUser = signIn("Planner");
 
-		mvc.perform(post("/planner/weddings/{w}/people/{m}/role", other, membership).with(as(plannerUser)).with(csrf())
-				.param("role", "PARENT")).andExpect(status().isNotFound());
 		mvc.perform(post("/planner/weddings/{w}/people/{m}/remove", other, membership).with(as(plannerUser)).with(csrf()))
 				.andExpect(status().isNotFound());
-		assertThat(planner.people(wedding)).singleElement()
-				.satisfies(m -> assertThat(m.getRole()).isEqualTo(Role.COUPLE));
+		assertThat(planner.people(wedding)).hasSize(1);
 	}
 
 	@Test
@@ -178,7 +191,7 @@ class BreakInTest extends PortalTest {
 	@Test
 	void codeTypedIntoANameIsShownAsTextNotRun() throws Exception {
 		UUID wedding = wedding("<script>alert(1)</script>");
-		PortalUser sofia = member("Sofia", wedding, Role.COUPLE);
+		PortalUser sofia = member("Sofia", wedding);
 		for (var page : new MockHttpServletRequestBuilder[] {
 				get("/weddings/{id}", wedding).with(as(sofia)),
 				get("/planner/weddings/{id}", wedding).with(as(signIn("Planner"))) }) {

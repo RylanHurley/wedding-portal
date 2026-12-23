@@ -9,10 +9,10 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 ## Who can see what
 
 - **The planner** is one Google account, set in the server's settings. She creates weddings and sees all of them.
-- **Clients** sign in with Google and type their wedding's join code. Joining shows them nothing until the planner gives them a role: couple, parent or wedding party.
+- **The couple** signs in with Google and types their wedding's join code. The code lets two people in, then switches off, so a forwarded one is useless.
 - **Every wedding page checks membership in the database.** Changing the id in a link gives the same "not available" page as a wedding that doesn't exist.
 - **New pages are locked by default** until someone decides who may open them.
-- **Join codes** are random, can be replaced at any time, and lock an account for an hour after ten wrong guesses.
+- **Join codes** are random, change when someone is removed, and lock an account for an hour after ten wrong guesses.
 - **Documents** stay private until published. While the planner edits a draft, clients keep seeing the last published version. An agreement belongs to the exact version someone read.
 - **Files** start as the planner's only. The type is read from the file's contents, and only pictures and PDFs open in the browser. Anything else can only be downloaded, so an uploaded web page can't run.
 - **Private notes** never appear on any client page.

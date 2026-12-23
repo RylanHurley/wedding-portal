@@ -45,15 +45,16 @@ public class PlannerService {
 		wedding(weddingId).replaceJoinCode();
 	}
 
-	public void assignRole(UUID weddingId, UUID membershipId, Role role) {
-		member(weddingId, membershipId).setRole(role);
+	/** For example, when someone joined with the wrong email first. */
+	public void letOneMoreIn(UUID weddingId) {
+		if (weddings.addOpenSpot(weddingId) != 1) {
+			throw new NotFoundException();
+		}
 	}
 
+	/** The code changes too, so they can't walk back in with the old one. */
 	public void remove(UUID weddingId, UUID membershipId) {
-		memberships.delete(member(weddingId, membershipId));
-	}
-
-	private Membership member(UUID weddingId, UUID membershipId) {
-		return memberships.findByIdAndWeddingId(membershipId, weddingId).orElseThrow(NotFoundException::new);
+		memberships.delete(memberships.findByIdAndWeddingId(membershipId, weddingId).orElseThrow(NotFoundException::new));
+		replaceJoinCode(weddingId);
 	}
 }

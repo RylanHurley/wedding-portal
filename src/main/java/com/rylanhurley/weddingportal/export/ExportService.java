@@ -80,8 +80,8 @@ public class ExportService {
 		text.append("Date: ").append(wedding.getWeddingDate() == null ? "not set" : wedding.getWeddingDate()).append('\n');
 		text.append("Place: ").append(wedding.getPlace() == null ? "not set" : wedding.getPlace()).append('\n');
 		text.append("\nPeople\n");
-		planner.people(id).forEach(member -> text.append("- %s, %s, %s%n".formatted(member.getPerson().getName(),
-				member.getPerson().getEmail(), member.isWaiting() ? "waiting" : member.getRole().getLabel())));
+		planner.people(id).forEach(member -> text.append("- %s, %s%n".formatted(member.getPerson().getName(),
+				member.getPerson().getEmail())));
 		text.append("\nTo do\n");
 		tasks.of(id).forEach(task -> text.append("- [%s] %s%s (%s)%n".formatted(task.done() ? "x" : " ", task.title(),
 				task.dueDate() == null ? "" : ", due " + task.dueDate(), task.forCouple() ? "couple" : "planner")));

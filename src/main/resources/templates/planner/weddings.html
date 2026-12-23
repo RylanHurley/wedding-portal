@@ -32,8 +32,7 @@
 		<li th:each="wedding : ${weddings}">
 			<a th:href="@{/planner/weddings/{id}(id=${wedding.id})}" th:text="${wedding.name}">Names</a>
 			<span th:text="${wedding.weddingDate == null ? 'No date yet' : #temporals.format(wedding.weddingDate, 'MMM d, yyyy')}">Date</span>
-			<span th:text="|${wedding.people} ${wedding.people == 1 ? 'person' : 'people'}|">2 people</span>
-			<strong th:if="${wedding.waiting > 0}" class="flag" th:text="|${wedding.waiting} waiting|">1 waiting</strong>
+			<span th:text="${wedding.people == 0 ? 'Nobody joined yet' : wedding.people + ' joined'}">2 joined</span>
 		</li>
 	</ul>
 	<section class="panel">

@@ -44,8 +44,8 @@ class FileController {
 	@GetMapping("/weddings/{weddingId}/files/{fileId}")
 	ResponseEntity<Resource> open(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId,
 			@PathVariable UUID fileId) {
-		var role = members.requireMember(user.personId(), weddingId).getRole();
-		return send(files.visibleTo(role, weddingId, fileId), weddingId);
+		members.requireMember(user.personId(), weddingId);
+		return send(files.forCouple(weddingId, fileId), weddingId);
 	}
 
 	@GetMapping("/planner/weddings/{weddingId}/files/{fileId}")

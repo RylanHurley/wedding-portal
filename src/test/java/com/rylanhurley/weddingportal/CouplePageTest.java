@@ -10,7 +10,6 @@ import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
-import com.rylanhurley.weddingportal.wedding.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** What the couple sees that nobody else does, plus links, payments and wedding details. */
+/** What the couple sees, plus links, payments and wedding details. */
 class CouplePageTest extends PortalTest {
 
 	private static final byte[] GIF = { 'G', 'I', 'F', '8', '9', 'a' };
@@ -44,14 +43,12 @@ class CouplePageTest extends PortalTest {
 	UUID wedding;
 	PortalUser plannerUser;
 	PortalUser sofia;
-	PortalUser parent;
 
 	@BeforeEach
 	void oneWedding() throws Exception {
 		wedding = wedding("Sofia & James");
 		plannerUser = signIn("Planner");
-		sofia = member("Sofia", wedding, Role.COUPLE);
-		parent = member("Maria", wedding, Role.PARENT);
+		sofia = member("Sofia", wedding);
 	}
 
 	private String page(PortalUser user) throws Exception {
@@ -77,27 +74,23 @@ class CouplePageTest extends PortalTest {
 	}
 
 	@Test
-	void parentsDoNotSeeTheCouplesMoneyToDosOrLinks() throws Exception {
+	void theCoupleSeesOnlyWhatIsTheirs() throws Exception {
 		tasks.add(wedding, "Pick readings", null, true);
 		tasks.add(wedding, "Call the florist", null, false);
 		payments.add(wedding, "Deposit", new BigDecimal("1500"), null);
 		links.add(wedding, "Mood board", "https://www.canva.com/x", Audience.COUPLE);
-		links.add(wedding, "Hotel block", "https://example.com/hotel", Audience.EVERYONE);
 		links.add(wedding, "My prices", "https://example.com/prices", Audience.PLANNER);
-		assertThat(page(sofia)).contains("Pick readings", "$1,500.00", "Mood board", "Hotel block", "0 of 1 of your")
+		assertThat(page(sofia)).contains("Pick readings", "$1,500.00", "Mood board", "0 of 1 of your")
 				.doesNotContain("Call the florist", "My prices");
-		assertThat(page(parent)).contains("Hotel block")
-				.doesNotContain("Pick readings", "Deposit", "Mood board", "My prices", "Call the florist");
 	}
 
 	@Test
 	void anAgreementAsksAgainAfterANewVersion() throws Exception {
 		UUID terms = documents.create(wedding, "Terms");
-		documents.changeSettings(wedding, terms, "Terms", Audience.EVERYONE, true);
+		documents.changeSettings(wedding, terms, "Terms", Audience.COUPLE, true);
 		documents.publish(wedding, terms, "one");
 		assertThat(page(sofia)).contains("Needs your OK", "Read it and agree");
-		assertThat(page(parent)).contains("Terms").doesNotContain("Needs your OK");
-		documents.agree(Role.COUPLE, wedding, terms, 1, sofia.personId(), "Sofia");
+		documents.agree(wedding, terms, 1, sofia.personId(), "Sofia");
 		assertThat(page(sofia)).doesNotContain("Needs your OK");
 		documents.publish(wedding, terms, "two");
 		assertThat(page(sofia)).contains("Needs your OK");

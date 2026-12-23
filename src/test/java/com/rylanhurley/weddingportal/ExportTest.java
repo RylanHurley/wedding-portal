@@ -18,7 +18,6 @@ import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
-import com.rylanhurley.weddingportal.wedding.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -61,7 +60,7 @@ class ExportTest extends PortalTest {
 	@Test
 	void holdsEverythingThePlannerHas() throws Exception {
 		UUID wedding = wedding("Sofia & James");
-		PortalUser sofia = member("Sofia", wedding, Role.COUPLE);
+		PortalUser sofia = member("Sofia", wedding);
 		tasks.add(wedding, "Book the florist", null, false);
 		notes.add(wedding, "Ask about a tent");
 		payments.add(wedding, "Deposit", new BigDecimal("500"), null);
@@ -70,7 +69,7 @@ class ExportTest extends PortalTest {
 		UUID terms = documents.create(wedding, "Terms");
 		documents.changeSettings(wedding, terms, "Terms", Audience.COUPLE, true);
 		documents.publish(wedding, terms, "The terms");
-		documents.agree(Role.COUPLE, wedding, terms, 1, sofia.personId(), "Sofia Reyes");
+		documents.agree(wedding, terms, 1, sofia.personId(), "Sofia Reyes");
 		documents.saveDraft(wedding, terms, "Better terms");
 
 		Map<String, String> zip = download();
