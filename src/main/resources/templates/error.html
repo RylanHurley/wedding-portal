@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Page not available')}"></head>
+<body class="paper">
+<main class="center">
+	<h1>This page isn't available</h1>
+	<p>The link may be wrong, or it may not be shared with you.</p>
+	<a class="button" th:href="@{/home}">Go to my page</a>
+</main>
+</body>
+</html>

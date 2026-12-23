@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title}">Wedding Portal</title>
+	<link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body>
+<header th:fragment="bar(home)" class="bar">
+	<a th:href="${home}">Wedding Portal</a>
+	<form th:action="@{/logout}" method="post"><button class="quiet">Sign out</button></form>
+</header>
+</body>
+</html>

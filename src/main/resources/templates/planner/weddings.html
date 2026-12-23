@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Weddings')}"></head>
+<body>
+<header th:replace="~{layout :: bar('/planner')}"></header>
+<main class="work">
+	<h1>Weddings</h1>
+	<p th:if="${weddings.isEmpty()}">No weddings yet. Add your first one below.</p>
+	<ul class="rows" th:unless="${weddings.isEmpty()}">
+		<li th:each="wedding : ${weddings}">
+			<a th:href="@{/planner/weddings/{id}(id=${wedding.id})}" th:text="${wedding.name}">Names</a>
+			<span th:text="${wedding.weddingDate == null ? 'No date yet' : #temporals.format(wedding.weddingDate, 'MMM d, yyyy')}">Date</span>
+			<span th:text="|${wedding.people} ${wedding.people == 1 ? 'person' : 'people'}|">2 people</span>
+			<strong th:if="${wedding.waiting > 0}" class="flag" th:text="|${wedding.waiting} waiting|">1 waiting</strong>
+		</li>
+	</ul>
+	<section class="panel">
+		<h2>New wedding</h2>
+		<form th:action="@{/planner/weddings}" method="post" class="line">
+			<div><label for="name">Names</label><input id="name" name="name" placeholder="Sofia &amp; James" maxlength="120" required></div>
+			<div><label for="date">Date (if set)</label><input id="date" name="date" type="date"></div>
+			<button>Add wedding</button>
+		</form>
+	</section>
+</main>
+</body>
+</html>

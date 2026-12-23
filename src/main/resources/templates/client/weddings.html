@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Your weddings')}"></head>
+<body class="paper">
+<header th:replace="~{layout :: bar('/weddings')}"></header>
+<main class="center">
+	<th:block th:unless="${weddings.isEmpty()}">
+		<h1>Your weddings</h1>
+		<ul class="cards">
+			<li th:each="wedding : ${weddings}">
+				<a th:href="@{/weddings/{id}(id=${wedding.id})}">
+					<strong th:text="${wedding.name}">Names</strong>
+					<span th:if="${wedding.weddingDate}" th:text="${#temporals.format(wedding.weddingDate, 'MMMM d, yyyy')}">Date</span>
+				</a>
+			</li>
+		</ul>
+	</th:block>
+	<section th:if="${waiting}">
+		<h2>You're on the list</h2>
+		<p>Your planner needs to let you in. Check back here soon.</p>
+	</section>
+	<p><a th:href="@{/join}">Enter another code</a></p>
+</main>
+</body>
+</html>
