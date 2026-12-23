@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Calendar')}"></head>
+<body>
+<header th:replace="~{layout :: bar('/planner')}"></header>
+<main class="work wide">
+	<nav class="views" aria-label="To-dos"><a th:href="@{/planner}">List</a><a th:href="@{/planner/calendar}" aria-current="page">Calendar</a></nav>
+	<th:block th:replace="~{month :: month(${page}, true)}"/>
+</main>
+</body>
+</html>

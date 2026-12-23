@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="month(page, planner)">
+	<nav class="turn" aria-label="Month">
+		<a th:href="@{${page.previous}}" aria-label="Month before">←</a>
+		<h1 th:text="${page.title()}">June 2027</h1>
+		<a th:href="@{${page.next}}" aria-label="Month after">→</a>
+	</nav>
+	<p class="empty" th:if="${page.isEmpty()}">Nothing this month.</p>
+	<ol class="month">
+		<li class="weekday" aria-hidden="true" th:each="d : ${ {'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'} }" th:text="${d}">Sun</li>
+		<li th:each="day : ${page.days}" th:classappend="|${day.isEmpty() ? 'none' : ''} ${day.inMonth ? '' : 'other'} ${day.today ? 'now' : ''}|">
+			<time th:datetime="${day.date}"><span th:text="${#temporals.format(day.date, 'EEE, MMM')}">Sat, Jun</span> <b th:text="${day.date.dayOfMonth}">19</b></time>
+			<p class="big-day" th:each="name : ${day.weddings}" th:text="${name}">Sofia &amp; James</p>
+			<p th:each="task : ${day.tasks}" th:classappend="|${task.done ? 'done' : ''} ${planner and task.forCouple ? 'theirs' : ''}|">
+				<a th:if="${planner}" th:href="@{/planner/weddings/{w}(w=${task.weddingId})}" th:text="${task.title}">Book the florist</a>
+				<th:block th:unless="${planner}" th:text="${task.title}">Buy the rings</th:block>
+				<span th:if="${planner}" th:text="|${task.weddingName}${task.forCouple ? ' (couple)' : ''}|">Sofia &amp; James</span>
+				<span th:if="${task.done}">Done</span>
+				<strong class="problem" th:if="${task.isLate(today)}">Late</strong>
+			</p>
+		</li>
+	</ol>
+</th:block>
+</body>
+</html>

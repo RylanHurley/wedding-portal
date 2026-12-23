@@ -70,7 +70,8 @@ class ClientController {
 		List<SharedFile> sharedFiles = files.forCouple(weddingId);
 		model.addAttribute("wedding", wedding);
 		model.addAttribute("invitation", Invitation.of(wedding, portal.today()));
-		model.addAttribute("tasks", todo.stream().filter(task -> !task.done()).toList());
+		model.addAttribute("tasks", todo.stream().filter(task -> task.isSoon(portal.today())).toList());
+		model.addAttribute("later", todo.stream().filter(task -> task.isForLater(portal.today())).toList());
 		model.addAttribute("finished", todo.stream().filter(Task::done).toList());
 		model.addAttribute("documents", shared);
 		model.addAttribute("toAgree", shared.stream().filter(Document::needsAgreement)

@@ -65,7 +65,7 @@ summary { min-height: 2.75rem; padding: .6rem 0; color: var(--green); cursor: po
 .who { display: grid; overflow-wrap: anywhere; }
 @media (min-width: 42rem) {
 	.line { grid-template-columns: 1fr 12rem auto; }
-	.rows li { grid-template-columns: 1fr 9rem 6rem 6rem; align-items: center; }
+	.rows li { grid-template-columns: 1fr 9rem 9rem; align-items: center; }
 	.rows.people li { grid-template-columns: 1fr 14rem; align-items: start; }
 }
 
@@ -169,4 +169,41 @@ progress::-moz-progress-bar { background: #6f8c78; }
 @media (min-width: 42rem) {
 	.pairs { grid-template-columns: 1fr 1fr; gap: 1rem; }
 	.pairs .wide { grid-column: 1 / -1; }
+}
+
+/* List or calendar */
+.views { display: inline-flex; margin: .25rem 0 1rem; border: 1px solid var(--green); border-radius: .4rem; overflow: hidden; }
+.views a { padding: .6rem 1.1rem; text-decoration: none; }
+.views [aria-current] { background: var(--green); color: #fff; font-weight: 600; }
+.turn { display: flex; align-items: center; justify-content: space-between; margin: 0 0 1rem; }
+.turn h1 { margin: 0; }
+.turn a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 50%; font-size: 1.25rem; text-decoration: none; }
+.month { margin: 0; padding: 0; list-style: none; }
+.month .none, .month .weekday { display: none; }
+.month li { padding: 1rem 0; border-top: 1px solid var(--line); }
+.month time { color: var(--soft); }
+.month p { margin: .4rem 0 0; padding: .4rem .6rem; border-left: 3px solid var(--green); background: #e8efe7; overflow-wrap: anywhere; }
+.month p a { color: inherit; font-weight: 600; text-decoration: none; }
+.month p span { display: block; color: var(--soft); font-size: .85rem; }
+.month .theirs { border-color: var(--rose); background: var(--rose-soft); }
+.month .done { opacity: .75; }
+.month .done a { text-decoration: line-through; }
+.month .big-day { border: 0; background: var(--green); color: #fff; font: italic 1.15rem/1.3 var(--serif); }
+.work.wide { max-width: 76rem; }
+.rows li > details[open], .rows.todo li > details[open]:last-child { grid-column: 1 / -1; }
+.suite .todo + .note { margin-top: .9rem; }
+.line .actions { align-items: end; }
+.share select { min-width: 6.5rem; }
+@media (min-width: 42rem) {
+	.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+	.month li, .month .none { display: block; min-height: 6.5rem; padding: .4rem; border: 0 solid var(--line); border-width: 1px 1px 0 0; background: #fff; }
+	.month .weekday { display: block; min-height: 0; background: none; color: var(--soft); font-size: .8rem; font-weight: 600; }
+	.month .other { background: none; }
+	.month .other time { opacity: .75; }
+	.month time span { position: absolute; clip-path: inset(50%); }
+	.month .now b { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--green); color: #fff; }
+	.month p { padding: .3rem .4rem; font-size: .85rem; line-height: 1.3; }
+	.month p span { font-size: .75rem; }
+	.month .big-day { font-size: 1rem; }
+	.line.steps { grid-template-columns: 1fr 13rem 9rem auto; }
 }
