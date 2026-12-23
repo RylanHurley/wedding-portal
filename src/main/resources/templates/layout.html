@@ -11,5 +11,10 @@
 	<a th:href="${home}">Wedding Portal</a>
 	<form th:action="@{/logout}" method="post"><button class="quiet">Sign out</button></form>
 </header>
+<form th:fragment="email(button)" th:action="@{/login/email}" method="post" class="stack">
+	<label for="email">Email</label>
+	<input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+	<button class="second" th:text="${button}">Email me a code</button>
+</form>
 </body>
 </html>

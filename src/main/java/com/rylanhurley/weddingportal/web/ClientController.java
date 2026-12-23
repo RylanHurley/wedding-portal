@@ -14,7 +14,6 @@ import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.task.Task;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.MemberService;
-import com.rylanhurley.weddingportal.wedding.MemberService.JoinResult;
 import com.rylanhurley.weddingportal.wedding.Membership;
 import com.rylanhurley.weddingportal.wedding.Wedding;
 import jakarta.validation.constraints.NotBlank;
@@ -112,20 +111,5 @@ class ClientController {
 			flash.addFlashAttribute("notice", "Your planner just updated this. Please read the new version first.");
 		}
 		return "redirect:/weddings/{weddingId}/documents/{documentId}";
-	}
-
-	@GetMapping("/join")
-	String joinForm() {
-		return "client/join";
-	}
-
-	@PostMapping("/join")
-	String join(@AuthenticationPrincipal PortalUser user, @RequestParam String code, Model model) {
-		JoinResult result = members.join(user.personId(), code);
-		if (result == JoinResult.JOINED) {
-			return "redirect:/weddings";
-		}
-		model.addAttribute("problem", result);
-		return "client/join";
 	}
 }

@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.rylanhurley.weddingportal.person.AccountService;
 import com.rylanhurley.weddingportal.person.PortalUser;
-import com.rylanhurley.weddingportal.person.PortalUserService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +18,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -37,12 +36,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @TestPropertySource(properties = {
 		"spring.security.oauth2.client.registration.google.client-id=test",
 		"spring.security.oauth2.client.registration.google.client-secret=test",
-		"portal.admin-email=" + PortalTest.PLANNER_EMAIL })
+		"portal.admin-email=" + PortalTest.PLANNER_EMAIL,
+		"portal.email.api-key=test-key", "portal.email.from=Portal <codes@example.com>" })
 @AutoConfigureMockMvc
 abstract class PortalTest {
 
 	static final String PLANNER_EMAIL = "planner@example.com";
 	static final String GOOGLE = "https://accounts.google.com";
+	static final FakeInternet INTERNET = new FakeInternet();
 	private static final EmbeddedPostgres DATABASE = startDatabase();
 
 	@Autowired
@@ -50,7 +51,7 @@ abstract class PortalTest {
 	@Autowired
 	JdbcClient jdbc;
 	@Autowired
-	PortalUserService users;
+	AccountService accounts;
 	@Autowired
 	PlannerService planner;
 
@@ -68,11 +69,17 @@ abstract class PortalTest {
 		registry.add("spring.datasource.url", () -> DATABASE.getJdbcUrl("postgres", "postgres"));
 		registry.add("spring.datasource.username", () -> "postgres");
 		registry.add("spring.datasource.password", () -> "postgres");
+		registry.add("portal.email.api", () -> INTERNET.address("/emails"));
+		String google = "spring.security.oauth2.client.provider.google.";
+		registry.add(google + "token-uri", () -> INTERNET.address("/token"));
+		registry.add(google + "jwk-set-uri", () -> INTERNET.address("/keys"));
+		registry.add(google + "user-info-uri", () -> INTERNET.address("/userinfo"));
 	}
 
 	@BeforeEach
 	void emptyDatabase() {
-		jdbc.sql("truncate person, wedding cascade").update();
+		jdbc.sql("truncate person, wedding, email_code, attempt cascade").update();
+		INTERNET.reset();
 	}
 
 	static OidcUser providerUser(String issuer, String subject, String email, Boolean verified, String name) {
@@ -87,11 +94,11 @@ abstract class PortalTest {
 
 	PortalUser signIn(String name) {
 		String email = name.toLowerCase() + "@example.com";
-		return users.signIn(providerUser(GOOGLE, "google-" + name, email, true, name));
+		return accounts.withGoogle(providerUser(GOOGLE, "google-" + name, email, true, name));
 	}
 
 	static RequestPostProcessor as(PortalUser user) {
-		return authentication(new OAuth2AuthenticationToken(user, user.getAuthorities(), "google"));
+		return authentication(user.authentication());
 	}
 
 	UUID wedding(String name) {

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Join a wedding')}"></head>
+<head th:replace="~{layout :: head('Enter your code')}"></head>
 <body class="paper">
-<header th:replace="~{layout :: bar('/weddings')}"></header>
+<header th:if="${signedIn}" th:replace="~{layout :: bar('/weddings')}"></header>
 <main class="center">
 	<h1>Enter your code</h1>
 	<p>It's in the message from your planner.</p>
@@ -12,9 +12,10 @@
 			autocomplete="off" autocapitalize="characters" spellcheck="false">
 		<p th:if="${problem?.name() == 'WRONG_CODE'}" class="problem" role="alert">That code didn't match. Check it against your planner's message.</p>
 		<p th:if="${problem?.name() == 'CODE_USED_UP'}" class="problem" role="alert">That code has already been used by two people. Ask your planner to let you in.</p>
-		<p th:if="${problem?.name() == 'LOCKED'}" class="problem" role="alert">Too many wrong codes. Wait an hour, or ask your planner for help.</p>
-		<button>Join</button>
+		<p th:if="${problem?.name() == 'LOCKED'}" class="problem" role="alert">Too many tries. Wait an hour, or ask your planner for help.</p>
+		<button>Continue</button>
 	</form>
+	<p th:unless="${signedIn}">Already have an account? <a th:href="@{/login}">Log in</a></p>
 </main>
 </body>
 </html>

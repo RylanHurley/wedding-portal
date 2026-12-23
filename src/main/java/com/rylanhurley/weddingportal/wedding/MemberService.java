@@ -19,28 +19,33 @@ public class MemberService {
 
 	private final WeddingRepository weddings;
 	private final MembershipRepository memberships;
-	private final JoinAttempts attempts;
 	private final JdbcClient jdbc;
 
-	MemberService(WeddingRepository weddings, MembershipRepository memberships, JoinAttempts attempts,
-			JdbcClient jdbc) {
+	MemberService(WeddingRepository weddings, MembershipRepository memberships, JdbcClient jdbc) {
 		this.weddings = weddings;
 		this.memberships = memberships;
-		this.attempts = attempts;
 		this.jdbc = jdbc;
 	}
 
 	/** The code lets the couple straight in, and switches off once they both are. */
 	public JoinResult join(UUID personId, String typedCode) {
-		if (attempts.isLocked(personId)) {
-			return JoinResult.LOCKED;
-		}
-		Optional<Wedding> wedding = weddings.findByJoinCode(JoinCode.clean(typedCode));
-		if (wedding.isEmpty()) {
-			attempts.recordMiss(personId);
-			return JoinResult.WRONG_CODE;
-		}
-		return takeSpot(personId, wedding.get().getId()) ? JoinResult.JOINED : JoinResult.CODE_USED_UP;
+		return find(typedCode).map(wedding -> takeSpot(personId, wedding.getId()) ? JoinResult.JOINED
+				: JoinResult.CODE_USED_UP).orElse(JoinResult.WRONG_CODE);
+	}
+
+	/** What would happen if someone new joined with this code. Changes nothing. */
+	public JoinResult check(String typedCode) {
+		return find(typedCode).map(wedding -> wedding.getOpenSpots() > 0 ? JoinResult.JOINED : JoinResult.CODE_USED_UP)
+				.orElse(JoinResult.WRONG_CODE);
+	}
+
+	/** Shown to someone holding a working code, so they know it's the right one. */
+	public Optional<String> weddingName(String typedCode) {
+		return find(typedCode).filter(wedding -> wedding.getOpenSpots() > 0).map(Wedding::getName);
+	}
+
+	private Optional<Wedding> find(String typedCode) {
+		return weddings.findByJoinCode(JoinCode.clean(typedCode));
 	}
 
 	/** Takes the wedding's row first, so two people joining at once can't share the last spot. */

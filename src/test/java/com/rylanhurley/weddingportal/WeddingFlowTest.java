@@ -31,7 +31,7 @@ class WeddingFlowTest extends PortalTest {
 		UUID wedding = UUID.fromString(page.substring(page.lastIndexOf('/') + 1));
 
 		String typed = planner.wedding(wedding).getJoinCode().toLowerCase().replace("-", " ");
-		mvc.perform(post("/join").with(as(sofia)).with(csrf()).param("code", typed)).andExpect(redirectedUrl("/weddings"));
+		mvc.perform(post("/join").with(as(sofia)).with(csrf()).param("code", typed)).andExpect(redirectedUrl("/home"));
 		mvc.perform(get(page).with(as(plannerUser))).andExpect(content().string(containsString("sofia@example.com")));
 
 		mvc.perform(get("/weddings").with(as(sofia))).andExpect(redirectedUrl("/weddings/" + wedding));

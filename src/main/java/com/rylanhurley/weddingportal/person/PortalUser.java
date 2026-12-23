@@ -3,28 +3,15 @@ package com.rylanhurley.weddingportal.person;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.oauth2.core.oidc.OidcIdToken;
-import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
-import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 
-/** Who is signed in: the planner (ADMIN) or a client (CLIENT), never both. */
-public class PortalUser extends DefaultOidcUser {
+/** Who is signed in: the planner (ADMIN) or one of a couple (CLIENT), never both. */
+public record PortalUser(UUID personId, boolean isAdmin) {
 
-	private final UUID personId;
-	private final boolean admin;
-
-	public PortalUser(UUID personId, boolean admin, OidcIdToken idToken, OidcUserInfo userInfo) {
-		super(List.of(new SimpleGrantedAuthority(admin ? "ROLE_ADMIN" : "ROLE_CLIENT")), idToken, userInfo);
-		this.personId = personId;
-		this.admin = admin;
-	}
-
-	public UUID personId() {
-		return personId;
-	}
-
-	public boolean isAdmin() {
-		return admin;
+	public Authentication authentication() {
+		return new PreAuthenticatedAuthenticationToken(this, null,
+				List.of(new SimpleGrantedAuthority(isAdmin ? "ROLE_ADMIN" : "ROLE_CLIENT")));
 	}
 }
