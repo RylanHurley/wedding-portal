@@ -9,7 +9,6 @@ import com.rylanhurley.weddingportal.note.PrivateNoteService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
-import com.rylanhurley.weddingportal.wedding.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,15 +44,13 @@ class PlannerWorkTest extends PortalTest {
 	UUID other;
 	PortalUser plannerUser;
 	PortalUser sofia;
-	PortalUser parent;
 
 	@BeforeEach
 	void twoWeddings() throws Exception {
 		wedding = wedding("Sofia & James");
 		other = wedding("Priya & Dan");
 		plannerUser = signIn("Planner");
-		sofia = member("Sofia", wedding, Role.COUPLE);
-		parent = member("Maria", wedding, Role.PARENT);
+		sofia = member("Sofia", wedding);
 	}
 
 	private ResultActions act(PortalUser user, String path, String... params) throws Exception {
@@ -85,12 +82,12 @@ class PlannerWorkTest extends PortalTest {
 
 	@Test
 	void noWeddingPageOpensForSomeoneInAnotherWedding() throws Exception {
-		PortalUser priya = member("Priya", other, Role.COUPLE);
-		UUID document = published(Audience.EVERYONE, "secret plan");
+		PortalUser priya = member("Priya", other);
+		UUID document = published(Audience.COUPLE, "secret plan");
 		tasks.add(wedding, "Pick a cake", null, true);
 		UUID task = tasks.of(wedding).getFirst().id();
 		UUID file = files.add(wedding, "budget.pdf", new byte[] { 1 });
-		files.share(wedding, file, Audience.EVERYONE);
+		files.share(wedding, file, Audience.COUPLE);
 		int checked = 0;
 		for (var route : requestMappingHandlerMapping.getHandlerMethods().keySet()) {
 			for (String path : route.getPatternValues()) {
@@ -117,12 +114,10 @@ class PlannerWorkTest extends PortalTest {
 	@Test
 	void privateNotesNeverReachAClientPage() throws Exception {
 		notes.add(wedding, "their mom is hard to deal with");
-		UUID document = published(Audience.EVERYONE, "plan");
+		UUID document = published(Audience.COUPLE, "plan");
 		see(plannerUser, "/planner/weddings/" + wedding).andExpect(content().string(containsString("hard to deal with")));
-		for (PortalUser client : new PortalUser[] { sofia, parent }) {
-			for (String page : new String[] { "/weddings", "/weddings/" + wedding, client(document) }) {
-				see(client, page).andExpect(content().string(not(containsString("hard to deal with"))));
-			}
+		for (String page : new String[] { "/weddings", "/weddings/" + wedding, client(document) }) {
+			see(sofia, page).andExpect(content().string(not(containsString("hard to deal with"))));
 		}
 	}
 
@@ -155,21 +150,17 @@ class PlannerWorkTest extends PortalTest {
 	}
 
 	@Test
-	void parentsCannotOpenCoupleOnlyDocumentsAndNobodyOpensHiddenOnes() throws Exception {
+	void theCoupleCannotOpenAHiddenDocument() throws Exception {
 		UUID document = published(Audience.COUPLE, "budget");
 		see(sofia, client(document)).andExpect(status().isOk());
-		see(parent, client(document)).andExpect(status().isNotFound());
-		see(parent, "/weddings/" + wedding).andExpect(content().string(not(containsString("Timeline"))));
-
-		act(plannerUser, planner(document) + "/settings", "title", "Timeline", "audience", "EVERYONE");
-		see(parent, client(document)).andExpect(status().isOk());
 		act(plannerUser, planner(document) + "/settings", "title", "Timeline", "audience", "PLANNER");
 		see(sofia, client(document)).andExpect(status().isNotFound());
+		see(sofia, "/weddings/" + wedding).andExpect(content().string(not(containsString("Timeline"))));
 	}
 
 	@Test
 	void anAgreementCountsOnlyForTheVersionTheyRead() throws Exception {
-		UUID document = published(Audience.EVERYONE, "version one terms");
+		UUID document = published(Audience.COUPLE, "version one terms");
 		documents.publish(wedding, document, "version two terms");
 		act(sofia, client(document) + "/agree", "version", "1", "name", "Sofia Reyes");
 		assertThat(documents.agreements(document)).isEmpty();
@@ -184,7 +175,6 @@ class PlannerWorkTest extends PortalTest {
 
 		documents.publish(wedding, document, "version three terms");
 		see(sofia, client(document)).andExpect(content().string(containsString("I agree")));
-		act(parent, client(document) + "/agree", "version", "3", "name", "Maria").andExpect(status().isNotFound());
 		assertThat(documents.agreements(document)).hasSize(1);
 	}
 
@@ -211,7 +201,7 @@ class PlannerWorkTest extends PortalTest {
 	}
 
 	@Test
-	void coupleCanTickOnlyTheirOwnToDosAndParentsNone() throws Exception {
+	void theCoupleCanTickOnlyTheirOwnToDos() throws Exception {
 		tasks.add(wedding, "Call the florist", null, false);
 		see(sofia, "/weddings/" + wedding).andExpect(content().string(not(containsString("florist"))));
 		UUID plannersTask = tasks.of(wedding).getFirst().id();
@@ -221,8 +211,6 @@ class PlannerWorkTest extends PortalTest {
 		tasks.delete(wedding, plannersTask);
 
 		String done = "/weddings/" + wedding + "/tasks/" + tasks.of(wedding).getFirst().id() + "/done";
-		see(parent, "/weddings/" + wedding).andExpect(content().string(not(containsString("guest count"))));
-		act(parent, done, "done", "true").andExpect(status().isNotFound());
 		assertThat(tasks.open()).hasSize(1);
 		act(sofia, done, "done", "true").andExpect(status().isFound());
 		assertThat(tasks.open()).isEmpty();
@@ -255,7 +243,7 @@ class PlannerWorkTest extends PortalTest {
 		act(plannerUser, note + "/delete").andExpect(status().isNotFound());
 		act(plannerUser, doc + "/draft", "text", "changed").andExpect(status().isNotFound());
 		act(plannerUser, doc + "/publish", "text", "changed").andExpect(status().isNotFound());
-		act(plannerUser, doc + "/settings", "title", "x", "audience", "EVERYONE").andExpect(status().isNotFound());
+		act(plannerUser, doc + "/settings", "title", "x", "audience", "COUPLE").andExpect(status().isNotFound());
 		act(plannerUser, doc + "/delete").andExpect(status().isNotFound());
 		assertThat(documents.get(wedding, document).version()).isEqualTo(1);
 		assertThat(notes.of(wedding)).singleElement().satisfies(n -> assertThat(n.body()).isEqualTo("note"));

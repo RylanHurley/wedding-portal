@@ -25,7 +25,6 @@ import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
-import com.rylanhurley.weddingportal.wedding.Role;
 import com.rylanhurley.weddingportal.wedding.Wedding;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -50,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
 class LocalSignIn {
 
 	static final String PLANNER_EMAIL = "planner@example.com";
-	private static final List<String> PEOPLE = List.of("Planner", "Sofia", "Maria", "Jake", "Stranger");
+	private static final List<String> PEOPLE = List.of("Planner", "Sofia", "James", "Stranger");
 
 	@Bean
 	@Order(1)
@@ -82,19 +81,16 @@ class LocalSignIn {
 			tasks.add(second, "Tour two venues", today.plusDays(5), false);
 			notes.add(first.getId(), "Outdoor ceremony. Ask about a tent before spring.");
 			UUID timeline = documents.create(first.getId(), "Wedding day timeline");
-			documents.changeSettings(first.getId(), timeline, "Wedding day timeline", Audience.EVERYONE, false);
+			documents.changeSettings(first.getId(), timeline, "Wedding day timeline", Audience.COUPLE, false);
 			documents.publish(first.getId(), timeline, "2:00  Photos\n3:30  Guests arrive\n4:00  Ceremony\n5:00  Dinner");
 			documents.saveDraft(first.getId(), timeline, "2:00  Photos\n3:30  Guests arrive\n4:30  Ceremony\n5:30  Dinner");
 			UUID contract = documents.create(first.getId(), "Planning agreement");
 			documents.changeSettings(first.getId(), contract, "Planning agreement", Audience.COUPLE, true);
 			documents.publish(first.getId(), contract, "Sample agreement text for the local version.");
-			files.share(first.getId(), files.add(first.getId(), "Garden roses.png", picture(0xEDBDC5, 0x7D9883)), Audience.EVERYONE);
-			files.share(first.getId(), files.add(first.getId(), "Candlelight.png", picture(0xE9B865, 0x4A3C36)), Audience.EVERYONE);
+			files.share(first.getId(), files.add(first.getId(), "Garden roses.png", picture(0xEDBDC5, 0x7D9883)), Audience.COUPLE);
+			files.share(first.getId(), files.add(first.getId(), "Candlelight.png", picture(0xE9B865, 0x4A3C36)), Audience.COUPLE);
 			files.share(first.getId(), files.add(first.getId(), "Linen.png", picture(0xF3E9D8, 0xC7A47A)), Audience.COUPLE);
 			members.join(signIn(users, "Sofia").personId(), first.getJoinCode());
-			members.join(signIn(users, "Maria").personId(), first.getJoinCode());
-			planner.people(first.getId()).stream().filter(m -> m.getPerson().getName().equals("Sofia"))
-					.forEach(m -> planner.assignRole(first.getId(), m.getId(), Role.COUPLE));
 		};
 	}
 

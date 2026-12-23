@@ -15,7 +15,6 @@ import com.rylanhurley.weddingportal.search.SearchService;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
-import com.rylanhurley.weddingportal.wedding.Role;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -33,6 +32,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @RequestMapping("/planner")
 class PlannerController {
+
+	private static final String PEOPLE = "redirect:/planner/weddings/{weddingId}#people";
 
 	private final PlannerService planner;
 	private final TaskService tasks;
@@ -93,7 +94,6 @@ class PlannerController {
 	String wedding(@PathVariable UUID weddingId, Model model) {
 		model.addAttribute("wedding", planner.wedding(weddingId));
 		model.addAttribute("people", planner.people(weddingId));
-		model.addAttribute("roles", Role.values());
 		model.addAttribute("tasks", tasks.of(weddingId));
 		model.addAttribute("notes", notes.of(weddingId));
 		model.addAttribute("documents", documents.of(weddingId));
@@ -116,18 +116,18 @@ class PlannerController {
 	@PostMapping("/weddings/{weddingId}/code")
 	String replaceJoinCode(@PathVariable UUID weddingId) {
 		planner.replaceJoinCode(weddingId);
-		return "redirect:/planner/weddings/{weddingId}";
+		return PEOPLE;
 	}
 
-	@PostMapping("/weddings/{weddingId}/people/{membershipId}/role")
-	String assignRole(@PathVariable UUID weddingId, @PathVariable UUID membershipId, @RequestParam Role role) {
-		planner.assignRole(weddingId, membershipId, role);
-		return "redirect:/planner/weddings/{weddingId}";
+	@PostMapping("/weddings/{weddingId}/let-one-more-in")
+	String letOneMoreIn(@PathVariable UUID weddingId) {
+		planner.letOneMoreIn(weddingId);
+		return PEOPLE;
 	}
 
 	@PostMapping("/weddings/{weddingId}/people/{membershipId}/remove")
 	String remove(@PathVariable UUID weddingId, @PathVariable UUID membershipId) {
 		planner.remove(weddingId, membershipId);
-		return "redirect:/planner/weddings/{weddingId}";
+		return PEOPLE;
 	}
 }

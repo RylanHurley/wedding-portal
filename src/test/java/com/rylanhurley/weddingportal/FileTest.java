@@ -13,7 +13,6 @@ import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.search.SearchResult;
 import com.rylanhurley.weddingportal.search.SearchService;
 import com.rylanhurley.weddingportal.wedding.Audience;
-import com.rylanhurley.weddingportal.wedding.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,14 +50,12 @@ class FileTest extends PortalTest {
 	UUID wedding;
 	PortalUser plannerUser;
 	PortalUser sofia;
-	PortalUser parent;
 
 	@BeforeEach
 	void oneWedding() throws Exception {
 		wedding = wedding("Sofia & James");
 		plannerUser = signIn("Planner");
-		sofia = member("Sofia", wedding, Role.COUPLE);
-		parent = member("Maria", wedding, Role.PARENT);
+		sofia = member("Sofia", wedding);
 	}
 
 	private ResultActions upload(PortalUser user, String path, String name, byte[] content) throws Exception {
@@ -82,7 +79,6 @@ class FileTest extends PortalTest {
 				.param("audience", "COUPLE"));
 		open(sofia, file).andExpect(status().isOk()).andExpect(content().bytes(PDF))
 				.andExpect(header().string("Cache-Control", containsString("no-store")));
-		open(parent, file).andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -95,7 +91,7 @@ class FileTest extends PortalTest {
 	void aWebPageDressedUpAsAPictureIsOnlyEverDownloaded() throws Exception {
 		for (String name : new String[] { "photo.png", "page.html", "drawing.svg" }) {
 			UUID file = files.add(wedding, name, "<script>alert(1)</script>".getBytes(StandardCharsets.UTF_8));
-			files.share(wedding, file, Audience.EVERYONE);
+			files.share(wedding, file, Audience.COUPLE);
 			open(sofia, file)
 					.andExpect(header().string("Content-Type", "application/octet-stream"))
 					.andExpect(header().string("Content-Disposition", startsWith("attachment")))
@@ -111,8 +107,8 @@ class FileTest extends PortalTest {
 		String[] types = { "application/pdf", "image/png", "image/jpeg" };
 		for (int i = 0; i < types.length; i++) {
 			UUID file = files.add(wedding, "file", contents[i]);
-			files.share(wedding, file, Audience.EVERYONE);
-			open(parent, file).andExpect(header().string("Content-Type", types[i]))
+			files.share(wedding, file, Audience.COUPLE);
+			open(sofia, file).andExpect(header().string("Content-Type", types[i]))
 					.andExpect(header().string("Content-Disposition", startsWith("inline")));
 		}
 	}
@@ -154,7 +150,7 @@ class FileTest extends PortalTest {
 		UUID file = files.add(wedding, "Seating.pdf", PDF);
 		String wrong = "/planner/weddings/" + wedding("Priya & Dan") + "/files/" + file;
 		mvc.perform(get(wrong).with(as(plannerUser))).andExpect(status().isNotFound());
-		mvc.perform(post(wrong + "/share").with(as(plannerUser)).with(csrf()).param("audience", "EVERYONE"))
+		mvc.perform(post(wrong + "/share").with(as(plannerUser)).with(csrf()).param("audience", "COUPLE"))
 				.andExpect(status().isNotFound());
 		mvc.perform(post(wrong + "/delete").with(as(plannerUser)).with(csrf())).andExpect(status().isNotFound());
 		mvc.perform(multipart(wrong + "/replace").file(new MockMultipartFile("file", "x", null, PDF))

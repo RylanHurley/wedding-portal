@@ -7,7 +7,6 @@ import java.util.UUID;
 import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.NotFoundException;
-import com.rylanhurley.weddingportal.wedding.Role;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -103,15 +102,15 @@ public class DocumentService {
 				""").param("id", documentId).param("zone", zone).query(Agreement.class).list();
 	}
 
-	// Clients
+	// The couple
 
-	public List<Document> visibleTo(Role role, UUID weddingId) {
-		return of(weddingId).stream().filter(document -> canSee(role, document)).toList();
+	public List<Document> forCouple(UUID weddingId) {
+		return of(weddingId).stream().filter(DocumentService::coupleCanSee).toList();
 	}
 
-	public Document visibleTo(Role role, UUID weddingId, UUID documentId) {
+	public Document forCouple(UUID weddingId, UUID documentId) {
 		Document document = get(weddingId, documentId);
-		if (!canSee(role, document)) {
+		if (!coupleCanSee(document)) {
 			throw new NotFoundException();
 		}
 		return document;
@@ -124,10 +123,10 @@ public class DocumentService {
 	}
 
 	/** False if a newer version came out while they were reading, so nobody agrees to text they didn't see. */
-	public boolean agree(Role role, UUID weddingId, UUID documentId, int version, UUID personId, String typedName) {
+	public boolean agree(UUID weddingId, UUID documentId, int version, UUID personId, String typedName) {
 		jdbc.sql("select id from document where id = :id for update").param("id", documentId).query(UUID.class).list();
-		Document document = visibleTo(role, weddingId, documentId);
-		if (role != Role.COUPLE || !document.needsAgreement()) {
+		Document document = forCouple(weddingId, documentId);
+		if (!document.needsAgreement()) {
 			throw new NotFoundException();
 		}
 		if (document.version() != version) {
@@ -142,8 +141,8 @@ public class DocumentService {
 		return true;
 	}
 
-	private static boolean canSee(Role role, Document document) {
-		return document.isPublished() && document.audience().includes(role);
+	private static boolean coupleCanSee(Document document) {
+		return document.isPublished() && document.audience() == Audience.COUPLE;
 	}
 
 	private void setDraft(UUID weddingId, UUID documentId, String text) {

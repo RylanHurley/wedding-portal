@@ -3,7 +3,7 @@ package com.rylanhurley.weddingportal.wedding;
 /** Who a shared item is for. */
 public enum Audience {
 
-	COUPLE("The couple"), EVERYONE("Everyone in this wedding"), PLANNER("Only me");
+	COUPLE("The couple"), PLANNER("Only me");
 
 	private final String label;
 
@@ -13,9 +13,5 @@ public enum Audience {
 
 	public String getLabel() {
 		return label;
-	}
-
-	public boolean includes(Role role) {
-		return this == EVERYONE || this == COUPLE && role == Role.COUPLE;
 	}
 }

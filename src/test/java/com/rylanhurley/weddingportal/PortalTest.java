@@ -11,7 +11,6 @@ import java.util.UUID;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.person.PortalUserService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
-import com.rylanhurley.weddingportal.wedding.Role;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,10 +107,9 @@ abstract class PortalTest {
 				.param(user.personId()).param(weddingId).query(UUID.class).single();
 	}
 
-	PortalUser member(String name, UUID weddingId, Role role) throws Exception {
+	PortalUser member(String name, UUID weddingId) throws Exception {
 		PortalUser user = signIn(name);
 		join(user, weddingId);
-		planner.assignRole(weddingId, membershipOf(user, weddingId), role);
 		return user;
 	}
 

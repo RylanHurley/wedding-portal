@@ -7,7 +7,6 @@ import java.util.UUID;
 
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.NotFoundException;
-import com.rylanhurley.weddingportal.wedding.Role;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -25,8 +24,8 @@ public class LinkService {
 				.param("wedding", weddingId).query(SharedLink.class).list();
 	}
 
-	public List<SharedLink> visibleTo(Role role, UUID weddingId) {
-		return of(weddingId).stream().filter(link -> link.audience().includes(role)).toList();
+	public List<SharedLink> forCouple(UUID weddingId) {
+		return of(weddingId).stream().filter(link -> link.audience() == Audience.COUPLE).toList();
 	}
 
 	/** False if it isn't a normal https address. A javascript: link would run in the client's browser. */

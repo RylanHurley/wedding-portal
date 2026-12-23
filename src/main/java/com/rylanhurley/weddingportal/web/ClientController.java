@@ -16,8 +16,7 @@ import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.MemberService.JoinResult;
 import com.rylanhurley.weddingportal.wedding.Membership;
-import com.rylanhurley.weddingportal.wedding.NotFoundException;
-import com.rylanhurley.weddingportal.wedding.Role;
+import com.rylanhurley.weddingportal.wedding.Wedding;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -57,31 +56,30 @@ class ClientController {
 		if (all.isEmpty()) {
 			return "redirect:/join";
 		}
-		model.addAttribute("weddings", all.stream().filter(m -> !m.isWaiting()).map(Membership::getWedding).toList());
-		model.addAttribute("waiting", all.stream().anyMatch(Membership::isWaiting));
+		if (all.size() == 1) {
+			return "redirect:/weddings/" + all.getFirst().getWedding().getId();
+		}
+		model.addAttribute("weddings", all.stream().map(Membership::getWedding).toList());
 		return "client/weddings";
 	}
 
 	@GetMapping("/weddings/{weddingId}")
 	String wedding(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId, Model model) {
-		Membership membership = members.requireMember(user.personId(), weddingId);
-		Role role = membership.getRole();
-		boolean couple = role == Role.COUPLE;
-		List<Task> todo = couple ? tasks.forCouple(weddingId) : List.of();
-		List<Document> shared = documents.visibleTo(role, weddingId);
-		List<SharedFile> sharedFiles = files.visibleTo(role, weddingId);
-		model.addAttribute("wedding", membership.getWedding());
-		model.addAttribute("invitation", Invitation.of(membership.getWedding(), portal.today()));
-		model.addAttribute("role", role);
+		Wedding wedding = members.requireMember(user.personId(), weddingId).getWedding();
+		List<Task> todo = tasks.forCouple(weddingId);
+		List<Document> shared = documents.forCouple(weddingId);
+		List<SharedFile> sharedFiles = files.forCouple(weddingId);
+		model.addAttribute("wedding", wedding);
+		model.addAttribute("invitation", Invitation.of(wedding, portal.today()));
 		model.addAttribute("tasks", todo.stream().filter(task -> !task.done()).toList());
 		model.addAttribute("finished", todo.stream().filter(Task::done).toList());
 		model.addAttribute("documents", shared);
-		model.addAttribute("toAgree", couple ? shared.stream().filter(Document::needsAgreement)
-				.filter(document -> documents.agreement(document, user.personId()).isEmpty()).toList() : List.of());
+		model.addAttribute("toAgree", shared.stream().filter(Document::needsAgreement)
+				.filter(document -> documents.agreement(document, user.personId()).isEmpty()).toList());
 		model.addAttribute("pictures", sharedFiles.stream().filter(SharedFile::isImage).toList());
 		model.addAttribute("files", sharedFiles.stream().filter(file -> !file.isImage()).toList());
-		model.addAttribute("links", links.visibleTo(role, weddingId));
-		model.addAttribute("payments", couple ? payments.of(weddingId) : List.of());
+		model.addAttribute("links", links.forCouple(weddingId));
+		model.addAttribute("payments", payments.of(weddingId));
 		model.addAttribute("today", portal.today());
 		return "client/wedding";
 	}
@@ -89,9 +87,7 @@ class ClientController {
 	@PostMapping("/weddings/{weddingId}/tasks/{taskId}/done")
 	String setTaskDone(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId,
 			@PathVariable UUID taskId, @RequestParam boolean done) {
-		if (members.requireMember(user.personId(), weddingId).getRole() != Role.COUPLE) {
-			throw new NotFoundException();
-		}
+		members.requireMember(user.personId(), weddingId);
 		tasks.setDoneByCouple(weddingId, taskId, done);
 		return "redirect:/weddings/{weddingId}";
 	}
@@ -100,10 +96,10 @@ class ClientController {
 	String document(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId,
 			@PathVariable UUID documentId, Model model) {
 		Membership membership = members.requireMember(user.personId(), weddingId);
-		Document document = documents.visibleTo(membership.getRole(), weddingId, documentId);
+		Document document = documents.forCouple(weddingId, documentId);
 		model.addAttribute("wedding", membership.getWedding());
 		model.addAttribute("document", document);
-		model.addAttribute("canAgree", document.needsAgreement() && membership.getRole() == Role.COUPLE);
+		model.addAttribute("canAgree", document.needsAgreement());
 		model.addAttribute("agreement", documents.agreement(document, user.personId()).orElse(null));
 		return "client/document";
 	}
@@ -111,8 +107,8 @@ class ClientController {
 	@PostMapping("/weddings/{weddingId}/documents/{documentId}/agree")
 	String agree(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId, @PathVariable UUID documentId,
 			@RequestParam int version, @RequestParam @NotBlank @Size(max = 200) String name, RedirectAttributes flash) {
-		Role role = members.requireMember(user.personId(), weddingId).getRole();
-		if (!documents.agree(role, weddingId, documentId, version, user.personId(), name)) {
+		members.requireMember(user.personId(), weddingId);
+		if (!documents.agree(weddingId, documentId, version, user.personId(), name)) {
 			flash.addFlashAttribute("notice", "Your planner just updated this. Please read the new version first.");
 		}
 		return "redirect:/weddings/{weddingId}/documents/{documentId}";
