@@ -5,5 +5,25 @@
 	<th:block th:if="${task.dueDate}" th:text="${#temporals.format(task.dueDate, 'MMM d')}">May 3</th:block>
 	<strong class="problem" th:if="${task.isLate(today)}">Late</strong>
 </th:block>
+<li th:fragment="todo(task, wedding)" th:classappend="${task.done} ? 'done'">
+	<form th:action="@{/planner/weddings/{w}/tasks/{t}/done(w=${wedding.id},t=${task.id})}" method="post">
+		<input type="hidden" name="done" th:value="${!task.done}">
+		<button class="tick" th:aria-label="|${task.done ? 'Mark not done' : 'Mark done'}: ${task.title}|" th:text="${task.done} ? '✓'"></button>
+	</form>
+	<strong th:text="${task.title}">Task</strong>
+	<span><th:block th:replace="~{planner/parts :: due(${task})}"/></span>
+	<span th:text="${task.forCouple} ? 'Couple' : 'You'">You</span>
+	<details>
+		<summary th:aria-label="|Edit ${task.title}|">Edit</summary>
+		<form th:action="@{/planner/weddings/{w}/tasks/{t}(w=${wedding.id},t=${task.id})}" method="post" class="line tasks">
+			<div><label th:for="|title-${task.id}|">To-do</label><input th:id="|title-${task.id}|" name="title" maxlength="200" th:value="${task.title}" required></div>
+			<div><label th:for="|due-${task.id}|">Due</label><input th:id="|due-${task.id}|" name="due" type="date" th:value="${task.dueDate}"></div>
+			<div><label th:for="|who-${task.id}|">Who does it</label>
+				<select th:id="|who-${task.id}|" name="forCouple"><option value="false">You</option><option value="true" th:selected="${task.forCouple}">The couple</option></select></div>
+			<div class="actions"><button>Save</button>
+				<button class="quiet" formnovalidate th:formaction="@{/planner/weddings/{w}/tasks/{t}/delete(w=${wedding.id},t=${task.id})}">Delete</button></div>
+		</form>
+	</details>
+</li>
 </body>
 </html>

@@ -11,15 +11,15 @@
 		<p class="place" th:if="${invitation.place}" th:text="${invitation.place}">The garden</p>
 		<p class="count" th:if="${invitation.daysToGo != null and invitation.daysToGo > 0}"><b th:text="${invitation.daysToGo}">179</b> <span th:text="${invitation.daysToGo == 1} ? 'day to go' : 'days to go'">days to go</span></p>
 		<p class="today" th:if="${invitation.daysToGo != null and invitation.daysToGo == 0}">Today's the day</p>
-		<div class="progress" th:unless="${tasks.isEmpty() and finished.isEmpty()}" th:with="total=${tasks.size() + finished.size()}">
+		<div class="progress" th:unless="${tasks.isEmpty() and later.isEmpty() and finished.isEmpty()}" th:with="total=${tasks.size() + later.size() + finished.size()}">
 			<progress th:max="${total}" th:value="${finished.size()}" aria-labelledby="progress"></progress>
 			<p id="progress" th:text="|${finished.size()} of ${total} of your to-dos done|">1 of 3 of your to-dos done</p>
 		</div>
 	</section>
 
-	<section th:unless="${tasks.isEmpty() and finished.isEmpty() and toAgree.isEmpty()}">
+	<section th:unless="${tasks.isEmpty() and later.isEmpty() and finished.isEmpty() and toAgree.isEmpty()}">
 		<h2>Next up for you</h2>
-		<p th:if="${tasks.isEmpty() and toAgree.isEmpty()}">You're all caught up.</p>
+		<p th:if="${tasks.isEmpty() and toAgree.isEmpty()}">You're all caught up for now.</p>
 		<ul class="todo" th:unless="${tasks.isEmpty() and toAgree.isEmpty()}">
 			<li th:each="document : ${toAgree}">
 				<span class="dot" aria-hidden="true">!</span>
@@ -35,6 +35,19 @@
 				<span class="chip" th:if="${task.isLate(today)}">Late</span>
 			</li>
 		</ul>
+		<p class="note" th:unless="${tasks.isEmpty() and later.isEmpty()}"><a th:href="@{/weddings/{w}/calendar(w=${wedding.id})}">See your to-dos on a calendar</a></p>
+		<details th:unless="${later.isEmpty()}">
+			<summary th:text="|Later (${later.size()})|">Later</summary>
+			<ul class="todo">
+				<li th:each="task : ${later}">
+					<form th:action="@{/weddings/{w}/tasks/{t}/done(w=${wedding.id},t=${task.id})}" method="post">
+						<input type="hidden" name="done" value="true">
+						<button class="tick" th:aria-label="|Mark done: ${task.title}|"></button>
+					</form>
+					<div><strong th:text="${task.title}">Task</strong><span th:text="${task.dueDate == null ? 'Any time' : 'Due ' + #temporals.format(task.dueDate, 'EEE, MMM d')}">Due</span></div>
+				</li>
+			</ul>
+		</details>
 		<details th:unless="${finished.isEmpty()}">
 			<summary th:text="|Finished (${finished.size()})|">Finished</summary>
 			<ul class="todo">
@@ -89,7 +102,7 @@
 		</ul>
 	</section>
 
-	<p class="empty" th:if="${tasks.isEmpty() and finished.isEmpty() and documents.isEmpty() and files.isEmpty() and pictures.isEmpty() and links.isEmpty() and payments.isEmpty()}">Your planner will share plans and documents here.</p>
+	<p class="empty" th:if="${tasks.isEmpty() and later.isEmpty() and finished.isEmpty() and documents.isEmpty() and files.isEmpty() and pictures.isEmpty() and links.isEmpty() and payments.isEmpty()}">Your planner will share plans and documents here.</p>
 	<details class="note">
 		<summary>Lost your phone?</summary>
 		<p>This signs you out on every device, including this one.</p>

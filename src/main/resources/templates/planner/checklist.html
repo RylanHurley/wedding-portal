@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Your checklist')}"></head>
+<body>
+<header th:replace="~{layout :: bar('/planner')}"></header>
+<main class="work">
+	<p><a th:href="@{/planner}">All weddings</a></p>
+	<h1>Your checklist</h1>
+	<p>Every new wedding starts with these steps, dated from the wedding day. Changes here don't touch weddings you already have.</p>
+	<ul class="rows docs">
+		<li th:each="item : ${items}">
+			<strong th:text="${item.title}">Book the venue</strong>
+			<span th:text="|${item.when()}, ${item.forCouple ? 'the couple' : 'you'}|">12 months before, you</span>
+			<details>
+				<summary th:aria-label="|Edit ${item.title}|">Edit</summary>
+				<form th:action="@{/planner/checklist/{i}(i=${item.id})}" method="post" class="note-form">
+					<div><label th:for="|title-${item.id}|">Step</label><input th:id="|title-${item.id}|" name="title" maxlength="200" th:value="${item.title}" required></div>
+					<div><label th:for="|amount-${item.id}|">How long before the wedding (empty for any time)</label>
+						<div class="share"><input th:id="|amount-${item.id}|" name="amount" type="number" min="1" max="999" inputmode="numeric" th:value="${item.amount}">
+							<select name="unit" aria-label="Days, weeks or months"><option th:each="u : ${units}" th:value="${u.name()}" th:text="${u.label()}" th:selected="${item.unit == null ? u.name() == 'MONTHS' : u == item.unit}">months</option></select></div></div>
+					<div><label th:for="|who-${item.id}|">Who does it</label>
+						<select th:id="|who-${item.id}|" name="forCouple"><option value="false">You</option><option value="true" th:selected="${item.forCouple}">The couple</option></select></div>
+					<div class="actions"><button>Save</button>
+						<button class="quiet" formnovalidate th:formaction="@{/planner/checklist/{i}/delete(i=${item.id})}">Delete</button></div>
+				</form>
+			</details>
+		</li>
+	</ul>
+	<form th:action="@{/planner/checklist}" method="post" class="panel line steps">
+		<div><label for="title">New step</label><input id="title" name="title" maxlength="200" required></div>
+		<div><label for="amount">Before the wedding</label>
+			<div class="share"><input id="amount" name="amount" type="number" min="1" max="999" inputmode="numeric">
+				<select name="unit" aria-label="Days, weeks or months"><option th:each="u : ${units}" th:value="${u.name()}" th:text="${u.label()}" th:selected="${u.name() == 'MONTHS'}">months</option></select></div></div>
+		<div><label for="who">Who does it</label><select id="who" name="forCouple"><option value="false">You</option><option value="true">The couple</option></select></div>
+		<button>Add</button>
+	</form>
+</main>
+</body>
+</html>

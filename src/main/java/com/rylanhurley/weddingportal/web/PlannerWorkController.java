@@ -59,6 +59,15 @@ class PlannerWorkController {
 		return fromHome ? "redirect:/planner" : WEDDING;
 	}
 
+	@PostMapping("/tasks/{taskId}")
+	String changeTask(@PathVariable UUID weddingId, @PathVariable UUID taskId,
+			@RequestParam @NotBlank @Size(max = 200) String title,
+			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate due,
+			@RequestParam(defaultValue = "false") boolean forCouple) {
+		tasks.change(weddingId, taskId, title, due, forCouple);
+		return WEDDING;
+	}
+
 	@PostMapping("/tasks/{taskId}/delete")
 	String deleteTask(@PathVariable UUID weddingId, @PathVariable UUID taskId) {
 		tasks.delete(weddingId, taskId);

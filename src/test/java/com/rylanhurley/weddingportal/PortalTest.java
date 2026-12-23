@@ -101,8 +101,11 @@ abstract class PortalTest {
 		return authentication(user.authentication());
 	}
 
+	/** Without its checklist, so a test only sees the to-dos it adds. */
 	UUID wedding(String name) {
-		return planner.create(name, null).getId();
+		UUID id = planner.create(name, null).getId();
+		jdbc.sql("delete from task where wedding_id = :id").param("id", id).update();
+		return id;
 	}
 
 	void join(PortalUser user, UUID weddingId) throws Exception {

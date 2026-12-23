@@ -2,6 +2,7 @@ package com.rylanhurley.weddingportal.web;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import com.rylanhurley.weddingportal.PortalProperties;
@@ -12,6 +13,7 @@ import com.rylanhurley.weddingportal.link.LinkService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
 import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.search.SearchService;
+import com.rylanhurley.weddingportal.task.Task;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
@@ -66,7 +68,7 @@ class PlannerController {
 	@GetMapping
 	String weddings(Model model) {
 		model.addAttribute("weddings", planner.weddings());
-		model.addAttribute("tasks", tasks.open());
+		model.addAttribute("tasks", tasks.open().stream().filter(task -> task.isSoon(portal.today())).toList());
 		model.addAttribute("today", portal.today());
 		return "planner/weddings";
 	}
@@ -102,7 +104,10 @@ class PlannerController {
 				You can each make your own account, and you'll stay signed in.""".formatted(
 				ServletUriComponentsBuilder.fromCurrentContextPath().toUriString(), wedding.getJoinCode()));
 		model.addAttribute("people", planner.people(weddingId));
-		model.addAttribute("tasks", tasks.of(weddingId));
+		List<Task> all = tasks.of(weddingId);
+		model.addAttribute("tasks", all.stream().filter(task -> task.isSoon(portal.today())).toList());
+		model.addAttribute("later", all.stream().filter(task -> task.isForLater(portal.today())).toList());
+		model.addAttribute("finished", all.stream().filter(Task::done).toList());
 		model.addAttribute("notes", notes.of(weddingId));
 		model.addAttribute("documents", documents.of(weddingId));
 		model.addAttribute("files", files.of(weddingId));

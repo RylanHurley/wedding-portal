@@ -22,20 +22,22 @@
 
 	<section id="todo">
 		<h2>To do</h2>
-		<ul class="rows todo">
-			<li th:each="task : ${tasks}" th:classappend="${task.done} ? 'done'">
-				<form th:action="@{/planner/weddings/{w}/tasks/{t}/done(w=${wedding.id},t=${task.id})}" method="post">
-					<input type="hidden" name="done" th:value="${!task.done}">
-					<button class="tick" th:aria-label="|${task.done ? 'Mark not done' : 'Mark done'}: ${task.title}|" th:text="${task.done} ? '✓'"></button>
-				</form>
-				<strong th:text="${task.title}">Task</strong>
-				<span><th:block th:replace="~{planner/parts :: due(${task})}"/></span>
-				<span th:text="${task.forCouple} ? 'Couple' : 'You'">You</span>
-				<form th:action="@{/planner/weddings/{w}/tasks/{t}/delete(w=${wedding.id},t=${task.id})}" method="post">
-					<button class="quiet" th:aria-label="|Delete ${task.title}|">Delete</button>
-				</form>
-			</li>
+		<p th:if="${tasks.isEmpty()}">Nothing due in the next month.</p>
+		<ul class="rows todo" th:unless="${tasks.isEmpty()}">
+			<th:block th:each="task : ${tasks}"><li th:replace="~{planner/parts :: todo(${task}, ${wedding})}"></li></th:block>
 		</ul>
+		<details th:unless="${later.isEmpty()}">
+			<summary th:text="|Later, or no date yet (${later.size()})|">Later</summary>
+			<ul class="rows todo">
+				<th:block th:each="task : ${later}"><li th:replace="~{planner/parts :: todo(${task}, ${wedding})}"></li></th:block>
+			</ul>
+		</details>
+		<details th:unless="${finished.isEmpty()}">
+			<summary th:text="|Finished (${finished.size()})|">Finished</summary>
+			<ul class="rows todo">
+				<th:block th:each="task : ${finished}"><li th:replace="~{planner/parts :: todo(${task}, ${wedding})}"></li></th:block>
+			</ul>
+		</details>
 		<form th:action="@{/planner/weddings/{w}/tasks(w=${wedding.id})}" method="post" class="line tasks">
 			<div><label for="task">New to-do</label><input id="task" name="title" maxlength="200" required></div>
 			<div><label for="due">Due</label><input id="due" name="due" type="date"></div>
