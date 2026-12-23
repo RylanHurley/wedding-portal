@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${wedding.name})}"></head>
+<body class="paper">
+<header th:replace="~{layout :: bar('/weddings')}"></header>
+<main class="center">
+	<h1 class="names" th:text="${wedding.name}">Names</h1>
+	<p th:if="${wedding.weddingDate}" class="date" th:text="${#temporals.format(wedding.weddingDate, 'EEEE, MMMM d, yyyy')}">Date</p>
+	<p>Your planner will share plans and documents here.</p>
+	<p class="note">You're here as: <span th:text="${role.label}">Couple</span></p>
+</main>
+</body>
+</html>

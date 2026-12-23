@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Sign in')}"></head>
+<body class="paper">
+<main class="center">
+	<h1>Welcome</h1>
+	<p>Sign in first. If this is your first time, have the code from your planner ready.</p>
+	<p th:if="${param.error}" class="problem" role="alert">That sign-in didn't work. Please try again.</p>
+	<a class="button" th:href="@{/oauth2/authorization/google}">Continue with Google</a>
+</main>
+</body>
+</html>
