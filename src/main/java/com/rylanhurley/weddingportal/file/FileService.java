@@ -1,5 +1,6 @@
 package com.rylanhurley.weddingportal.file;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,10 +39,15 @@ public class FileService {
 				.query(SharedFile.class).optional().orElseThrow(NotFoundException::new);
 	}
 
-	public byte[] content(UUID weddingId, UUID fileId) {
-		return jdbc.sql("select content from shared_file where id = :id and wedding_id = :wedding")
-				.param("id", fileId).param("wedding", weddingId).query(byte[].class).optional()
-				.orElseThrow(NotFoundException::new);
+	/** Fails partway if the file is replaced while it is being read, so nobody gets half of each version. */
+	public InputStream content(UUID weddingId, SharedFile file) {
+		return new FileContent(file.size(), skip -> jdbc.sql("""
+				select substring(content from :start for :length) from shared_file
+				where id = :id and wedding_id = :wedding and uploaded_at at time zone :zone = :version
+				""")
+				.param("start", skip + 1).param("length", FileContent.PIECE).param("id", file.id())
+				.param("wedding", weddingId).param("zone", zone).param("version", file.uploadedAt())
+				.query(byte[].class).optional().orElse(null));
 	}
 
 	/** Only the planner sees a new file until she picks who it is for. */

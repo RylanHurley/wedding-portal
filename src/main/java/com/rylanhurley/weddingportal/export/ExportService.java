@@ -1,6 +1,8 @@
 package com.rylanhurley.weddingportal.export;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
@@ -46,7 +48,7 @@ public class ExportService {
 		this.payments = payments;
 	}
 
-	/** Holds one file in memory at a time. */
+	/** Written out as it goes, so its size doesn't matter to the server's memory. */
 	public void write(OutputStream out) throws IOException {
 		Set<String> used = new HashSet<>();
 		try (ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
@@ -66,7 +68,7 @@ public class ExportService {
 					}
 				}
 				for (SharedFile file : files.of(id)) {
-					add(zip, unused(used, folder + "Files/", file.name()), files.content(id, file.id()));
+					add(zip, unused(used, folder + "Files/", file.name()), files.content(id, file));
 				}
 			}
 		}
@@ -103,13 +105,14 @@ public class ExportService {
 		return text.toString();
 	}
 
-	private static byte[] text(String text) {
-		return text.replace("\r\n", "\n").replace("\n", "\r\n").getBytes(StandardCharsets.UTF_8);
+	private static InputStream text(String text) {
+		String windows = text.replace("\r\n", "\n").replace("\n", "\r\n");
+		return new ByteArrayInputStream(windows.getBytes(StandardCharsets.UTF_8));
 	}
 
-	private static void add(ZipOutputStream zip, String path, byte[] content) throws IOException {
+	private static void add(ZipOutputStream zip, String path, InputStream content) throws IOException {
 		zip.putNextEntry(new ZipEntry(path));
-		zip.write(content);
+		content.transferTo(zip);
 		zip.closeEntry();
 	}
 
