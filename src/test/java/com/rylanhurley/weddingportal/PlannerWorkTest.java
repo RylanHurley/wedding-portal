@@ -86,7 +86,7 @@ class PlannerWorkTest extends PortalTest {
 		UUID document = published(Audience.COUPLE, "secret plan");
 		tasks.add(wedding, "Pick a cake", null, true);
 		UUID task = tasks.of(wedding).getFirst().id();
-		UUID file = files.add(wedding, "budget.pdf", new byte[] { 1 });
+		UUID file = files.add(wedding, "budget.pdf", bytes(new byte[] { 1 }));
 		files.share(wedding, file, Audience.COUPLE);
 		int checked = 0;
 		for (var route : requestMappingHandlerMapping.getHandlerMethods().keySet()) {

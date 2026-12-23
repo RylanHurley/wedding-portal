@@ -1,10 +1,17 @@
 package com.rylanhurley.weddingportal;
 
+import java.io.FilterInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
 
 import com.rylanhurley.weddingportal.document.DocumentService;
 import com.rylanhurley.weddingportal.file.FileService;
@@ -16,6 +23,7 @@ import com.rylanhurley.weddingportal.wedding.Audience;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -90,7 +98,7 @@ class FileTest extends PortalTest {
 	@Test
 	void aWebPageDressedUpAsAPictureIsOnlyEverDownloaded() throws Exception {
 		for (String name : new String[] { "photo.png", "page.html", "drawing.svg" }) {
-			UUID file = files.add(wedding, name, "<script>alert(1)</script>".getBytes(StandardCharsets.UTF_8));
+			UUID file = files.add(wedding, name, bytes("<script>alert(1)</script>".getBytes(StandardCharsets.UTF_8)));
 			files.share(wedding, file, Audience.COUPLE);
 			open(sofia, file)
 					.andExpect(header().string("Content-Type", "application/octet-stream"))
@@ -106,7 +114,7 @@ class FileTest extends PortalTest {
 		byte[][] contents = { PDF, png, jpeg };
 		String[] types = { "application/pdf", "image/png", "image/jpeg" };
 		for (int i = 0; i < types.length; i++) {
-			UUID file = files.add(wedding, "file", contents[i]);
+			UUID file = files.add(wedding, "file", bytes(contents[i]));
 			files.share(wedding, file, Audience.COUPLE);
 			open(sofia, file).andExpect(header().string("Content-Type", types[i]))
 					.andExpect(header().string("Content-Disposition", startsWith("inline")));
@@ -115,7 +123,7 @@ class FileTest extends PortalTest {
 
 	@Test
 	void replacingKeepsThePlaceAndWhoCanSeeIt() throws Exception {
-		UUID file = files.add(wedding, "v1.pdf", PDF);
+		UUID file = files.add(wedding, "v1.pdf", bytes(PDF));
 		files.share(wedding, file, Audience.COUPLE);
 		upload(plannerUser, "/files/" + file + "/replace", "v2.pdf", "%PDF-1.7 new".getBytes(StandardCharsets.UTF_8));
 		open(sofia, file).andExpect(content().string("%PDF-1.7 new"))
@@ -126,15 +134,48 @@ class FileTest extends PortalTest {
 	void bigFilesArriveWholeAndNeverHalfOfTwoVersions() throws Exception {
 		byte[] big = new byte[3_000_001];
 		new Random(1).nextBytes(big);
-		UUID file = files.add(wedding, "big.zip", big);
+		UUID file = files.add(wedding, "big.zip", bytes(big));
 		files.share(wedding, file, Audience.COUPLE);
 		open(sofia, file).andExpect(content().bytes(big)).andExpect(header().longValue("Content-Length", big.length));
 
 		try (var reading = files.content(wedding, files.get(wedding, file))) {
 			assertThat(reading.readNBytes(1000)).isEqualTo(Arrays.copyOf(big, 1000));
-			files.replace(wedding, file, "big.zip", new byte[3_000_001]);
+			files.replace(wedding, file, "big.zip", bytes(new byte[3_000_001]));
 			assertThatThrownBy(reading::readAllBytes).isInstanceOf(IOException.class);
 		}
+	}
+
+	@Test
+	void uploadsAtTheSameTimeTakeTurnsAndNeverSitInMemory() throws Exception {
+		var atOnce = new AtomicInteger();
+		var most = new AtomicInteger();
+		var biggestRead = new AtomicInteger();
+		class Slow extends ByteArrayResource {
+			Slow() {
+				super(new byte[2_000_000]);
+			}
+
+			@Override
+			public InputStream getInputStream() throws IOException {
+				return new FilterInputStream(super.getInputStream()) {
+					@Override
+					public int read(byte[] into, int from, int length) throws IOException {
+						biggestRead.accumulateAndGet(length, Math::max);
+						most.accumulateAndGet(atOnce.incrementAndGet(), Math::max);
+						LockSupport.parkNanos(200_000);
+						atOnce.decrementAndGet();
+						return super.read(into, from, length);
+					}
+				};
+			}
+		}
+		try (var pool = Executors.newFixedThreadPool(4)) {
+			for (var done : pool.invokeAll(Collections.<Callable<UUID>>nCopies(4, () -> files.add(wedding, "big.zip", new Slow())))) {
+				assertThat(files.get(wedding, done.get()).size()).isEqualTo(2_000_000);
+			}
+		}
+		assertThat(most).hasValue(1);
+		assertThat(biggestRead.get()).isLessThan(100_000);
 	}
 
 	@Test
@@ -147,7 +188,7 @@ class FileTest extends PortalTest {
 
 	@Test
 	void filesCannotBeTouchedThroughADifferentWedding() throws Exception {
-		UUID file = files.add(wedding, "Seating.pdf", PDF);
+		UUID file = files.add(wedding, "Seating.pdf", bytes(PDF));
 		String wrong = "/planner/weddings/" + wedding("Priya & Dan") + "/files/" + file;
 		mvc.perform(get(wrong).with(as(plannerUser))).andExpect(status().isNotFound());
 		mvc.perform(post(wrong + "/share").with(as(plannerUser)).with(csrf()).param("audience", "COUPLE"))
@@ -159,17 +200,17 @@ class FileTest extends PortalTest {
 	}
 
 	@Test
-	void namesAreCleanedUp() {
-		assertThat(files.get(wedding, files.add(wedding, "C:\\me\\Mood board.png", PDF)).name())
+	void namesAreCleanedUp() throws Exception {
+		assertThat(files.get(wedding, files.add(wedding, "C:\\me\\Mood board.png", bytes(PDF))).name())
 				.isEqualTo("Mood board.png");
-		assertThat(files.get(wedding, files.add(wedding, "bad\r\nname.pdf", PDF)).name()).isEqualTo("badname.pdf");
-		assertThat(files.get(wedding, files.add(wedding, "", PDF)).name()).isEqualTo("File");
+		assertThat(files.get(wedding, files.add(wedding, "bad\r\nname.pdf", bytes(PDF))).name()).isEqualTo("badname.pdf");
+		assertThat(files.get(wedding, files.add(wedding, "", bytes(PDF))).name()).isEqualTo("File");
 	}
 
 	@Test
 	void searchFindsEverythingAcrossWeddings() throws Exception {
 		UUID other = wedding("Priya & Dan");
-		files.add(wedding, "Florist quote.pdf", PDF);
+		files.add(wedding, "Florist quote.pdf", bytes(PDF));
 		notes.add(other, "Call the FLORIST back");
 		UUID document = documents.create(other, "Vendors");
 		documents.publish(other, document, "Florist: Fern & Field");

@@ -84,7 +84,7 @@ class FileController {
 			throws IOException {
 		planner.wedding(weddingId);
 		if (isUsable(file, flash)) {
-			files.add(weddingId, file.getOriginalFilename(), file.getBytes());
+			files.add(weddingId, file.getOriginalFilename(), file.getResource());
 			flash.addFlashAttribute("fileNotice", "Uploaded. Only you can see it until you pick who it's for.");
 		}
 		return FILES;
@@ -94,7 +94,7 @@ class FileController {
 	String replace(@PathVariable UUID weddingId, @PathVariable UUID fileId, @RequestParam MultipartFile file,
 			RedirectAttributes flash) throws IOException {
 		if (isUsable(file, flash)) {
-			files.replace(weddingId, fileId, file.getOriginalFilename(), file.getBytes());
+			files.replace(weddingId, fileId, file.getOriginalFilename(), file.getResource());
 			flash.addFlashAttribute("fileNotice", "Replaced. Everyone it's shared with now gets the new one.");
 		}
 		return FILES;

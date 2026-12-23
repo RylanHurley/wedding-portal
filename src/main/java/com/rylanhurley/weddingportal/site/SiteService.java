@@ -1,8 +1,11 @@
 package com.rylanhurley.weddingportal.site;
 
+import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.rylanhurley.weddingportal.file.BigFiles;
+import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +14,11 @@ import org.springframework.stereotype.Service;
 public class SiteService {
 
 	private final JdbcClient jdbc;
+	private final BigFiles bigFiles;
 
-	SiteService(JdbcClient jdbc) {
+	SiteService(JdbcClient jdbc, BigFiles bigFiles) {
 		this.jdbc = jdbc;
+		this.bigFiles = bigFiles;
 	}
 
 	public Site get() {
@@ -42,8 +47,8 @@ public class SiteService {
 	}
 
 	/** False if it isn't a photo. The new version makes phones that kept the old one fetch it again. */
-	public boolean changePhoto(byte[] original) {
-		Optional<byte[]> photo = Photo.forTheWeb(original);
+	public boolean changePhoto(Resource original) throws IOException {
+		Optional<byte[]> photo = bigFiles.inTurn(() -> Photo.forTheWeb(original.getContentAsByteArray()));
 		photo.ifPresent(bytes -> jdbc.sql("update site set photo = :photo, photo_version = :version")
 				.param("photo", bytes).param("version", UUID.randomUUID().toString().substring(0, 8)).update());
 		return photo.isPresent();

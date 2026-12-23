@@ -16,6 +16,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
@@ -125,5 +127,9 @@ abstract class PortalTest {
 
 	long count(String table) {
 		return jdbc.sql("select count(*) from " + table).query(Long.class).single();
+	}
+
+	static Resource bytes(byte[] content) {
+		return new ByteArrayResource(content);
 	}
 }

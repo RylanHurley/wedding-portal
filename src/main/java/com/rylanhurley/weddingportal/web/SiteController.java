@@ -77,7 +77,7 @@ class SiteController {
 		if (photo.getSize() > FileService.MAX_BYTES) {
 			flash.addFlashAttribute("photoProblem", "That photo is over 25 MB. Try a smaller version.");
 		}
-		else if (site.changePhoto(photo.getBytes())) {
+		else if (site.changePhoto(photo.getResource())) {
 			flash.addFlashAttribute("notice", "Your new photo is on the website.");
 		}
 		else {

@@ -162,7 +162,7 @@ class SignInTest extends PortalTest {
 		phone.submit("/sign-out-everywhere");
 		assertThat(phone.open("/weddings/" + wedding).path).isEqualTo("/login");
 		assertThat(lostTablet.open("/weddings/" + wedding).path).isEqualTo("/login");
-		assertThat(james.open("/weddings/" + wedding).status).isEqualTo(200);
+		assertThat(james.open("/weddings/" + wedding).path).isEqualTo("/weddings/" + wedding);
 	}
 
 	@Test
@@ -312,12 +312,32 @@ class SignInTest extends PortalTest {
 	}
 
 	@Test
+	void someoneWhoLeavesTheirPhoneHalfwayIsToldToStartOverNotLeftWaiting() throws Exception {
+		phone.open("/join").submit("/join", "code", weddingCode());
+		assertThat(phone.path).isEqualTo("/join/account");
+		assertThat(phone.page).contains("name=\"joining\" value=\"true\"");
+		phone.serverRestarts();
+		phone.submit("/login/email", "email", "sofia@example.com", "name", "Sofia", "joining", "true");
+		assertThat(phone.path).isEqualTo("/join");
+		assertThat(phone.page).contains("type your code one more time");
+		assertThat(INTERNET.mails()).isEmpty();
+
+		phone.submit("/join", "code", weddingCode());
+		phone.submit("/login/email", "email", "sofia@example.com", "name", "Sofia", "joining", "true");
+		phone.submit("/login/code", "code", INTERNET.waitForMail(1).code());
+		assertThat(phone.path).isEqualTo("/weddings/" + wedding);
+	}
+
+	@Test
 	void aWeddingCodeThatFillsUpWhileTheySignUpSaysSo() throws Exception {
 		phone.open("/join").submit("/join", "code", weddingCode());
+		var tablet = browser().open("/join").submit("/join", "code", weddingCode());
 		member("Sofia", wedding);
 		member("James", wedding);
 		phone.google(INTERNET, "late", "late@example.com", true, "Late");
 		assertThat(phone.page).contains("already been used by two people");
+		tablet.submit("/login/email", "email", "later@example.com", "name", "Later", "joining", "true");
+		assertThat(tablet.page).contains("already been used by two people");
 		assertThat(count("membership")).isEqualTo(2);
 	}
 }

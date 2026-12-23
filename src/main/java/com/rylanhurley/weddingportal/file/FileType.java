@@ -11,6 +11,9 @@ final class FileType {
 
 	static final String DOWNLOAD_ONLY = "application/octet-stream";
 
+	/** How much of the start of a file it takes to tell. */
+	static final int BYTES_NEEDED = 12;
+
 	private FileType() {
 	}
 

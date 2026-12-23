@@ -13,6 +13,7 @@
 	<th:block th:if="${emailReady}">
 		<p class="or">or use your email</p>
 		<form th:action="@{/login/email}" method="post" class="stack">
+			<input type="hidden" name="joining" value="true">
 			<label for="name">Your name</label>
 			<input id="name" name="name" maxlength="120" autocomplete="name" required>
 			<label for="email">Email</label>

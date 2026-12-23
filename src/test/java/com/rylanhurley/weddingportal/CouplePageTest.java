@@ -134,7 +134,7 @@ class CouplePageTest extends PortalTest {
 
 	@Test
 	void aSavedPictureIsStillCheckedEveryTime() throws Exception {
-		UUID picture = files.add(wedding, "roses.gif", GIF);
+		UUID picture = files.add(wedding, "roses.gif", bytes(GIF));
 		files.share(wedding, picture, Audience.COUPLE);
 		assertThat(page(sofia)).contains("alt=\"roses.gif\"");
 		var open = get("/weddings/{w}/files/{f}", wedding, picture);

@@ -8,8 +8,8 @@ import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 
 import com.rylanhurley.weddingportal.person.PortalUser;
-import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.MemberService.JoinResult;
+import com.rylanhurley.weddingportal.wedding.MemberService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
@@ -58,6 +58,15 @@ class BreakInTest extends PortalTest {
 			}
 		}
 		assertThat(checked).isGreaterThanOrEqualTo(10);
+	}
+
+	@Test
+	void aFormWithANullCharacterIsTurnedAway() throws Exception {
+		mvc.perform(call(RequestMethod.POST, "/join").param("code", "AB\0CD").with(csrf())).andExpect(status().isBadRequest());
+		mvc.perform(call(RequestMethod.POST, "/login/email").param("email", "a\0@example.com").with(csrf()))
+				.andExpect(status().isBadRequest());
+		mvc.perform(call(RequestMethod.POST, "/planner/weddings").param("name", "A\0B").with(as(signIn("Planner"))).with(csrf()))
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test
@@ -115,16 +124,18 @@ class BreakInTest extends PortalTest {
 
 	@Test
 	void aRushOfPeopleWithTheCodeStillOnlyGetsTwoIn() throws Exception {
-		UUID wedding = wedding("Sofia & James");
-		String code = planner.wedding(wedding).getJoinCode();
 		List<PortalUser> crowd = IntStream.range(0, 12).mapToObj(i -> signIn("Guest" + i)).toList();
-		try (var pool = Executors.newFixedThreadPool(12)) {
-			for (var done : pool.invokeAll(crowd.stream()
-					.<Callable<JoinResult>>map(user -> () -> members.join(user.personId(), code)).toList())) {
-				done.get();
+		// Several rounds, because one rush can miss a mistake by luck.
+		for (int round = 1; round <= 8; round++) {
+			String code = planner.wedding(wedding("Wedding " + round)).getJoinCode();
+			try (var pool = Executors.newFixedThreadPool(12)) {
+				for (var done : pool.invokeAll(crowd.stream()
+						.<Callable<JoinResult>>map(user -> () -> members.join(user.personId(), code)).toList())) {
+					done.get();
+				}
 			}
+			assertThat(count("membership")).isEqualTo(2 * round);
 		}
-		assertThat(count("membership")).isEqualTo(2);
 	}
 
 	@Test

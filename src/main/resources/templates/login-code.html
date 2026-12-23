@@ -17,8 +17,10 @@
 	<form th:action="@{/login/email}" method="post">
 		<input type="hidden" name="email" th:value="${step.email}">
 		<input type="hidden" name="name" th:value="${step.name}">
+		<input type="hidden" name="joining" th:value="${joining}">
 		<button class="quiet">Send a new code</button>
 	</form>
+	<p th:unless="${joining}" class="note">First time here? <a th:href="@{/join}">Type your wedding code</a> first.</p>
 	<p><a th:href="${joining} ? @{/join/account} : @{/login}">Use a different email</a></p>
 </main>
 </body>
