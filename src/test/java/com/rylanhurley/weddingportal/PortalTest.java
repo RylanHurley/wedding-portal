@@ -25,6 +25,7 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
@@ -33,7 +34,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /** Runs the whole app against a real PostgreSQL, with people who signed in through the real sign-in code. */
-@SpringBootTest(properties = {
+@SpringBootTest
+@TestPropertySource(properties = {
 		"spring.security.oauth2.client.registration.google.client-id=test",
 		"spring.security.oauth2.client.registration.google.client-secret=test",
 		"portal.admin-email=" + PortalTest.PLANNER_EMAIL })

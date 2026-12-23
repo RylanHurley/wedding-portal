@@ -5,8 +5,11 @@ import java.util.UUID;
 
 import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.document.DocumentService;
+import com.rylanhurley.weddingportal.file.FileService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
+import com.rylanhurley.weddingportal.search.SearchService;
 import com.rylanhurley.weddingportal.task.TaskService;
+import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
 import com.rylanhurley.weddingportal.wedding.Role;
 import jakarta.validation.constraints.NotBlank;
@@ -29,14 +32,18 @@ class PlannerController {
 	private final TaskService tasks;
 	private final PrivateNoteService notes;
 	private final DocumentService documents;
+	private final FileService files;
+	private final SearchService search;
 	private final PortalProperties portal;
 
 	PlannerController(PlannerService planner, TaskService tasks, PrivateNoteService notes, DocumentService documents,
-			PortalProperties portal) {
+			FileService files, SearchService search, PortalProperties portal) {
 		this.planner = planner;
 		this.tasks = tasks;
 		this.notes = notes;
 		this.documents = documents;
+		this.files = files;
+		this.search = search;
 		this.portal = portal;
 	}
 
@@ -46,6 +53,13 @@ class PlannerController {
 		model.addAttribute("tasks", tasks.open());
 		model.addAttribute("today", portal.today());
 		return "planner/weddings";
+	}
+
+	@GetMapping("/search")
+	String search(@RequestParam(defaultValue = "") @Size(max = 200) String q, Model model) {
+		model.addAttribute("q", q);
+		model.addAttribute("results", search.find(q));
+		return "planner/search";
 	}
 
 	@PostMapping("/weddings")
@@ -62,6 +76,8 @@ class PlannerController {
 		model.addAttribute("tasks", tasks.of(weddingId));
 		model.addAttribute("notes", notes.of(weddingId));
 		model.addAttribute("documents", documents.of(weddingId));
+		model.addAttribute("files", files.of(weddingId));
+		model.addAttribute("audiences", Audience.values());
 		model.addAttribute("today", portal.today());
 		return "planner/wedding";
 	}

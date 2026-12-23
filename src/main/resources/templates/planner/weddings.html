@@ -4,6 +4,11 @@
 <body>
 <header th:replace="~{layout :: bar('/planner')}"></header>
 <main class="work">
+	<form th:action="@{/planner/search}" method="get" class="line two search" role="search">
+		<div><label for="q">Search every wedding</label><input id="q" name="q" type="search" maxlength="200" th:value="${q}" placeholder="File, document, note or to-do"></div>
+		<button>Search</button>
+	</form>
+
 	<h1>To do</h1>
 	<p th:if="${tasks.isEmpty()}">Nothing open. Add to-dos from inside a wedding.</p>
 	<ul class="rows todo" th:unless="${tasks.isEmpty()}">

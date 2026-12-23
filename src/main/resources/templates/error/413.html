@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('File too big')}"></head>
+<body class="paper">
+<main class="center">
+	<h1>That file is too big</h1>
+	<p>Files can be up to 25 MB. Go back and try a smaller version.</p>
+	<a class="button" th:href="@{/home}">Go to my page</a>
+</main>
+</body>
+</html>

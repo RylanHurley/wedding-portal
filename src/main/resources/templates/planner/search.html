@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Search')}"></head>
+<body>
+<header th:replace="~{layout :: bar('/planner')}"></header>
+<main class="work">
+	<p><a th:href="@{/planner}">All weddings</a></p>
+	<h1>Search</h1>
+	<form th:action="@{/planner/search}" method="get" class="line two search" role="search">
+		<div><label for="q">Search every wedding</label><input id="q" name="q" type="search" maxlength="200" th:value="${q}" placeholder="File, document, note or to-do"></div>
+		<button>Search</button>
+	</form>
+	<p th:if="${!#strings.isEmpty(q) and results.isEmpty()}">Nothing matches. Try fewer letters.</p>
+	<ul class="rows docs" th:unless="${results.isEmpty()}">
+		<li th:each="result : ${results}">
+			<a th:href="${result.link()}" th:text="${result.title}">Timeline</a>
+			<span th:text="${result.weddingName}">Names</span>
+			<span th:text="${result.kind}">File</span>
+		</li>
+	</ul>
+</main>
+</body>
+</html>

@@ -30,7 +30,18 @@
 			</li>
 		</ul>
 	</section>
-	<p th:if="${tasks.isEmpty() and documents.isEmpty()}">Your planner will share plans and documents here.</p>
+	<section th:unless="${files.isEmpty()}">
+		<h2>Files</h2>
+		<ul class="cards">
+			<li th:each="file : ${files}">
+				<a th:href="@{/weddings/{w}/files/{f}(w=${wedding.id},f=${file.id})}">
+					<strong th:text="${file.name}">Mood board.png</strong>
+					<span th:text="${file.readableSize()}">2 MB</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+	<p th:if="${tasks.isEmpty() and documents.isEmpty() and files.isEmpty()}">Your planner will share plans and documents here.</p>
 	<p class="note">You're here as: <span th:text="${role.label}">Couple</span></p>
 </main>
 </body>

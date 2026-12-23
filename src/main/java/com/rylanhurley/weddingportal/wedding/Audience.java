@@ -1,7 +1,6 @@
-package com.rylanhurley.weddingportal.document;
+package com.rylanhurley.weddingportal.wedding;
 
-import com.rylanhurley.weddingportal.wedding.Role;
-
+/** Who a shared item is for. */
 public enum Audience {
 
 	COUPLE("The couple"), EVERYONE("Everyone in this wedding"), PLANNER("Only me");

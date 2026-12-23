@@ -1,17 +1,25 @@
 package localdev;
 
+import java.awt.Color;
+import java.awt.GradientPaint;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import com.rylanhurley.weddingportal.document.Audience;
+import javax.imageio.ImageIO;
+
 import com.rylanhurley.weddingportal.document.DocumentService;
+import com.rylanhurley.weddingportal.file.FileService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.person.PortalUserService;
 import com.rylanhurley.weddingportal.task.TaskService;
+import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
 import com.rylanhurley.weddingportal.wedding.Role;
@@ -51,7 +59,7 @@ class LocalSignIn {
 
 	@Bean
 	ApplicationRunner madeUpWeddings(PortalUserService users, PlannerService planner, MemberService members,
-			TaskService tasks, PrivateNoteService notes, DocumentService documents) {
+			TaskService tasks, PrivateNoteService notes, DocumentService documents, FileService files) {
 		return args -> {
 			Wedding first = planner.create("Sofia & James", LocalDate.of(2027, 6, 19));
 			UUID second = planner.create("Priya & Dan", LocalDate.of(2027, 8, 7)).getId();
@@ -67,11 +75,24 @@ class LocalSignIn {
 			UUID contract = documents.create(first.getId(), "Planning agreement");
 			documents.changeSettings(first.getId(), contract, "Planning agreement", Audience.COUPLE, true);
 			documents.publish(first.getId(), contract, "Sample agreement text for the local version.");
+			files.share(first.getId(), files.add(first.getId(), "Garden roses.png", picture(0xEDBDC5, 0x7D9883)), Audience.EVERYONE);
+			files.share(first.getId(), files.add(first.getId(), "Candlelight.png", picture(0xE9B865, 0x4A3C36)), Audience.EVERYONE);
+			files.share(first.getId(), files.add(first.getId(), "Linen.png", picture(0xF3E9D8, 0xC7A47A)), Audience.COUPLE);
 			members.join(signIn(users, "Sofia").personId(), first.getJoinCode());
 			members.join(signIn(users, "Maria").personId(), first.getJoinCode());
 			planner.people(first.getId()).stream().filter(m -> m.getPerson().getName().equals("Sofia"))
 					.forEach(m -> planner.assignRole(first.getId(), m.getId(), Role.COUPLE));
 		};
+	}
+
+	private static byte[] picture(int from, int to) throws IOException {
+		BufferedImage image = new BufferedImage(900, 700, BufferedImage.TYPE_INT_RGB);
+		var brush = image.createGraphics();
+		brush.setPaint(new GradientPaint(0, 0, new Color(from), 900, 700, new Color(to)));
+		brush.fillRect(0, 0, 900, 700);
+		var bytes = new ByteArrayOutputStream();
+		ImageIO.write(image, "png", bytes);
+		return bytes.toByteArray();
 	}
 
 	static PortalUser signIn(PortalUserService users, String name) {

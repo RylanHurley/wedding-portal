@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.rylanhurley.weddingportal.PortalProperties;
+import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.NotFoundException;
 import com.rylanhurley.weddingportal.wedding.Role;
 import org.springframework.jdbc.core.simple.JdbcClient;

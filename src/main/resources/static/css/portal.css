@@ -92,3 +92,10 @@ button.second { background: #fff; color: var(--green); }
 	.rows.todo li > :nth-child(n+3) { grid-column: auto; }
 	.rows.docs li { grid-template-columns: 1fr 13rem 12rem; }
 }
+
+/* Files and search */
+.search { margin: 1rem 0 2rem; }
+.share { display: flex; gap: .5rem; }
+@media (min-width: 42rem) {
+	.rows.files li { grid-template-columns: 1fr 19rem 12rem; align-items: start; }
+}
