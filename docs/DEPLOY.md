@@ -5,10 +5,13 @@ The site runs on [Render](https://render.com): one small server and one PostgreS
 ## First time
 
 1. **Google sign-in.** In the Google Cloud console, create a project, fill in the consent screen (External, then Publish), and create an OAuth client of type "Web application". Its redirect address is `https://YOUR-ADDRESS/login/oauth2/code/google`.
-2. **Hosting.** In Render, choose New, then Blueprint, and pick this repository. It asks for three values:
+2. **Hosting.** In Render, choose New, then Blueprint, and pick this repository. It asks for five values:
    - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from step 1
    - `ADMIN_EMAIL`, the planner's Google address
-3. **Check it.** `https://YOUR-ADDRESS/health` says `ok`. Sign in as the planner, create a test wedding, and join it from a second Google account.
+   - `EMAIL_API_KEY` and `EMAIL_FROM` from step 3. Leave both empty for now and people can only sign in with Google.
+3. **Sign-in by email.** This needs a web address of your own. In [Resend](https://resend.com), add that address, copy the records it shows into the place you bought the address, and wait for "Verified". Make an API key that can only send. In Render, set `EMAIL_API_KEY` to the key and `EMAIL_FROM` to something like `Your Business <hello@YOUR-ADDRESS>`.
+4. **Check it.** `https://YOUR-ADDRESS/health` says `ok`. Sign in as the planner, create a test wedding, and join it from a phone with a different email.
+5. **Check the guessing limits see real addresses.** From two different networks, type wrong wedding codes. In the `attempt` table, the two must show different addresses. If they show the same one, everybody shares one limit.
 
 ## After that
 

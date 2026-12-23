@@ -8,9 +8,11 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedDeque;
 
 import javax.imageio.ImageIO;
 
@@ -39,6 +41,8 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Made-up people and a sign-in page that skips Google. Local use only. */
@@ -53,6 +57,7 @@ class LocalSignIn {
 	SecurityFilterChain localSignInSecurity(HttpSecurity http) throws Exception {
 		return http.securityMatcher("/dev-login/**")
 				.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+				.csrf(csrf -> csrf.disable())
 				.build();
 	}
 
@@ -113,6 +118,7 @@ class LocalSignIn {
 
 		private final AccountService users;
 		private final SignIns signIns;
+		private final Deque<Map<String, Object>> mails = new ConcurrentLinkedDeque<>();
 
 		Page(AccountService users, SignIns signIns) {
 			this.users = users;
@@ -124,6 +130,19 @@ class LocalSignIn {
 			StringBuilder page = new StringBuilder("<h1>Local only: sign in as</h1><ul>");
 			PEOPLE.forEach(name -> page.append("<li><a href='/dev-login/%1$s'>%1$s</a></li>".formatted(name)));
 			return page.append("</ul>").toString();
+		}
+
+		/** Stands in for the email service. */
+		@PostMapping("/dev-login/mail")
+		void receive(@RequestBody Map<String, Object> mail) {
+			mails.addFirst(mail);
+		}
+
+		@GetMapping(path = "/dev-login/mail", produces = "text/plain;charset=utf-8")
+		String inbox() {
+			StringBuilder page = new StringBuilder("Local inbox, newest first\n");
+			mails.forEach(mail -> page.append("\nTo: %s\n%s\n".formatted(mail.get("to"), mail.get("text"))));
+			return page.toString();
 		}
 
 		@GetMapping("/dev-login/{name}")
