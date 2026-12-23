@@ -4,7 +4,7 @@
 
 A client portal for a wedding planner. The planner runs every wedding from one place, and each couple gets a private space of their own.
 
-**Status:** in progress. Sign-in, weddings, to-dos, private notes, documents, files and search work. The couple's page has a countdown, their to-dos, documents, pictures, links and payments. Going live comes next.
+**Status:** built and tested, not live yet.
 
 ## Who can see what
 
@@ -19,9 +19,15 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 
 [`BreakInTest`](src/test/java/com/rylanhurley/weddingportal/BreakInTest.java), [`PlannerWorkTest`](src/test/java/com/rylanhurley/weddingportal/PlannerWorkTest.java) and [`FileTest`](src/test/java/com/rylanhurley/weddingportal/FileTest.java) try to get around each of these rules.
 
+## What it does
+
+- **For the planner:** every wedding, to-do and deadline in one place, documents with drafts and versions, files, links, payments, private notes, and one search across all of it.
+- **For the couple:** a page that opens like their invitation, with a countdown, what they need to do next, their documents and their mood board.
+- **For keeps:** the planner can download everything as ordinary files at any time.
+
 ## Built with
 
-Java 21, Spring Boot, Spring Security (Google sign-in), PostgreSQL, Flyway, Thymeleaf. Every pull request runs the full test suite against a real PostgreSQL, plus CodeQL security scanning.
+Java 21, Spring Boot, Spring Security (Google sign-in), PostgreSQL, Flyway, Thymeleaf. Every pull request runs the full test suite against a real PostgreSQL, plus CodeQL security scanning. It also builds the real server image, starts it, backs up its database and restores that backup. See [Going live](docs/DEPLOY.md).
 
 ## Run it
 

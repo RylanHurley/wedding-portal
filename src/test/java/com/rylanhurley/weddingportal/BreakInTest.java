@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Each test is someone trying to get at something that isn't theirs. */
 class BreakInTest extends PortalTest {
 
-	private static final Set<String> OPEN_TO_EVERYONE = Set.of("/", "/login", "/error");
+	private static final Set<String> OPEN_TO_EVERYONE = Set.of("/", "/login", "/error", "/health");
 
 	@Autowired
 	RequestMappingHandlerMapping requestMappingHandlerMapping;
