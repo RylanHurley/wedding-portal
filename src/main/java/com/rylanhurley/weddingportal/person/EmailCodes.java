@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.rylanhurley.weddingportal.site.SiteService;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -18,12 +19,14 @@ public class EmailCodes {
 	private final EmailSender email;
 	private final AccountService accounts;
 	private final Limits limits;
+	private final SiteService site;
 
-	EmailCodes(JdbcClient jdbc, EmailSender email, AccountService accounts, Limits limits) {
+	EmailCodes(JdbcClient jdbc, EmailSender email, AccountService accounts, Limits limits, SiteService site) {
 		this.jdbc = jdbc;
 		this.email = email;
 		this.accounts = accounts;
 		this.limits = limits;
+		this.site = site;
 	}
 
 	/**
@@ -53,7 +56,9 @@ public class EmailCodes {
 					anyone. Your planner will never ask for it.
 
 					If you didn't ask for this, you can ignore it.
-					""".formatted(code, MINUTES));
+
+					%s
+					""".formatted(code, MINUTES, site.name()));
 		}
 		return Optional.of(id);
 	}

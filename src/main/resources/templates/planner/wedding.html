@@ -169,6 +169,14 @@
 			<h3>Join code</h3>
 			<p class="code" th:text="${wedding.joinCode}">ABCD-2345</p>
 			<p th:text="${wedding.openSpots == 1 ? 'Works for one more person, then switches off.' : 'Works for ' + wedding.openSpots + ' people, then switches off.'}">Works for 2 people, then switches off.</p>
+			<div class="note-form">
+				<label for="message">A message you can send them</label>
+				<textarea id="message" rows="5" readonly th:text="${joinMessage}">Here's your page.</textarea>
+				<div class="actions">
+					<a class="button" th:href="|sms:?&body=${#uris.escapeQueryParam(joinMessage)}|">Text it</a>
+					<a class="button second" th:href="|mailto:?subject=${#uris.escapeQueryParam('Your wedding page')}&body=${#uris.escapeQueryParam(joinMessage)}|">Email it</a>
+				</div>
+			</div>
 			<details>
 				<summary>Replace this code</summary>
 				<p>The old code stops working. Everyone who already joined stays.</p>

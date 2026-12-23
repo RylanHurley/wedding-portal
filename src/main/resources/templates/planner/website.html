@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Your website')}"></head>
+<body>
+<header th:replace="~{layout :: bar('/planner')}"></header>
+<main class="work">
+	<p><a th:href="@{/planner}">All weddings</a></p>
+	<h1>Your website</h1>
+	<p>Anyone can see this. Boxes you leave empty don't show. <a th:href="@{/}" target="_blank">Look at it</a></p>
+	<p th:if="${notice}" class="notice" role="status" th:text="${notice}">Saved</p>
+	<p th:if="${problem}" class="problem" role="alert" th:text="${problem}">Check a link</p>
+
+	<form th:action="@{/planner/website}" method="post" class="panel note-form pairs">
+		<div class="wide"><label for="name">Business name</label><input id="name" name="name" maxlength="80" th:value="${page.name}" required></div>
+		<div class="wide"><label for="tagline">One line under your name</label><input id="tagline" name="tagline" maxlength="120" placeholder="Weddings and private events" th:value="${page.tagline}"></div>
+		<div class="wide"><label for="about">About you</label><textarea id="about" name="about" rows="8" maxlength="5000" th:text="${page.about}"></textarea></div>
+		<div><label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" th:value="${page.email}"></div>
+		<div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" maxlength="40" th:value="${page.phone}"></div>
+		<div><label for="instagram">Instagram name or link</label><input id="instagram" name="instagram" maxlength="300" autocapitalize="none" spellcheck="false" th:value="${page.instagram}"></div>
+		<div><label for="facebook">Facebook name or link</label><input id="facebook" name="facebook" maxlength="300" autocapitalize="none" spellcheck="false" th:value="${page.facebook}"></div>
+		<div><label for="tiktok">TikTok name or link</label><input id="tiktok" name="tiktok" maxlength="300" autocapitalize="none" spellcheck="false" th:value="${page.tiktok}"></div>
+		<div class="actions wide"><button>Save</button></div>
+	</form>
+
+	<section class="panel">
+		<h2>Photo</h2>
+		<p>One photo, in the middle of the page. Tall ones fit best.</p>
+		<p th:if="${photoProblem}" class="problem" role="alert" th:text="${photoProblem}">Not a photo</p>
+		<img class="small-photo" th:if="${page.hasPhoto()}" th:src="@{/photo(v=${page.photoVersion})}" alt="The photo on your website now">
+		<form th:action="@{/planner/website/photo}" method="post" enctype="multipart/form-data" class="line two">
+			<div><label for="photo" th:text="${page.hasPhoto()} ? 'New photo' : 'Add a photo'">Add a photo</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png" required></div>
+			<button>Upload</button>
+		</form>
+		<form th:if="${page.hasPhoto()}" th:action="@{/planner/website/photo/remove}" method="post"><button class="quiet">Remove photo</button></form>
+	</section>
+</main>
+</body>
+</html>

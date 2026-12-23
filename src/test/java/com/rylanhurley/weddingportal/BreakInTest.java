@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Each test is someone trying to get at something that isn't theirs. */
 class BreakInTest extends PortalTest {
 
-	private static final Set<String> OPEN_TO_EVERYONE = Set.of("/", "/login", "/login/email", "/login/code", "/join",
+	private static final Set<String> OPEN_TO_EVERYONE = Set.of("/", "/photo", "/login", "/login/email", "/login/code", "/join",
 			"/join/account", "/error", "/health");
 
 	@Autowired

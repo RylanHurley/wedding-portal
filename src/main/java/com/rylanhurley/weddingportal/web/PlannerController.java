@@ -15,6 +15,7 @@ import com.rylanhurley.weddingportal.search.SearchService;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
+import com.rylanhurley.weddingportal.wedding.Wedding;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @Controller
 @RequestMapping("/planner")
@@ -92,7 +94,13 @@ class PlannerController {
 
 	@GetMapping("/weddings/{weddingId}")
 	String wedding(@PathVariable UUID weddingId, Model model) {
-		model.addAttribute("wedding", planner.wedding(weddingId));
+		Wedding wedding = planner.wedding(weddingId);
+		model.addAttribute("wedding", wedding);
+		model.addAttribute("joinMessage", """
+				Hi! I made a private page for your wedding. Open %s/join and type this code: %s
+
+				You can each make your own account, and you'll stay signed in.""".formatted(
+				ServletUriComponentsBuilder.fromCurrentContextPath().toUriString(), wedding.getJoinCode()));
 		model.addAttribute("people", planner.people(weddingId));
 		model.addAttribute("tasks", tasks.of(weddingId));
 		model.addAttribute("notes", notes.of(weddingId));

@@ -8,7 +8,7 @@
 </head>
 <body>
 <header th:fragment="bar(home)" class="bar">
-	<a th:href="${home}">Wedding Portal</a>
+	<a th:href="${home}" th:text="${@site.name()}">Wedding Portal</a>
 	<form th:action="@{/logout}" method="post"><button class="quiet">Sign out</button></form>
 </header>
 <form th:fragment="email(button)" th:action="@{/login/email}" method="post" class="stack">

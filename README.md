@@ -10,6 +10,7 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 
 - **The planner** is one Google account, set in the server's settings. She creates weddings and sees all of them. Her side can't be opened with an emailed code.
 - **The couple** types the code from their planner and makes an account right there, with Google or any email. The code lets two people in, then switches off, so a forwarded one is useless.
+- **The public website** is one screen the planner writes herself: her name, a photo, about, contact and social links. Photos are shrunk, turned upright and stripped of the place they were taken.
 - **There are no passwords.** Email accounts get a 6-digit code that works once, for ten minutes, with five tries. Whichever way someone signs in, the same confirmed email is the same account.
 - **People stay signed in**, even when the server restarts. The database keeps a fingerprint of each device's cookie, so one button signs out a lost phone.
 - **Every wedding page checks membership in the database.** Changing the id in a link gives the same "not available" page as a wedding that doesn't exist.
