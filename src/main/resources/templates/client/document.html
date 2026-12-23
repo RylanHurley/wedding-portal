@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${document.title})}"></head>
+<body class="paper">
+<header th:replace="~{layout :: bar('/weddings')}"></header>
+<main class="center read">
+	<p><a th:href="@{/weddings/{w}(w=${wedding.id})}" th:text="${wedding.name}">Names</a></p>
+	<h1 th:text="${document.title}">Timeline</h1>
+	<p class="note" th:text="|Updated ${#temporals.format(document.publishedAt, 'MMMM d, yyyy')}|">Updated</p>
+	<p th:if="${notice}" class="notice" role="status" th:text="${notice}">Updated</p>
+	<article class="sheet" th:text="${document.body}">Text</article>
+	<section th:if="${canAgree}">
+		<p th:if="${agreement}" class="notice" th:text="|You agreed as ${agreement.typedName} on ${#temporals.format(agreement.agreedAt, 'MMMM d, yyyy')}.|">Agreed</p>
+		<form th:unless="${agreement}" th:action="@{/weddings/{w}/documents/{d}/agree(w=${wedding.id},d=${document.id})}" method="post" class="stack">
+			<input type="hidden" name="version" th:value="${document.version}">
+			<label for="name">Type your full name to agree</label>
+			<input id="name" name="name" maxlength="200" autocomplete="name" required>
+			<button>I agree</button>
+		</form>
+	</section>
+</main>
+</body>
+</html>

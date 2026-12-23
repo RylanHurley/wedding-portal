@@ -8,7 +8,64 @@
 	<h1 th:text="${wedding.name}">Names</h1>
 	<p th:text="${wedding.weddingDate == null ? 'No date yet' : #temporals.format(wedding.weddingDate, 'EEEE, MMMM d, yyyy')}">Date</p>
 
-	<section class="panel">
+	<nav class="jump"><a href="#todo">To do</a><a href="#documents">Documents</a><a href="#notes">Private notes</a><a href="#people">People</a></nav>
+
+	<section id="todo">
+		<h2>To do</h2>
+		<ul class="rows todo">
+			<li th:each="task : ${tasks}" th:classappend="${task.done} ? 'done'">
+				<form th:action="@{/planner/weddings/{w}/tasks/{t}/done(w=${wedding.id},t=${task.id})}" method="post">
+					<input type="hidden" name="done" th:value="${!task.done}">
+					<button class="tick" th:aria-label="|${task.done ? 'Mark not done' : 'Mark done'}: ${task.title}|" th:text="${task.done} ? '✓'"></button>
+				</form>
+				<strong th:text="${task.title}">Task</strong>
+				<span><th:block th:replace="~{planner/parts :: due(${task})}"/></span>
+				<span th:text="${task.forCouple} ? 'Couple' : 'You'">You</span>
+				<form th:action="@{/planner/weddings/{w}/tasks/{t}/delete(w=${wedding.id},t=${task.id})}" method="post">
+					<button class="quiet" th:aria-label="|Delete ${task.title}|">Delete</button>
+				</form>
+			</li>
+		</ul>
+		<form th:action="@{/planner/weddings/{w}/tasks(w=${wedding.id})}" method="post" class="line tasks">
+			<div><label for="task">New to-do</label><input id="task" name="title" maxlength="200" required></div>
+			<div><label for="due">Due</label><input id="due" name="due" type="date"></div>
+			<div><label for="whose">Who does it</label>
+				<select id="whose" name="forCouple"><option value="false">You</option><option value="true">The couple</option></select></div>
+			<button>Add</button>
+		</form>
+	</section>
+
+	<section id="documents">
+		<h2>Documents</h2>
+		<ul class="rows docs">
+			<li th:each="document : ${documents}">
+				<a th:href="@{/planner/weddings/{w}/documents/{d}(w=${wedding.id},d=${document.id})}" th:text="${document.title}">Timeline</a>
+				<span th:text="${document.published} ? ${document.audience.label} : 'Only you, not published'">The couple</span>
+				<strong class="flag" th:if="${document.published and document.hasDraft()}">Unpublished changes</strong>
+			</li>
+		</ul>
+		<form th:action="@{/planner/weddings/{w}/documents(w=${wedding.id})}" method="post" class="line two">
+			<div><label for="document">New document</label><input id="document" name="title" placeholder="Timeline" maxlength="200" required></div>
+			<button>Create</button>
+		</form>
+	</section>
+
+	<section id="notes">
+		<h2>Private notes</h2>
+		<p>Only you can see these.</p>
+		<form th:each="note : ${notes}" th:action="@{/planner/weddings/{w}/notes/{n}(w=${wedding.id},n=${note.id})}" method="post" class="panel note-form">
+			<textarea name="body" rows="3" aria-label="Private note" maxlength="100000" required th:text="${note.body}"></textarea>
+			<div class="actions"><button>Save</button>
+				<button class="quiet" formnovalidate th:formaction="@{/planner/weddings/{w}/notes/{n}/delete(w=${wedding.id},n=${note.id})}">Delete</button></div>
+		</form>
+		<form th:action="@{/planner/weddings/{w}/notes(w=${wedding.id})}" method="post" class="note-form">
+			<label for="note">New note</label>
+			<textarea id="note" name="body" rows="3" maxlength="100000" required></textarea>
+			<div class="actions"><button>Add note</button></div>
+		</form>
+	</section>
+
+	<section class="panel" id="people">
 		<h2>Join code</h2>
 		<p class="code" th:text="${wedding.joinCode}">ABCD-2345</p>
 		<p>Send this to the people in this wedding. They can't see anything until you give them a role.</p>

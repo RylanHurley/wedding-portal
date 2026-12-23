@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${document.title})}"></head>
+<body>
+<header th:replace="~{layout :: bar('/planner')}"></header>
+<main class="work">
+	<p><a th:href="@{/planner/weddings/{w}(w=${wedding.id})}" th:text="${wedding.name}">Names</a></p>
+	<h1 th:text="${document.title}">Timeline</h1>
+	<p th:if="${notice}" class="notice" role="status" th:text="${notice}">Saved</p>
+	<p th:unless="${document.published}">Not published yet. Only you can see this.</p>
+	<p th:if="${document.published}">
+		<span th:text="|Version ${document.version}, published ${#temporals.format(document.publishedAt, 'MMM d')}. Seen by: ${document.audience.label}.|">Version 1</span>
+		<strong class="flag" th:if="${document.hasDraft()}">You have changes that aren't published.</strong>
+	</p>
+
+	<form th:action="@{/planner/weddings/{w}/documents/{d}/draft(w=${wedding.id},d=${document.id})}" method="post" class="note-form">
+		<textarea name="text" rows="18" maxlength="100000" required th:aria-label="${document.title}" th:text="${document.editorText()}"></textarea>
+		<div class="actions">
+			<button class="second" formnovalidate>Save as draft</button>
+			<button th:formaction="@{/planner/weddings/{w}/documents/{d}/publish(w=${wedding.id},d=${document.id})}">Publish</button>
+			<button class="quiet" formnovalidate th:if="${document.published and document.hasDraft()}"
+				th:formaction="@{/planner/weddings/{w}/documents/{d}/discard(w=${wedding.id},d=${document.id})}">Throw away draft</button>
+		</div>
+	</form>
+
+	<section class="panel" th:if="${document.needsAgreement or !agreements.isEmpty()}">
+		<h2>Who agreed</h2>
+		<p th:if="${agreements.isEmpty()}">Nobody yet.</p>
+		<ul class="rows docs">
+			<li th:each="agreement : ${agreements}">
+				<strong th:text="${agreement.typedName}">Name</strong>
+				<span th:text="${agreement.email}">email</span>
+				<span th:text="|Version ${agreement.number}, ${#temporals.format(agreement.agreedAt, 'MMM d, yyyy')}|">Version 1</span>
+			</li>
+		</ul>
+	</section>
+
+	<section class="panel">
+		<h2>Settings</h2>
+		<form th:action="@{/planner/weddings/{w}/documents/{d}/settings(w=${wedding.id},d=${document.id})}" method="post" class="note-form">
+			<label for="title">Title</label><input id="title" name="title" maxlength="200" required th:value="${document.title}">
+			<label for="audience">Who can see it once it's published</label>
+			<select id="audience" name="audience"><option th:each="a : ${audiences}" th:value="${a.name()}" th:text="${a.label}" th:selected="${a == document.audience}">The couple</option></select>
+			<label class="check"><input type="checkbox" name="needsAgreement" value="true" th:checked="${document.needsAgreement}"> Ask the couple to agree to it</label>
+			<p>Settings change right away. If you publish a new version, the couple is asked to agree again.</p>
+			<div class="actions"><button>Save settings</button></div>
+		</form>
+		<details>
+			<summary>Delete this document</summary>
+			<p>It's gone for good, for you and for them.</p>
+			<form th:action="@{/planner/weddings/{w}/documents/{d}/delete(w=${wedding.id},d=${document.id})}" method="post"><button class="danger">Delete document</button></form>
+		</details>
+	</section>
+</main>
+</body>
+</html>

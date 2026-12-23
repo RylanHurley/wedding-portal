@@ -4,9 +4,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
+import com.rylanhurley.weddingportal.document.Audience;
+import com.rylanhurley.weddingportal.document.DocumentService;
+import com.rylanhurley.weddingportal.note.PrivateNoteService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.person.PortalUserService;
+import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
 import com.rylanhurley.weddingportal.wedding.Role;
@@ -45,10 +50,23 @@ class LocalSignIn {
 	}
 
 	@Bean
-	ApplicationRunner madeUpWeddings(PortalUserService users, PlannerService planner, MemberService members) {
+	ApplicationRunner madeUpWeddings(PortalUserService users, PlannerService planner, MemberService members,
+			TaskService tasks, PrivateNoteService notes, DocumentService documents) {
 		return args -> {
 			Wedding first = planner.create("Sofia & James", LocalDate.of(2027, 6, 19));
-			planner.create("Priya & Dan", LocalDate.of(2027, 8, 7));
+			UUID second = planner.create("Priya & Dan", LocalDate.of(2027, 8, 7)).getId();
+			LocalDate today = LocalDate.now();
+			tasks.add(first.getId(), "Send the final guest count", today.plusDays(12), true);
+			tasks.add(first.getId(), "Book the florist", today.minusDays(2), false);
+			tasks.add(second, "Tour two venues", today.plusDays(5), false);
+			notes.add(first.getId(), "Outdoor ceremony. Ask about a tent before spring.");
+			UUID timeline = documents.create(first.getId(), "Wedding day timeline");
+			documents.changeSettings(first.getId(), timeline, "Wedding day timeline", Audience.EVERYONE, false);
+			documents.publish(first.getId(), timeline, "2:00  Photos\n3:30  Guests arrive\n4:00  Ceremony\n5:00  Dinner");
+			documents.saveDraft(first.getId(), timeline, "2:00  Photos\n3:30  Guests arrive\n4:30  Ceremony\n5:30  Dinner");
+			UUID contract = documents.create(first.getId(), "Planning agreement");
+			documents.changeSettings(first.getId(), contract, "Planning agreement", Audience.COUPLE, true);
+			documents.publish(first.getId(), contract, "Sample agreement text for the local version.");
 			members.join(signIn(users, "Sofia").personId(), first.getJoinCode());
 			members.join(signIn(users, "Maria").personId(), first.getJoinCode());
 			planner.people(first.getId()).stream().filter(m -> m.getPerson().getName().equals("Sofia"))
