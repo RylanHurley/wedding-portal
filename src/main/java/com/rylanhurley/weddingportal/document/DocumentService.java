@@ -1,6 +1,7 @@
 package com.rylanhurley.weddingportal.document;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.rylanhurley.weddingportal.PortalProperties;
@@ -114,6 +115,12 @@ public class DocumentService {
 			throw new NotFoundException();
 		}
 		return document;
+	}
+
+	/** This person's agreement to the version clients see now. An older version's agreement doesn't count. */
+	public Optional<Agreement> agreement(Document document, UUID personId) {
+		return agreements(document.id()).stream()
+				.filter(a -> a.personId().equals(personId) && a.number() == document.version()).findFirst();
 	}
 
 	/** False if a newer version came out while they were reading, so nobody agrees to text they didn't see. */

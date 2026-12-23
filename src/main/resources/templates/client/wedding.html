@@ -3,45 +3,93 @@
 <head th:replace="~{layout :: head(${wedding.name})}"></head>
 <body class="paper">
 <header th:replace="~{layout :: bar('/weddings')}"></header>
-<main class="center">
-	<h1 class="names" th:text="${wedding.name}">Names</h1>
-	<p th:if="${wedding.weddingDate}" class="date" th:text="${#temporals.format(wedding.weddingDate, 'EEEE, MMMM d, yyyy')}">Date</p>
-	<section th:unless="${tasks.isEmpty()}">
+<main class="suite">
+	<section class="invite">
+		<p class="label">The wedding of</p>
+		<h1 class="names"><span th:text="${invitation.first}">Sofia</span><th:block th:if="${invitation.second}"> <span class="amp">&amp;</span> <span th:text="${invitation.second}">James</span></th:block></h1>
+		<p class="formal" th:if="${invitation.day}"><span th:text="${invitation.day}">Saturday, the nineteenth of June</span><br><span th:text="${invitation.year}">two thousand twenty-seven</span></p>
+		<p class="place" th:if="${invitation.place}" th:text="${invitation.place}">The garden</p>
+		<p class="count" th:if="${invitation.daysToGo != null and invitation.daysToGo > 0}"><b th:text="${invitation.daysToGo}">179</b> <span th:text="${invitation.daysToGo == 1} ? 'day to go' : 'days to go'">days to go</span></p>
+		<p class="today" th:if="${invitation.daysToGo != null and invitation.daysToGo == 0}">Today's the day</p>
+		<div class="progress" th:unless="${tasks.isEmpty() and finished.isEmpty()}" th:with="total=${tasks.size() + finished.size()}">
+			<progress th:max="${total}" th:value="${finished.size()}" aria-labelledby="progress"></progress>
+			<p id="progress" th:text="|${finished.size()} of ${total} of your to-dos done|">1 of 3 of your to-dos done</p>
+		</div>
+	</section>
+
+	<section th:unless="${tasks.isEmpty() and finished.isEmpty() and toAgree.isEmpty()}">
 		<h2>Next up for you</h2>
-		<ul class="list">
-			<li th:each="task : ${tasks}" th:classappend="${task.done} ? 'done'">
+		<p th:if="${tasks.isEmpty() and toAgree.isEmpty()}">You're all caught up.</p>
+		<ul class="todo" th:unless="${tasks.isEmpty() and toAgree.isEmpty()}">
+			<li th:each="document : ${toAgree}">
+				<span class="dot" aria-hidden="true">!</span>
+				<div><strong th:text="${document.title}">Agreement</strong><span>Read it and agree</span></div>
+				<a class="button small" th:href="@{/weddings/{w}/documents/{d}(w=${wedding.id},d=${document.id})}" th:aria-label="|Review ${document.title}|">Review</a>
+			</li>
+			<li th:each="task : ${tasks}">
 				<form th:action="@{/weddings/{w}/tasks/{t}/done(w=${wedding.id},t=${task.id})}" method="post">
-					<input type="hidden" name="done" th:value="${!task.done}">
-					<button class="tick" th:aria-label="|${task.done ? 'Mark not done' : 'Mark done'}: ${task.title}|" th:text="${task.done} ? '✓'"></button>
+					<input type="hidden" name="done" value="true">
+					<button class="tick" th:aria-label="|Mark done: ${task.title}|"></button>
 				</form>
-				<strong th:text="${task.title}">Task</strong>
-				<span><th:block th:replace="~{planner/parts :: due(${task})}"/></span>
+				<div><strong th:text="${task.title}">Task</strong><span th:if="${task.dueDate}" th:text="|Due ${#temporals.format(task.dueDate, 'EEE, MMM d')}|">Due</span></div>
+				<span class="chip" th:if="${task.isLate(today)}">Late</span>
 			</li>
 		</ul>
+		<details th:unless="${finished.isEmpty()}">
+			<summary th:text="|Finished (${finished.size()})|">Finished</summary>
+			<ul class="todo">
+				<li th:each="task : ${finished}" class="done">
+					<form th:action="@{/weddings/{w}/tasks/{t}/done(w=${wedding.id},t=${task.id})}" method="post">
+						<input type="hidden" name="done" value="false">
+						<button class="tick" th:aria-label="|Mark not done: ${task.title}|">✓</button>
+					</form>
+					<div><strong th:text="${task.title}">Task</strong></div>
+				</li>
+			</ul>
+		</details>
 	</section>
-	<section th:unless="${documents.isEmpty()}">
+
+	<section th:unless="${documents.isEmpty() and files.isEmpty()}">
 		<h2>From your planner</h2>
 		<ul class="cards">
 			<li th:each="document : ${documents}">
 				<a th:href="@{/weddings/{w}/documents/{d}(w=${wedding.id},d=${document.id})}">
 					<strong th:text="${document.title}">Timeline</strong>
 					<span th:text="|Updated ${#temporals.format(document.publishedAt, 'MMMM d')}|">Updated</span>
+					<span class="chip" th:if="${#lists.contains(toAgree, document)}">Needs your OK</span>
 				</a>
 			</li>
-		</ul>
-	</section>
-	<section th:unless="${files.isEmpty()}">
-		<h2>Files</h2>
-		<ul class="cards">
 			<li th:each="file : ${files}">
 				<a th:href="@{/weddings/{w}/files/{f}(w=${wedding.id},f=${file.id})}">
-					<strong th:text="${file.name}">Mood board.png</strong>
+					<strong th:text="${file.name}">Seating chart.pdf</strong>
 					<span th:text="${file.readableSize()}">2 MB</span>
 				</a>
 			</li>
 		</ul>
 	</section>
-	<p th:if="${tasks.isEmpty() and documents.isEmpty() and files.isEmpty()}">Your planner will share plans and documents here.</p>
+
+	<section th:unless="${pictures.isEmpty() and links.isEmpty()}">
+		<h2>Your mood board</h2>
+		<ul class="mood" th:unless="${pictures.isEmpty()}">
+			<li th:each="picture : ${pictures}" th:with="address=@{/weddings/{w}/files/{f}(w=${wedding.id},f=${picture.id})}">
+				<a th:href="${address}"><img th:src="${address}" th:alt="${picture.name}" loading="lazy"></a>
+			</li>
+		</ul>
+		<p th:each="link : ${links}"><a th:href="${link.url}" target="_blank" rel="noopener noreferrer" th:text="|${link.title} ↗|">Canva board</a></p>
+	</section>
+
+	<section th:unless="${payments.isEmpty()}">
+		<h2>Payments</h2>
+		<ul class="money">
+			<li th:each="payment : ${payments}">
+				<div><strong th:text="${payment.title}">Deposit</strong>
+					<span th:text="${payment.received ? 'Received ' + #temporals.format(payment.receivedOn, 'MMM d') : payment.dueDate == null ? 'Not received yet' : 'Due ' + #temporals.format(payment.dueDate, 'MMM d')}">Due</span></div>
+				<b th:text="|$${#numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}|">$500.00</b>
+			</li>
+		</ul>
+	</section>
+
+	<p class="empty" th:if="${tasks.isEmpty() and finished.isEmpty() and documents.isEmpty() and files.isEmpty() and pictures.isEmpty() and links.isEmpty() and payments.isEmpty()}">Your planner will share plans and documents here.</p>
 	<p class="note">You're here as: <span th:text="${role.label}">Couple</span></p>
 </main>
 </body>

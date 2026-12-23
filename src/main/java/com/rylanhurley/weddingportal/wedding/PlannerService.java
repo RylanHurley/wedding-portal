@@ -32,6 +32,10 @@ public class PlannerService {
 		return weddings.findById(weddingId).orElseThrow(NotFoundException::new);
 	}
 
+	public void change(UUID weddingId, String name, LocalDate date, String place) {
+		wedding(weddingId).change(name.trim(), date, place == null || place.isBlank() ? null : place.trim());
+	}
+
 	public List<Membership> people(UUID weddingId) {
 		return memberships.findByWeddingIdOrderByPersonName(weddingId);
 	}

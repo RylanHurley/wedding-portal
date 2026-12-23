@@ -4,7 +4,7 @@
 
 A client portal for a wedding planner. The planner runs every wedding from one place, and each couple gets a private space of their own.
 
-**Status:** in progress. Sign-in, weddings, to-dos, private notes, documents, files and search work. The couple's view comes next.
+**Status:** in progress. Sign-in, weddings, to-dos, private notes, documents, files and search work. The couple's page has a countdown, their to-dos, documents, pictures, links and payments. Going live comes next.
 
 ## Who can see what
 

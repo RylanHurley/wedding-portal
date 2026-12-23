@@ -7,7 +7,11 @@ import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.document.Document;
 import com.rylanhurley.weddingportal.document.DocumentService;
 import com.rylanhurley.weddingportal.file.FileService;
+import com.rylanhurley.weddingportal.file.SharedFile;
+import com.rylanhurley.weddingportal.link.LinkService;
+import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.person.PortalUser;
+import com.rylanhurley.weddingportal.task.Task;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.MemberService.JoinResult;
@@ -32,14 +36,18 @@ class ClientController {
 	private final TaskService tasks;
 	private final DocumentService documents;
 	private final FileService files;
+	private final LinkService links;
+	private final PaymentService payments;
 	private final PortalProperties portal;
 
 	ClientController(MemberService members, TaskService tasks, DocumentService documents, FileService files,
-			PortalProperties portal) {
+			LinkService links, PaymentService payments, PortalProperties portal) {
 		this.members = members;
 		this.tasks = tasks;
 		this.documents = documents;
 		this.files = files;
+		this.links = links;
+		this.payments = payments;
 		this.portal = portal;
 	}
 
@@ -57,11 +65,23 @@ class ClientController {
 	@GetMapping("/weddings/{weddingId}")
 	String wedding(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId, Model model) {
 		Membership membership = members.requireMember(user.personId(), weddingId);
+		Role role = membership.getRole();
+		boolean couple = role == Role.COUPLE;
+		List<Task> todo = couple ? tasks.forCouple(weddingId) : List.of();
+		List<Document> shared = documents.visibleTo(role, weddingId);
+		List<SharedFile> sharedFiles = files.visibleTo(role, weddingId);
 		model.addAttribute("wedding", membership.getWedding());
-		model.addAttribute("role", membership.getRole());
-		model.addAttribute("documents", documents.visibleTo(membership.getRole(), weddingId));
-		model.addAttribute("files", files.visibleTo(membership.getRole(), weddingId));
-		model.addAttribute("tasks", membership.getRole() == Role.COUPLE ? tasks.forCouple(weddingId) : List.of());
+		model.addAttribute("invitation", Invitation.of(membership.getWedding(), portal.today()));
+		model.addAttribute("role", role);
+		model.addAttribute("tasks", todo.stream().filter(task -> !task.done()).toList());
+		model.addAttribute("finished", todo.stream().filter(Task::done).toList());
+		model.addAttribute("documents", shared);
+		model.addAttribute("toAgree", couple ? shared.stream().filter(Document::needsAgreement)
+				.filter(document -> documents.agreement(document, user.personId()).isEmpty()).toList() : List.of());
+		model.addAttribute("pictures", sharedFiles.stream().filter(SharedFile::isImage).toList());
+		model.addAttribute("files", sharedFiles.stream().filter(file -> !file.isImage()).toList());
+		model.addAttribute("links", links.visibleTo(role, weddingId));
+		model.addAttribute("payments", couple ? payments.of(weddingId) : List.of());
 		model.addAttribute("today", portal.today());
 		return "client/wedding";
 	}
@@ -84,9 +104,7 @@ class ClientController {
 		model.addAttribute("wedding", membership.getWedding());
 		model.addAttribute("document", document);
 		model.addAttribute("canAgree", document.needsAgreement() && membership.getRole() == Role.COUPLE);
-		model.addAttribute("agreement", documents.agreements(documentId).stream()
-				.filter(a -> a.personId().equals(user.personId()) && a.number() == document.version())
-				.findFirst().orElse(null));
+		model.addAttribute("agreement", documents.agreement(document, user.personId()).orElse(null));
 		return "client/document";
 	}
 
