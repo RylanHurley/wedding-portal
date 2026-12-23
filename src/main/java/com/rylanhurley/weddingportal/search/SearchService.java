@@ -26,6 +26,8 @@ public class SearchService {
 					union all
 					select 'File', id, name, wedding_id, name from shared_file
 					union all
+					select 'Link', id, title, wedding_id, title from shared_link
+					union all
 					select 'Document', d.id, d.title, d.wedding_id, concat_ws(' ', d.title, d.draft,
 						(select v.body from document_version v where v.document_id = d.id
 							order by v.number desc limit 1))

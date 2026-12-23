@@ -7,6 +7,9 @@
 	--green: #2f5540;
 	--flag: #8a4b08;
 	--red: #9b2c2c;
+	--rose: #8e4456;
+	--rose-soft: #f1e3e6;
+	--gold: #a8854b;
 	--serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 * { box-sizing: border-box; }
@@ -31,8 +34,7 @@ summary { min-height: 2.75rem; padding: .6rem 0; color: var(--green); cursor: po
 .code { font-size: 1.5rem; font-weight: 600; letter-spacing: .12em; }
 
 /* Clients */
-.paper { background: var(--paper); }
-.paper .bar { border-color: #bccbb9; }
+.paper { --line: #d8dcd5; background: #f1f2ee; }
 .center { max-width: 34rem; margin: 0 auto; padding: 12vh 1.25rem 3rem; text-align: center; }
 .center h1 { margin: 0 0 1rem; font: 400 clamp(2rem, 8vw, 3.25rem)/1.1 var(--serif); }
 .center h2 { font: 400 1.6rem/1.2 var(--serif); }
@@ -99,3 +101,40 @@ button.second { background: #fff; color: var(--green); }
 @media (min-width: 42rem) {
 	.rows.files li { grid-template-columns: 1fr 19rem 12rem; align-items: start; }
 }
+
+/* The couple's page, like a set of wedding stationery */
+.suite { display: grid; gap: 2.75rem; max-width: 35rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.suite > * { min-width: 0; }
+.suite h2 { margin: 0 0 .9rem; font: italic 400 1.65rem/1.2 var(--serif); }
+.suite .note, .suite .empty { margin: 0; text-align: center; }
+.invite { display: grid; gap: 1.1rem; justify-items: center; padding: 2.75rem 1.75rem 2.25rem; border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: -.6rem; background: #fbfbf9; text-align: center; }
+.invite p { margin: 0; }
+.label { color: var(--soft); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
+.invite .names { margin: 0; font: italic 400 clamp(2.6rem, 12vw, 3.75rem)/1.05 var(--serif); }
+.invite .names span { display: block; }
+.invite .amp { margin: .1em 0; color: var(--rose); font-size: .6em; }
+.formal { padding-top: 1.1rem; border-top: 1px solid var(--gold); font: 1.05rem/1.6 var(--serif); }
+.place { color: var(--soft); }
+.count { display: flex; gap: .6rem; align-items: baseline; }
+.count b, .today { font: 400 3.4rem/1 var(--serif); font-variant-numeric: lining-nums; }
+.today { color: var(--rose); font-size: 2rem; font-style: italic; }
+.progress { width: 100%; max-width: 20rem; color: var(--soft); font-size: .875rem; }
+progress { width: 100%; height: .4rem; margin-bottom: .5rem; border: 0; border-radius: 1rem; overflow: hidden; background: #e2eae3; appearance: none; }
+progress::-webkit-progress-bar { background: #e2eae3; }
+progress::-webkit-progress-value { background: #6f8c78; }
+progress::-moz-progress-bar { background: #6f8c78; }
+.todo:not(.rows), .money { margin: 0; padding: 0; border: 1px solid var(--line); border-radius: .8rem; background: #fbfbf9; list-style: none; }
+.todo:not(.rows) li, .money li { display: grid; grid-template-columns: 2.75rem 1fr auto; gap: .85rem; align-items: center; padding: .85rem 1rem; }
+.money li { grid-template-columns: 1fr auto; }
+.todo:not(.rows) li + li, .money li + li { border-top: 1px solid var(--line); }
+.todo li > div, .money li > div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.todo li > div span, .money li > div span, .cards span:not(.chip) { color: var(--soft); font-size: .875rem; }
+.todo:not(.rows) strong, .money strong { font-weight: 500; }
+.dot { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--rose-soft); color: var(--rose); font-weight: 600; }
+.chip { justify-self: start; padding: .2rem .65rem; border-radius: 1rem; background: var(--rose-soft); color: var(--rose); font-size: .8rem; font-weight: 600; }
+.paper .button.small { border-color: var(--rose); border-radius: 2rem; background: var(--rose); font-size: .9rem; }
+.suite .cards { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); margin: 0; }
+.suite .cards a { height: 100%; align-content: start; gap: .35rem; border-color: var(--line); border-radius: .8rem; background: #fbfbf9; }
+.mood { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.mood li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.mood img { display: block; width: 100%; height: 11rem; border-radius: .6rem; background: #e2eae3; object-fit: cover; }

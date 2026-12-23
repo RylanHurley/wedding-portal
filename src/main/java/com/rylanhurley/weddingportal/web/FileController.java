@@ -10,6 +10,7 @@ import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -53,7 +54,12 @@ class FileController {
 	private ResponseEntity<byte[]> send(SharedFile file, UUID weddingId) {
 		boolean opensInBrowser = file.isImage() || file.contentType().equals(MediaType.APPLICATION_PDF_VALUE);
 		var disposition = opensInBrowser ? ContentDisposition.inline() : ContentDisposition.attachment();
-		return ResponseEntity.ok()
+		var response = ResponseEntity.ok();
+		if (file.isImage()) {
+			// The phone may keep a picture, but it asks here first every time, so losing access still works.
+			response.cacheControl(CacheControl.noCache().cachePrivate()).eTag(file.uploadedAt().toString());
+		}
+		return response
 				.header(HttpHeaders.CONTENT_DISPOSITION,
 						disposition.filename(file.name(), StandardCharsets.UTF_8).build().toString())
 				.contentType(MediaType.parseMediaType(file.contentType()))

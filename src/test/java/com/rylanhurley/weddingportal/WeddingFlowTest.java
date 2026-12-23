@@ -41,7 +41,7 @@ class WeddingFlowTest extends PortalTest {
 		mvc.perform(get("/weddings/{id}", wedding).with(as(sofia)))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("Sofia &amp; James")))
-				.andExpect(content().string(containsString("Saturday, June 19, 2027")))
+				.andExpect(content().string(containsString("Saturday, the nineteenth of June")))
 				.andExpect(content().string(containsString("Couple")));
 	}
 

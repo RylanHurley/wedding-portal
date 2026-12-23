@@ -16,6 +16,7 @@ public class Wedding {
 	private UUID id;
 	private String name;
 	private LocalDate weddingDate;
+	private String place;
 	private String joinCode;
 
 	protected Wedding() {
@@ -25,6 +26,12 @@ public class Wedding {
 		this.name = name;
 		this.weddingDate = weddingDate;
 		replaceJoinCode();
+	}
+
+	void change(String name, LocalDate weddingDate, String place) {
+		this.name = name;
+		this.weddingDate = weddingDate;
+		this.place = place;
 	}
 
 	void replaceJoinCode() {
@@ -41,6 +48,10 @@ public class Wedding {
 
 	public LocalDate getWeddingDate() {
 		return weddingDate;
+	}
+
+	public String getPlace() {
+		return place;
 	}
 
 	public String getJoinCode() {

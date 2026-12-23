@@ -7,8 +7,18 @@
 	<p><a th:href="@{/planner}">All weddings</a></p>
 	<h1 th:text="${wedding.name}">Names</h1>
 	<p th:text="${wedding.weddingDate == null ? 'No date yet' : #temporals.format(wedding.weddingDate, 'EEEE, MMMM d, yyyy')}">Date</p>
+	<p th:if="${wedding.place}" th:text="${wedding.place}">Place</p>
+	<details>
+		<summary>Edit names, date or place</summary>
+		<form th:action="@{/planner/weddings/{w}/details(w=${wedding.id})}" method="post" class="panel note-form">
+			<div><label for="name">Names</label><input id="name" name="name" maxlength="120" th:value="${wedding.name}" required></div>
+			<div><label for="date">Date</label><input id="date" name="date" type="date" th:value="${wedding.weddingDate}"></div>
+			<div><label for="place">Place and time</label><input id="place" name="place" maxlength="200" th:value="${wedding.place}"></div>
+			<div class="actions"><button>Save</button></div>
+		</form>
+	</details>
 
-	<nav class="jump"><a href="#todo">To do</a><a href="#documents">Documents</a><a href="#files">Files</a><a href="#notes">Private notes</a><a href="#people">People</a></nav>
+	<nav class="jump"><a href="#todo">To do</a><a href="#documents">Documents</a><a href="#files">Files</a><a href="#links">Links</a><a href="#payments">Payments</a><a href="#notes">Private notes</a><a href="#people">People</a></nav>
 
 	<section id="todo">
 		<h2>To do</h2>
@@ -76,6 +86,49 @@
 		<form th:action="@{/planner/weddings/{w}/files(w=${wedding.id})}" method="post" enctype="multipart/form-data" class="line two">
 			<div><label for="file">Add a file (up to 25 MB)</label><input id="file" name="file" type="file" required></div>
 			<button>Upload</button>
+		</form>
+	</section>
+
+	<section id="links">
+		<h2>Links</h2>
+		<p>For things that live somewhere else, like a Canva mood board.</p>
+		<p th:if="${linkProblem}" class="problem" role="alert" th:text="${linkProblem}">Bad link</p>
+		<ul class="rows docs">
+			<li th:each="link : ${links}">
+				<a th:href="${link.url}" target="_blank" rel="noopener noreferrer" th:text="${link.title}">Mood board</a>
+				<span th:text="${link.audience.label}">The couple</span>
+				<form th:action="@{/planner/weddings/{w}/links/{l}/delete(w=${wedding.id},l=${link.id})}" method="post"><button class="quiet" th:aria-label="|Delete ${link.title}|">Delete</button></form>
+			</li>
+		</ul>
+		<form th:action="@{/planner/weddings/{w}/links(w=${wedding.id})}" method="post" class="line tasks">
+			<div><label for="link">New link</label><input id="link" name="title" maxlength="200" placeholder="Mood board" required></div>
+			<div><label for="url">Address</label><input id="url" name="url" type="url" maxlength="2000" placeholder="https://" required></div>
+			<div><label for="linkfor">Who sees it</label><select id="linkfor" name="audience"><option th:each="a : ${audiences}" th:value="${a.name()}" th:text="${a.label}">The couple</option></select></div>
+			<button>Add</button>
+		</form>
+	</section>
+
+	<section id="payments">
+		<h2>Payments</h2>
+		<p>Only you and the couple see these. Tick one when the money arrives.</p>
+		<ul class="rows todo">
+			<li th:each="payment : ${payments}">
+				<form th:action="@{/planner/weddings/{w}/payments/{p}/received(w=${wedding.id},p=${payment.id})}" method="post">
+					<input type="hidden" name="received" th:value="${!payment.received}">
+					<button class="tick" th:aria-label="|${payment.received ? 'Mark not received' : 'Mark received'}: ${payment.title}|" th:text="${payment.received} ? '✓'"></button>
+				</form>
+				<strong th:text="${payment.title}">Deposit</strong>
+				<span th:text="|$${#numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}|">$500.00</span>
+				<span><th:block th:text="${payment.received ? 'Received ' + #temporals.format(payment.receivedOn, 'MMM d') : payment.dueDate == null ? '' : 'Due ' + #temporals.format(payment.dueDate, 'MMM d')}">Due</th:block>
+					<strong class="problem" th:if="${payment.isLate(today)}">Late</strong></span>
+				<form th:action="@{/planner/weddings/{w}/payments/{p}/delete(w=${wedding.id},p=${payment.id})}" method="post"><button class="quiet" th:aria-label="|Delete ${payment.title}|">Delete</button></form>
+			</li>
+		</ul>
+		<form th:action="@{/planner/weddings/{w}/payments(w=${wedding.id})}" method="post" class="line tasks">
+			<div><label for="payment">New payment</label><input id="payment" name="title" maxlength="200" placeholder="Deposit" required></div>
+			<div><label for="amount">Amount in dollars</label><input id="amount" name="amount" type="number" min="0.01" max="9999999" step="0.01" inputmode="decimal" required></div>
+			<div><label for="paydue">Due</label><input id="paydue" name="due" type="date"></div>
+			<button>Add</button>
 		</form>
 	</section>
 

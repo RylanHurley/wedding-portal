@@ -5,6 +5,7 @@ import java.awt.GradientPaint;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -15,7 +16,9 @@ import javax.imageio.ImageIO;
 
 import com.rylanhurley.weddingportal.document.DocumentService;
 import com.rylanhurley.weddingportal.file.FileService;
+import com.rylanhurley.weddingportal.link.LinkService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
+import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.person.PortalUserService;
 import com.rylanhurley.weddingportal.task.TaskService;
@@ -59,12 +62,22 @@ class LocalSignIn {
 
 	@Bean
 	ApplicationRunner madeUpWeddings(PortalUserService users, PlannerService planner, MemberService members,
-			TaskService tasks, PrivateNoteService notes, DocumentService documents, FileService files) {
+			TaskService tasks, PrivateNoteService notes, DocumentService documents, FileService files, LinkService links,
+			PaymentService payments) {
 		return args -> {
 			Wedding first = planner.create("Sofia & James", LocalDate.of(2027, 6, 19));
 			UUID second = planner.create("Priya & Dan", LocalDate.of(2027, 8, 7)).getId();
 			LocalDate today = LocalDate.now();
 			tasks.add(first.getId(), "Send the final guest count", today.plusDays(12), true);
+			tasks.add(first.getId(), "Choose your ceremony readings", today.plusDays(40), true);
+			tasks.add(first.getId(), "Pick your colors", null, true);
+			tasks.forCouple(first.getId()).stream().filter(task -> task.dueDate() == null)
+					.forEach(task -> tasks.setDone(first.getId(), task.id(), true));
+			planner.change(first.getId(), "Sofia & James", LocalDate.of(2027, 6, 19), "The Glasshouse, 4:00 pm");
+			links.add(first.getId(), "Open the board in Canva", "https://www.canva.com", Audience.COUPLE);
+			payments.add(first.getId(), "Deposit", new BigDecimal("500"), today.minusDays(30));
+			payments.of(first.getId()).forEach(payment -> payments.setReceived(first.getId(), payment.id(), true));
+			payments.add(first.getId(), "Final payment", new BigDecimal("1500"), LocalDate.of(2027, 5, 19));
 			tasks.add(first.getId(), "Book the florist", today.minusDays(2), false);
 			tasks.add(second, "Tour two venues", today.plusDays(5), false);
 			notes.add(first.getId(), "Outdoor ceremony. Ask about a tent before spring.");

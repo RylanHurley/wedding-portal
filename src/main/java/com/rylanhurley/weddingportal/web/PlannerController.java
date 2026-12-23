@@ -6,7 +6,9 @@ import java.util.UUID;
 import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.document.DocumentService;
 import com.rylanhurley.weddingportal.file.FileService;
+import com.rylanhurley.weddingportal.link.LinkService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
+import com.rylanhurley.weddingportal.payment.PaymentService;
 import com.rylanhurley.weddingportal.search.SearchService;
 import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
@@ -33,16 +35,21 @@ class PlannerController {
 	private final PrivateNoteService notes;
 	private final DocumentService documents;
 	private final FileService files;
+	private final LinkService links;
+	private final PaymentService payments;
 	private final SearchService search;
 	private final PortalProperties portal;
 
 	PlannerController(PlannerService planner, TaskService tasks, PrivateNoteService notes, DocumentService documents,
-			FileService files, SearchService search, PortalProperties portal) {
+			FileService files, LinkService links, PaymentService payments, SearchService search,
+			PortalProperties portal) {
 		this.planner = planner;
 		this.tasks = tasks;
 		this.notes = notes;
 		this.documents = documents;
 		this.files = files;
+		this.links = links;
+		this.payments = payments;
 		this.search = search;
 		this.portal = portal;
 	}
@@ -77,9 +84,19 @@ class PlannerController {
 		model.addAttribute("notes", notes.of(weddingId));
 		model.addAttribute("documents", documents.of(weddingId));
 		model.addAttribute("files", files.of(weddingId));
+		model.addAttribute("links", links.of(weddingId));
+		model.addAttribute("payments", payments.of(weddingId));
 		model.addAttribute("audiences", Audience.values());
 		model.addAttribute("today", portal.today());
 		return "planner/wedding";
+	}
+
+	@PostMapping("/weddings/{weddingId}/details")
+	String change(@PathVariable UUID weddingId, @RequestParam @NotBlank @Size(max = 120) String name,
+			@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate date,
+			@RequestParam(required = false) @Size(max = 200) String place) {
+		planner.change(weddingId, name, date, place);
+		return "redirect:/planner/weddings/{weddingId}";
 	}
 
 	@PostMapping("/weddings/{weddingId}/code")
