@@ -183,6 +183,16 @@ class PlannerWorkTest extends PortalTest {
 	}
 
 	@Test
+	void datesUseThePlannersTimeZoneNotTheServers() throws Exception {
+		UUID document = published(Audience.COUPLE, "terms");
+		act(sofia, client(document) + "/agree", "version", "1", "name", "Sofia");
+		jdbc.sql("update document_version set published_at = '2027-01-02T03:00:00Z'").update();
+		jdbc.sql("update agreement set agreed_at = '2027-01-03T03:00:00Z'").update();
+		see(sofia, client(document)).andExpect(content().string(containsString("Updated January 1, 2027")))
+				.andExpect(content().string(containsString("on January 2, 2027")));
+	}
+
+	@Test
 	void aDocumentSomeoneAgreedToCannotBeDeleted() throws Exception {
 		UUID document = published(Audience.COUPLE, "terms");
 		act(sofia, client(document) + "/agree", "version", "1", "name", "Sofia");

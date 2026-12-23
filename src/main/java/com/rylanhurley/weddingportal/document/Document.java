@@ -1,11 +1,14 @@
 package com.rylanhurley.weddingportal.document;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
-/** A document with its newest published version. Version, body and date are null until it is first published. */
+/**
+ * A document with its newest published version. Version, body and date are null until it is first published.
+ * Dates are in the planner's time zone.
+ */
 public record Document(UUID id, UUID weddingId, String title, String draft, Audience audience, boolean needsAgreement,
-		Integer version, String body, OffsetDateTime publishedAt) {
+		Integer version, String body, LocalDateTime publishedAt) {
 
 	public boolean isPublished() {
 		return version != null;

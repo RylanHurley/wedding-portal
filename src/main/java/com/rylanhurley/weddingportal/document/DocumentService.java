@@ -3,6 +3,7 @@ package com.rylanhurley.weddingportal.document;
 import java.util.List;
 import java.util.UUID;
 
+import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.wedding.NotFoundException;
 import com.rylanhurley.weddingportal.wedding.Role;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -15,7 +16,7 @@ public class DocumentService {
 
 	private static final String SELECT = """
 			select d.id, d.wedding_id, d.title, d.draft, d.audience, d.needs_agreement,
-				v.number as version, v.body, v.published_at
+				v.number as version, v.body, v.published_at at time zone :zone as published_at
 			from document d
 			left join lateral (
 				select number, body, published_at from document_version
@@ -24,20 +25,22 @@ public class DocumentService {
 			""";
 
 	private final JdbcClient jdbc;
+	private final String zone;
 
-	DocumentService(JdbcClient jdbc) {
+	DocumentService(JdbcClient jdbc, PortalProperties portal) {
 		this.jdbc = jdbc;
+		this.zone = portal.timeZone().getId();
 	}
 
 	// Planner
 
 	public List<Document> of(UUID weddingId) {
-		return jdbc.sql(SELECT + " order by d.title").param("wedding", weddingId).query(Document.class).list();
+		return jdbc.sql(SELECT + " order by d.title").param("wedding", weddingId).param("zone", zone).query(Document.class).list();
 	}
 
 	public Document get(UUID weddingId, UUID documentId) {
 		return jdbc.sql(SELECT + " and d.id = :id").param("wedding", weddingId).param("id", documentId)
-				.query(Document.class).optional().orElseThrow(NotFoundException::new);
+				.param("zone", zone).query(Document.class).optional().orElseThrow(NotFoundException::new);
 	}
 
 	/** A new document is a draft, so nobody but the planner sees it until she publishes. */
@@ -92,10 +95,10 @@ public class DocumentService {
 
 	public List<Agreement> agreements(UUID documentId) {
 		return jdbc.sql("""
-				select a.person_id, a.number, a.typed_name, p.email, a.agreed_at
+				select a.person_id, a.number, a.typed_name, p.email, a.agreed_at at time zone :zone as agreed_at
 				from agreement a join person p on p.id = a.person_id
 				where a.document_id = :id order by a.number desc, a.agreed_at
-				""").param("id", documentId).query(Agreement.class).list();
+				""").param("id", documentId).param("zone", zone).query(Agreement.class).list();
 	}
 
 	// Clients
