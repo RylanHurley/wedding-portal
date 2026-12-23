@@ -301,7 +301,10 @@ class SignInTest extends PortalTest {
 		INTERNET.emailStatus = 500;
 		phone.open("/login").submit("/login/email", "email", "sofia@example.com");
 		assertThat(phone.path).isEqualTo("/login/code");
-		Thread.sleep(300);
+		for (int i = 0; i < 400 && INTERNET.refused == 0; i++) {
+			Thread.sleep(25);
+		}
+		assertThat(INTERNET.refused).isEqualTo(1);
 		INTERNET.emailStatus = 200;
 		phone.submit("/login/email", "email", "sofia@example.com");
 		phone.submit("/login/code", "code", INTERNET.waitForMail(1).code());
