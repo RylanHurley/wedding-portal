@@ -20,6 +20,7 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 - **Join codes** are random, change when someone is removed, and stop working for an hour after ten tries.
 - **Documents** stay private until published. While the planner edits a draft, clients keep seeing the last published version. An agreement belongs to the exact version someone read.
 - **Files** start as the planner's only. The type is read from the file's contents, and only pictures and PDFs open in the browser. Anything else can only be downloaded, so an uploaded web page can't run.
+- **Big uploads take turns** and go to the database in pieces, so several at once can't run the small server out of memory.
 - **Private notes** never appear on any client page.
 
 [`BreakInTest`](src/test/java/com/rylanhurley/weddingportal/BreakInTest.java), [`SignInTest`](src/test/java/com/rylanhurley/weddingportal/SignInTest.java), [`PlannerWorkTest`](src/test/java/com/rylanhurley/weddingportal/PlannerWorkTest.java) and [`FileTest`](src/test/java/com/rylanhurley/weddingportal/FileTest.java) try to get around each of these rules.
