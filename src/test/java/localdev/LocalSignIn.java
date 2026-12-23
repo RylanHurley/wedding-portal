@@ -57,7 +57,7 @@ class LocalSignIn {
 	SecurityFilterChain localSignInSecurity(HttpSecurity http) throws Exception {
 		return http.securityMatcher("/dev-login/**")
 				.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
-				.csrf(csrf -> csrf.disable())
+				.csrf(csrf -> csrf.ignoringRequestMatchers("/dev-login/mail"))
 				.build();
 	}
 
