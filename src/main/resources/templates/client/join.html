@@ -11,6 +11,7 @@
 		<label for="code">Code</label>
 		<input id="code" name="code" class="code" placeholder="XXXX-XXXX" maxlength="20" required autofocus
 			autocomplete="off" autocapitalize="characters" spellcheck="false">
+		<p th:if="${startOver}" class="problem" role="alert">That took a while, so type your code one more time.</p>
 		<p th:if="${problem?.name() == 'WRONG_CODE'}" class="problem" role="alert">That code didn't match. Check it against your planner's message.</p>
 		<p th:if="${problem?.name() == 'CODE_USED_UP'}" class="problem" role="alert">That code has already been used by two people. Ask your planner to let you in.</p>
 		<p th:if="${problem?.name() == 'LOCKED'}" class="problem" role="alert">Too many tries. Wait an hour, or ask your planner for help.</p>

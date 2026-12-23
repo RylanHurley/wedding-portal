@@ -65,7 +65,7 @@ class ExportTest extends PortalTest {
 		notes.add(wedding, "Ask about a tent");
 		payments.add(wedding, "Deposit", new BigDecimal("500"), null);
 		links.add(wedding, "Board", "https://www.canva.com/a", Audience.COUPLE);
-		files.add(wedding, "Seating.pdf", "seats".getBytes(StandardCharsets.UTF_8));
+		files.add(wedding, "Seating.pdf", bytes("seats".getBytes(StandardCharsets.UTF_8)));
 		UUID terms = documents.create(wedding, "Terms");
 		documents.changeSettings(wedding, terms, "Terms", Audience.COUPLE, true);
 		documents.publish(wedding, terms, "The terms");
@@ -86,8 +86,8 @@ class ExportTest extends PortalTest {
 		UUID odd = wedding("../../Sofia: \"J\"");
 		wedding("Priya & Dan");
 		wedding("priya & dan");
-		files.add(odd, "a.pdf", new byte[] { 'x' });
-		files.add(odd, "A.pdf", new byte[] { 'y' });
+		files.add(odd, "a.pdf", bytes(new byte[] { 'x' }));
+		files.add(odd, "A.pdf", bytes(new byte[] { 'y' }));
 		documents.saveDraft(odd, documents.create(odd, "..\\x"), "hi");
 		Map<String, String> zip = download();
 		assertThat(zip).hasSize(6);

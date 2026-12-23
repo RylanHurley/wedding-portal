@@ -1,5 +1,6 @@
 package com.rylanhurley.weddingportal.file;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
@@ -7,7 +8,9 @@ import java.util.UUID;
 import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.NotFoundException;
+import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.core.support.SqlBinaryValue;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,10 +24,12 @@ public class FileService {
 			""";
 
 	private final JdbcClient jdbc;
+	private final BigFiles bigFiles;
 	private final String zone;
 
-	FileService(JdbcClient jdbc, PortalProperties portal) {
+	FileService(JdbcClient jdbc, BigFiles bigFiles, PortalProperties portal) {
 		this.jdbc = jdbc;
+		this.bigFiles = bigFiles;
 		this.zone = portal.timeZone().getId();
 	}
 
@@ -50,26 +55,38 @@ public class FileService {
 	}
 
 	/** Only the planner sees a new file until she picks who it is for. */
-	public UUID add(UUID weddingId, String name, byte[] content) {
+	public UUID add(UUID weddingId, String name, Resource content) throws IOException {
 		UUID id = UUID.randomUUID();
-		jdbc.sql("""
+		store("""
 				insert into shared_file (id, wedding_id, name, content_type, size, content, audience)
 				values (:id, :wedding, :name, :type, :size, :content, 'PLANNER')
-				""")
-				.param("id", id).param("wedding", weddingId).param("name", cleanName(name))
-				.param("type", FileType.of(content)).param("size", content.length).param("content", content).update();
+				""", weddingId, id, name, content);
 		return id;
 	}
 
 	/** Same place, same audience, new contents. */
-	public void replace(UUID weddingId, UUID fileId, String name, byte[] content) {
-		mustChangeOne(jdbc.sql("""
+	public void replace(UUID weddingId, UUID fileId, String name, Resource content) throws IOException {
+		mustChangeOne(store("""
 				update shared_file set name = :name, content_type = :type, size = :size, content = :content,
 					uploaded_at = now()
 				where id = :id and wedding_id = :wedding
-				""")
-				.param("name", cleanName(name)).param("type", FileType.of(content)).param("size", content.length)
-				.param("content", content).param("id", fileId).param("wedding", weddingId).update());
+				""", weddingId, fileId, name, content));
+	}
+
+	/** Goes from the disk to the database in pieces, so the whole file is never in memory. */
+	private int store(String sql, UUID weddingId, UUID fileId, String name, Resource content) throws IOException {
+		return bigFiles.inTurn(() -> {
+			String type;
+			try (var start = content.getInputStream()) {
+				type = FileType.of(start.readNBytes(FileType.BYTES_NEEDED));
+			}
+			long size = content.contentLength();
+			try (var stream = content.getInputStream()) {
+				return jdbc.sql(sql).param("id", fileId).param("wedding", weddingId).param("name", cleanName(name))
+						.param("type", type).param("size", size).param("content", new SqlBinaryValue(stream, size))
+						.update();
+			}
+		});
 	}
 
 	public void share(UUID weddingId, UUID fileId, Audience audience) {

@@ -37,6 +37,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
@@ -91,9 +92,9 @@ class LocalSignIn {
 			UUID contract = documents.create(first.getId(), "Planning agreement");
 			documents.changeSettings(first.getId(), contract, "Planning agreement", Audience.COUPLE, true);
 			documents.publish(first.getId(), contract, "Sample agreement text for the local version.");
-			files.share(first.getId(), files.add(first.getId(), "Garden roses.png", picture(0xEDBDC5, 0x7D9883)), Audience.COUPLE);
-			files.share(first.getId(), files.add(first.getId(), "Candlelight.png", picture(0xE9B865, 0x4A3C36)), Audience.COUPLE);
-			files.share(first.getId(), files.add(first.getId(), "Linen.png", picture(0xF3E9D8, 0xC7A47A)), Audience.COUPLE);
+			files.share(first.getId(), files.add(first.getId(), "Garden roses.png", new ByteArrayResource(picture(0xEDBDC5, 0x7D9883))), Audience.COUPLE);
+			files.share(first.getId(), files.add(first.getId(), "Candlelight.png", new ByteArrayResource(picture(0xE9B865, 0x4A3C36))), Audience.COUPLE);
+			files.share(first.getId(), files.add(first.getId(), "Linen.png", new ByteArrayResource(picture(0xF3E9D8, 0xC7A47A))), Audience.COUPLE);
 			members.join(signIn(users, "Sofia").personId(), first.getJoinCode());
 			site.save(new Site("Juniper & Vale", "Weddings and private events", """
 					We plan weddings that feel like the two of you, from the first idea to the last dance.
@@ -101,7 +102,7 @@ class LocalSignIn {
 					Everything lives in one private place, so you always know what's next.""", "hello@example.com",
 					"(555) 010-0199", "https://www.instagram.com/example", "https://www.facebook.com/example",
 					"https://www.tiktok.com/@example", ""));
-			site.changePhoto(picture(0xF1D9C9, 0x5E7F6B));
+			site.changePhoto(new ByteArrayResource(picture(0xF1D9C9, 0x5E7F6B)));
 		};
 	}
 

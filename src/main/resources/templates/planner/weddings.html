@@ -27,7 +27,7 @@
 		</li>
 	</ul>
 
-	<h1>Weddings</h1>
+	<h2 class="title">Weddings</h2>
 	<p th:if="${weddings.isEmpty()}">No weddings yet. Add your first one below.</p>
 	<ul class="rows" th:unless="${weddings.isEmpty()}">
 		<li th:each="wedding : ${weddings}">

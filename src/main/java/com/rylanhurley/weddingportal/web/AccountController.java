@@ -110,16 +110,22 @@ class AccountController {
 
 	@PostMapping("/login/email")
 	String sendCode(@RequestParam("email") @NotBlank @Email @Size(max = 254) String address,
-			@RequestParam(required = false) @Size(max = 120) String name, HttpServletRequest request,
+			@RequestParam(required = false) @Size(max = 120) String name,
+			@RequestParam(defaultValue = "false") boolean joining, HttpServletRequest request,
 			RedirectAttributes flash) {
 		if (accounts.isPlanner(address)) {
 			return "redirect:/oauth2/authorization/google";
 		}
 		HttpSession session = request.getSession();
 		String weddingCode = (String) session.getAttribute(WEDDING_CODE);
-		boolean joining = weddingCode != null && members.check(weddingCode) == JoinResult.JOINED;
+		JoinResult wedding = weddingCode == null ? null : members.check(weddingCode);
+		if (joining && wedding != JoinResult.JOINED) {
+			// We no longer know their wedding, and a new person without one gets no email. Say so instead of leaving them waiting.
+			flash.addFlashAttribute(wedding == null ? "startOver" : "problem", wedding == null ? true : wedding);
+			return "redirect:/join";
+		}
 		Optional<UUID> sent = limits.allow("ask for code", request.getRemoteAddr(), 60, Duration.ofHours(1))
-				? codes.send(address, name, joining) : Optional.empty();
+				? codes.send(address, name, wedding == JoinResult.JOINED) : Optional.empty();
 		if (sent.isEmpty()) {
 			flash.addFlashAttribute("tooMany", true);
 			return joining ? "redirect:/join/account" : "redirect:/login";

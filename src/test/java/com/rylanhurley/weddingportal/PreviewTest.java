@@ -39,7 +39,7 @@ class PreviewTest extends PortalTest {
 	PortalUser boss;
 
 	@BeforeEach
-	void aWeddingWithSharedAndPrivateThings() {
+	void aWeddingWithSharedAndPrivateThings() throws Exception {
 		boss = signIn("Planner");
 		wedding = wedding("Sofia & James");
 		planner.change(wedding, "Sofia & James", LocalDate.now().plusYears(1), "The barn");
@@ -51,9 +51,9 @@ class PreviewTest extends PortalTest {
 		documents.publish(wedding, contract, "The published words");
 		documents.saveDraft(wedding, contract, "Unfinished words");
 		draft = documents.create(wedding, "Not ready yet");
-		photo = files.add(wedding, "Roses.gif", GIF);
+		photo = files.add(wedding, "Roses.gif", bytes(GIF));
 		files.share(wedding, photo, Audience.COUPLE);
-		secret = files.add(wedding, "Budget.gif", GIF);
+		secret = files.add(wedding, "Budget.gif", bytes(GIF));
 	}
 
 	private String page(PortalUser user, String path) throws Exception {
