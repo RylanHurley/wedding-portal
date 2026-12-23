@@ -18,7 +18,7 @@ public class SecurityConfig {
 	SecurityFilterChain portalSecurity(HttpSecurity http, PortalUserService users) throws Exception {
 		return http
 				.authorizeHttpRequests(requests -> requests
-						.requestMatchers("/", "/login", "/error", "/css/**").permitAll()
+						.requestMatchers("/", "/login", "/error", "/health", "/css/**").permitAll()
 						.requestMatchers("/planner/**").hasRole("ADMIN")
 						.requestMatchers("/join", "/weddings/**").hasRole("CLIENT")
 						.requestMatchers("/home").authenticated()

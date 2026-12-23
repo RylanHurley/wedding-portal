@@ -10,6 +10,8 @@ import com.rylanhurley.weddingportal.person.PortalUser;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.MemberService;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -40,18 +42,18 @@ class FileController {
 	}
 
 	@GetMapping("/weddings/{weddingId}/files/{fileId}")
-	ResponseEntity<byte[]> open(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId,
+	ResponseEntity<Resource> open(@AuthenticationPrincipal PortalUser user, @PathVariable UUID weddingId,
 			@PathVariable UUID fileId) {
 		var role = members.requireMember(user.personId(), weddingId).getRole();
 		return send(files.visibleTo(role, weddingId, fileId), weddingId);
 	}
 
 	@GetMapping("/planner/weddings/{weddingId}/files/{fileId}")
-	ResponseEntity<byte[]> openAsPlanner(@PathVariable UUID weddingId, @PathVariable UUID fileId) {
+	ResponseEntity<Resource> openAsPlanner(@PathVariable UUID weddingId, @PathVariable UUID fileId) {
 		return send(files.get(weddingId, fileId), weddingId);
 	}
 
-	private ResponseEntity<byte[]> send(SharedFile file, UUID weddingId) {
+	private ResponseEntity<Resource> send(SharedFile file, UUID weddingId) {
 		boolean opensInBrowser = file.isImage() || file.contentType().equals(MediaType.APPLICATION_PDF_VALUE);
 		var disposition = opensInBrowser ? ContentDisposition.inline() : ContentDisposition.attachment();
 		var response = ResponseEntity.ok();
@@ -63,7 +65,12 @@ class FileController {
 				.header(HttpHeaders.CONTENT_DISPOSITION,
 						disposition.filename(file.name(), StandardCharsets.UTF_8).build().toString())
 				.contentType(MediaType.parseMediaType(file.contentType()))
-				.body(files.content(weddingId, file.id()));
+				.body(new InputStreamResource(files.content(weddingId, file)) {
+					@Override
+					public long contentLength() {
+						return file.size();
+					}
+				});
 	}
 
 	@PostMapping("/planner/weddings/{weddingId}/files")

@@ -25,3 +25,13 @@ jobs:
           cache: maven
       - name: Build and run every test
         run: ./mvnw -B verify
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the server image
+        run: docker build -t portal .
+      - name: Start it, check it, back it up and restore the backup
+        run: bash ops/check-container.sh

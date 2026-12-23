@@ -138,3 +138,4 @@ progress::-moz-progress-bar { background: #6f8c78; }
 .mood { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .mood li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .mood img { display: block; width: 100%; height: 11rem; border-radius: .6rem; background: #e2eae3; object-fit: cover; }
+.rows + h1 { margin-top: 2.5rem; }

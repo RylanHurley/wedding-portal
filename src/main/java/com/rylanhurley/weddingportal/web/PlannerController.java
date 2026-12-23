@@ -1,10 +1,12 @@
 package com.rylanhurley.weddingportal.web;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.UUID;
 
 import com.rylanhurley.weddingportal.PortalProperties;
 import com.rylanhurley.weddingportal.document.DocumentService;
+import com.rylanhurley.weddingportal.export.ExportService;
 import com.rylanhurley.weddingportal.file.FileService;
 import com.rylanhurley.weddingportal.link.LinkService;
 import com.rylanhurley.weddingportal.note.PrivateNoteService;
@@ -14,10 +16,12 @@ import com.rylanhurley.weddingportal.task.TaskService;
 import com.rylanhurley.weddingportal.wedding.Audience;
 import com.rylanhurley.weddingportal.wedding.PlannerService;
 import com.rylanhurley.weddingportal.wedding.Role;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,11 +42,12 @@ class PlannerController {
 	private final LinkService links;
 	private final PaymentService payments;
 	private final SearchService search;
+	private final ExportService export;
 	private final PortalProperties portal;
 
 	PlannerController(PlannerService planner, TaskService tasks, PrivateNoteService notes, DocumentService documents,
 			FileService files, LinkService links, PaymentService payments, SearchService search,
-			PortalProperties portal) {
+			ExportService export, PortalProperties portal) {
 		this.planner = planner;
 		this.tasks = tasks;
 		this.notes = notes;
@@ -51,6 +56,7 @@ class PlannerController {
 		this.links = links;
 		this.payments = payments;
 		this.search = search;
+		this.export = export;
 		this.portal = portal;
 	}
 
@@ -67,6 +73,14 @@ class PlannerController {
 		model.addAttribute("q", q);
 		model.addAttribute("results", search.find(q));
 		return "planner/search";
+	}
+
+	@GetMapping("/download")
+	void downloadEverything(HttpServletResponse response) throws IOException {
+		response.setContentType("application/zip");
+		response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
+				"attachment; filename=\"weddings-" + portal.today() + ".zip\"");
+		export.write(response.getOutputStream());
 	}
 
 	@PostMapping("/weddings")

@@ -1,6 +1,9 @@
 package com.rylanhurley.weddingportal;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Random;
 import java.util.UUID;
 
 import com.rylanhurley.weddingportal.document.DocumentService;
@@ -18,6 +21,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -120,6 +124,21 @@ class FileTest extends PortalTest {
 		upload(plannerUser, "/files/" + file + "/replace", "v2.pdf", "%PDF-1.7 new".getBytes(StandardCharsets.UTF_8));
 		open(sofia, file).andExpect(content().string("%PDF-1.7 new"))
 				.andExpect(header().string("Content-Disposition", containsString("v2.pdf")));
+	}
+
+	@Test
+	void bigFilesArriveWholeAndNeverHalfOfTwoVersions() throws Exception {
+		byte[] big = new byte[3_000_001];
+		new Random(1).nextBytes(big);
+		UUID file = files.add(wedding, "big.zip", big);
+		files.share(wedding, file, Audience.COUPLE);
+		open(sofia, file).andExpect(content().bytes(big)).andExpect(header().longValue("Content-Length", big.length));
+
+		try (var reading = files.content(wedding, files.get(wedding, file))) {
+			assertThat(reading.readNBytes(1000)).isEqualTo(Arrays.copyOf(big, 1000));
+			files.replace(wedding, file, "big.zip", new byte[3_000_001]);
+			assertThatThrownBy(reading::readAllBytes).isInstanceOf(IOException.class);
+		}
 	}
 
 	@Test
