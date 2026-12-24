@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ page.name }}{% if page.tagline %} | {{ page.tagline }}{% endif %}</title>
+	{% if page.tagline %}<meta name="description" content="{{ page.tagline }}">{% endif %}
+	<meta property="og:title" content="{{ page.name }}">
+	{% if page.tagline %}<meta property="og:description" content="{{ page.tagline }}">{% endif %}
+	<meta property="og:url" content="{{ address }}">
+	{% if page.photo_version %}<meta property="og:image" content="{{ address }}/photo?v={{ page.photo_version }}">{% endif %}
+	<meta name="theme-color" content="#234133">
+	<link rel="stylesheet" href="/css/portal.css">
+</head>
+<body class="public">
+{% macro social() %}
+	{% if page.instagram %}{{ caller("Instagram", page.instagram) }}{% endif %}
+	{% if page.facebook %}{{ caller("Facebook", page.facebook) }}{% endif %}
+	{% if page.tiktok %}{{ caller("TikTok", page.tiktok) }}{% endif %}
+{% endmacro %}
+<div class="cover">
+	<header>
+		<nav aria-label="On this page">
+			{% if page.about %}<a href="#about">About</a>{% endif %}
+			{% if page.has_contact %}<a href="#contact">Contact</a>{% endif %}
+		</nav>
+		<nav aria-label="Social and login">
+			{% call(name, link) social() %}<a href="{{ link }}" rel="me noopener">{{ name }}</a>{% endcall %}
+			<a href="/login">Login</a>
+		</nav>
+	</header>
+	<div class="arch">
+		{% if page.photo_version %}<img src="/photo?v={{ page.photo_version }}" alt="">{% else %}<span aria-hidden="true">&amp;</span>{% endif %}
+	</div>
+	<h1>{{ page.name }}</h1>
+	{% if page.tagline %}<p class="tagline">{{ page.tagline }}</p>{% endif %}
+</div>
+{% if page.has_contact or page.about %}
+<main>
+	{% if page.about %}
+	<section id="about">
+		<h2>About</h2>
+		<p class="words">{{ page.about }}</p>
+	</section>
+	{% endif %}
+	{% if page.has_contact %}
+	<section id="contact">
+		<h2>Contact</h2>
+		<ul>
+			{% if page.email %}<li><a href="mailto:{{ page.email }}">{{ page.email }}</a></li>{% endif %}
+			{% if page.phone %}<li><a href="tel:{{ page.dial }}">{{ page.phone }}</a></li>{% endif %}
+			{% call(name, link) social() %}<li><a href="{{ link }}" rel="me noopener">{{ name }}</a></li>{% endcall %}
+		</ul>
+	</section>
+	{% endif %}
+</main>
+{% endif %}
+</body>
+</html>
