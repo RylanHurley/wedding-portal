@@ -4,3 +4,12 @@ target/
 .idea/
 *.iml
 .vscode/
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+test-results/
+playwright-report/

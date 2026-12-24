@@ -1,0 +1,43 @@
+[project]
+name = "wedding-portal"
+version = "0.1.0"
+description = "A client portal for a wedding planner: one private space per wedding."
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi",
+    "httpx2",
+    "jinja2",
+    "pillow",
+    "psycopg[binary,pool]",
+    "pydantic-settings",
+    "pyjwt[crypto]",
+    "python-multipart",
+    "tzdata",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["mypy", "pytest", "pytest-xdist", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+# Lists of words are easier to read as words.
+ignore = ["SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"localdev/*" = ["S"]
+
+[tool.mypy]
+strict = true
+packages = ["portal", "localdev", "tests"]
