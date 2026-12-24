@@ -1,0 +1,65 @@
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { Link, useRouteLoaderData } from "react-router";
+import { leaveTo, post } from "./api.ts";
+import { SaveForm } from "./SaveForm.tsx";
+import type { Me } from "./types.ts";
+
+export const useMe = () => useRouteLoaderData("site") as Me;
+
+interface Props {
+  title: string;
+  /** The couple's side has its own background. */
+  paper?: boolean;
+  /** The bar at the top with the business name and "Sign out". */
+  bar?: boolean;
+  /** The class of the middle part. */
+  kind: string;
+  /** Shown between the bar and the middle part. */
+  above?: ReactNode;
+  children: ReactNode;
+}
+
+export function Page({ title, paper = false, bar = false, kind, above, children }: Props) {
+  const main = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    document.body.className = paper ? "paper" : "";
+  }, [paper]);
+
+  // Moving to another page puts screen readers at the start of it, like a normal page load would.
+  useEffect(() => {
+    if (!main.current?.contains(document.activeElement)) main.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <>
+      <title>{title}</title>
+      {bar && <Bar />}
+      {above}
+      <main className={kind} ref={main} tabIndex={-1}>{children}</main>
+    </>
+  );
+}
+
+function Bar() {
+  const me = useMe();
+  return (
+    <header className="bar">
+      <Link to={me.role === "PLANNER" ? "/planner" : "/weddings"}>{me.businessName}</Link>
+      <SaveForm send={() => post("/api/logout").then(() => leaveTo("/"))}>
+        <button className="quiet">Sign out</button>
+      </SaveForm>
+    </header>
+  );
+}
+
+export function SignOutEverywhere({ button }: { button: string }) {
+  return (
+    <>
+      <p>This signs you out on every device, including this one.</p>
+      <SaveForm send={() => post("/api/sign-out-everywhere").then(() => leaveTo("/login"))}>
+        <button className={button}>Sign out everywhere</button>
+      </SaveForm>
+    </>
+  );
+}
