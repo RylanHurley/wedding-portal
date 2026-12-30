@@ -22,10 +22,9 @@ PGBACKREST_REPO1_STORAGE_CA_FILE=/keys/public.crt
 CURL_CA_BUNDLE=/keys/public.crt
 ENV
 docker network create copies > /dev/null
-docker run -d --name storage --network copies --network-alias storage.test -v "$keys:/keys:ro" \
-  -e MINIO_ROOT_USER=ci-key -e MINIO_ROOT_PASSWORD=ci-secret-key --entrypoint sh \
-  minio/minio:RELEASE.2025-09-07T16-13-09Z \
-  -c 'mkdir -p /data/copies && exec minio server /data --address :443 --certs-dir /keys' > /dev/null
+docker run -d --name storage --network copies --network-alias storage.test -v "$keys:/keys:ro" -v /data \
+  --entrypoint sh versity/versitygw:v1.12.0 -c 'mkdir -p /data/copies && exec versitygw --port :443 --region us-east-1 \
+    --access ci-key --secret ci-secret-key --cert /keys/public.crt --key /keys/private.key posix /data' > /dev/null
 
 docker run -d --name db --network copies -p 5432:5432 --shm-size 128m -v "$keys:/keys:ro" --env-file "$keys/copies.env" \
   -e POSTGRES_PASSWORD=ci portal-db > /dev/null
@@ -74,7 +73,7 @@ test_copies() {
     -e PGHOST=db -e PGPASSWORD=ci "$@" portal-db copies check
 }
 [ "$(curl -s "$site/health/copies")" = "late: change log, nightly copy, restore test" ] || fail "copies look fine without any"
-in_db copies start || { docker logs --tail 20 db; fail "the first copy failed"; }
+in_db copies start || { docker logs --tail 20 db; docker logs --tail 20 storage; fail "the first copy failed"; }
 in_db copies minute
 docker exec -i db psql -U portal -q -c "insert into wedding (id, name, join_code) values (gen_random_uuid(), 'After the full copy', 'TEST6789')"
 test_copies || { docker logs --tail 20 db; fail "the copies didn't come back the same"; }
