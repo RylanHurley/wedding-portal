@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react()],
   build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
   server: {
-    proxy: Object.fromEntries(["/api", "/dev-login", "/home", "/photo", "^/.*/files/"].map((path) => [path, server])),
+    proxy: Object.fromEntries(["/api", "/dev-login", "/home", "/photo", "/privacy", "^/.*/files/"].map((path) => [path, server])),
   },
   test: { environment: "jsdom", include: ["src/**/*.test.tsx"], restoreMocks: true },
 });

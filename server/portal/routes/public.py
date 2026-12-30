@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import PlainTextResponse
 from fastapi.templating import Jinja2Templates
 
-from portal import site
+from portal import people, site
 from portal.context import Tx, TxRoute, base_address
 from portal.errors import NotFoundError
 
@@ -18,6 +18,13 @@ templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
 def website(request: Request, conn: Tx) -> Response:
     page = site.get(conn)
     return templates.TemplateResponse(request, "site.html", {"page": page, "address": base_address(request)})
+
+
+@router.get("/privacy")
+def privacy(request: Request, conn: Tx) -> Response:
+    """What the portal keeps about people. Change its words whenever that changes."""
+    context = {"page": site.get(conn), "signed_in_days": people.LIFE.days}
+    return templates.TemplateResponse(request, "privacy.html", context)
 
 
 @router.get("/photo")

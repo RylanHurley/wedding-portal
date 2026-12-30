@@ -9,6 +9,7 @@ from fastapi.routing import iter_route_contexts
 
 OPEN_TO_EVERYONE = {
     "/",
+    "/privacy",
     "/photo",
     "/login",
     "/login/code",

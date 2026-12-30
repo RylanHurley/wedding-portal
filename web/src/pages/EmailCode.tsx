@@ -55,6 +55,7 @@ export function WaysIn({ joining, or, children }: { joining: boolean; or: string
           </SaveForm>
         </>
       )}
+      <p className="note"><a href="/privacy">What this site keeps about you</a></p>
     </>
   );
 }

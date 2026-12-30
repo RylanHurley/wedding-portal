@@ -21,6 +21,7 @@ test("a code, an email and they are in", async () => {
 
   expect(await screen.findByRole("heading", { name: "Sofia & James" })).toBeTruthy();
   expect(link("Continue with Google").getAttribute("href")).toBe("/oauth2/authorization/google");
+  expect(link("What this site keeps about you").getAttribute("href")).toBe("/privacy");
   await page.user.type(screen.getByLabelText("Your name"), "Sofia Reyes");
   await page.user.type(screen.getByLabelText("Email"), "sofia@example.com");
   await page.user.click(press("Email me a code"));

@@ -98,6 +98,20 @@ def test_the_business_name_is_on_every_page_and_in_the_emails(
     assert "Juniper & Vale" in internet.wait_for_mail(1).text
 
 
+def test_anyone_can_read_what_is_kept_about_them(world: World, boss: Phone) -> None:
+    assert '<a href="/privacy">' in website(world)
+    page = world.phone().get("/privacy")
+    assert page.status_code == 200
+    assert "up to 400 days" in page.text
+    assert "ask your planner. Copies in backups" in page.text
+    assert "mailto:" not in page.text
+
+    save(boss, name="<b>Juniper</b>", email="hello@example.com")
+    page = world.phone().get("/privacy")
+    assert "<title>Privacy | &lt;b&gt;Juniper&lt;/b&gt;</title>" in page.text
+    assert 'or write to <a href="mailto:hello@example.com">' in page.text
+
+
 def test_whatever_she_types_stays_text(world: World, boss: Phone) -> None:
     save(
         boss,
