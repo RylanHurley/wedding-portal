@@ -59,3 +59,17 @@ def test_same_names_do_not_overwrite_and_odd_names_stay_in_their_folder(world: W
 def test_anyone_can_ask_if_the_site_is_up(world: World) -> None:
     answer = world.phone().get("/health")
     assert (answer.status_code, answer.text) == (200, "ok")
+
+
+def test_the_copies_page_names_whatever_is_late(world: World) -> None:
+    """The change log is always late here: this database sends none. ops/check-container.sh tests the real thing."""
+    phone = world.phone()
+    answer = phone.get("/health/copies")
+    assert (answer.status_code, answer.text) == (503, "late: change log, nightly copy, restore test")
+    try:
+        world.sql("insert into copy_check values ('nightly', now() - interval '25 hours'), ('restored', now())")
+        assert phone.get("/health/copies").text == "late: change log"
+        world.sql("update copy_check set at = now() - interval '9 days'")
+        assert phone.get("/health/copies").text == "late: change log, nightly copy, restore test"
+    finally:
+        world.sql("delete from copy_check")

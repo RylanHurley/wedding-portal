@@ -27,15 +27,28 @@ Turn on 2-step verification for Google, GitHub, Render, Resend and the place you
 
 - **New versions** go live by themselves when a change is merged and every check has passed.
 - **If a new version is bad**, open the service in Render and choose Rollback on the last good one.
-- **Backups.** Render can restore the database to any moment in the past 3 days. [`ops/backup.sh`](../ops/backup.sh) makes a second, encrypted copy to keep somewhere else. It restores each copy into an empty database and compares every table before calling it good. CI runs it on every change.
+- **Backups.** Render can restore the database to any moment in the past 3 days. [`ops/copies`](../ops/copies) also keeps encrypted copies at another company, for a server you run yourself:
+  - The database sends its change log at least every 60 seconds, and a full copy every night. Copies are kept for 30 days.
+  - Every night there is a second copy, made with a different tool. The storage's own lock keeps anyone from deleting it for 30 days, even someone who broke into the server.
+  - Every week both are restored into an empty container, and every row is compared with the live database.
+  - `/health/copies` says `ok` only while all of that is up to date. Point an uptime check at it.
+  - CI does the whole round trip on every change, against a stand-in for the storage.
 
-## Restore from the second copy
+## Bring it back from the copies
 
-Create an empty PostgreSQL 18 database, then:
+You need the passphrase and a key for the storage, in the `PGBACKREST_REPO1_...` settings listed in [`ops/check-container.sh`](../ops/check-container.sh). In a container of the `ops/copies` image with an empty data folder:
 
 ```
-gpg --decrypt portal.dump.gpg > portal.dump
+pgbackrest --stanza=portal restore
+```
+
+Then start PostgreSQL on that folder. It plays back the change log and stops at the last change that got out. To go back to a moment before a mistake, add `--type=time --target="2027-01-15 14:30:00-06" --target-action=promote`.
+
+If those copies are damaged or deleted, use the newest file in the storage's `locked` folder on an empty PostgreSQL 18 database:
+
+```
+gpg --decrypt portal-DATE.dump.gpg > portal.dump
 pg_restore --no-owner --exit-on-error -d "NEW_DATABASE_URL" portal.dump
 ```
 
-Point the `DATABASE_*` settings at the new database and restart the site. Delete `portal.dump` afterwards, because it isn't encrypted.
+Delete `portal.dump` afterwards, because it isn't encrypted.

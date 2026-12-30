@@ -101,6 +101,7 @@ button.second, .button.second { background: #fff; color: var(--green); }
 /* Files and search */
 .search { margin: 1rem 0 2rem; }
 .share { display: flex; gap: .5rem; }
+.share button { flex: none; }
 @media (min-width: 42rem) {
 	.rows.files li { grid-template-columns: minmax(0, 1fr) 19rem 12rem; align-items: start; }
 }

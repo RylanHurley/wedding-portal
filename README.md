@@ -35,7 +35,7 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 
 Python, FastAPI and PostgreSQL in [`server`](server), React and TypeScript in [`web`](web). [How it fits together](server/README.md).
 
-Every pull request runs the server's tests against a real PostgreSQL, tests what the pages say, and uses the whole site as a planner and a couple in Chrome's and Safari's engines. It also builds the real server image, starts it locked down, backs up its database and restores that backup. See [Going live](docs/DEPLOY.md).
+Every pull request runs the server's tests against a real PostgreSQL, tests what the pages say, and uses the whole site as a planner and a couple in Chrome's and Safari's engines. It also builds the real server image, starts it locked down, sends encrypted copies of its database to a stand-in for off-site storage, brings them back and compares every row. See [Going live](docs/DEPLOY.md).
 
 The first version was Java and Spring Boot, and it is [still in the history](https://github.com/RylanHurley/wedding-portal/tree/e10a3fde379e6680001f3e0ee7925f2d91c8d055/src). Each of its tests was carried over by name, and this version had to pass them all before it took over.
 
