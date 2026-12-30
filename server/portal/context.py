@@ -1,10 +1,13 @@
 """What the routes ask for by name: the settings, a database connection, who is signed in."""
 
-from collections.abc import Iterator
+import inspect
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Annotated
+from functools import wraps
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
+from fastapi.routing import APIRoute
 from psycopg import Connection
 
 from portal.cookies import Cookies
@@ -34,11 +37,6 @@ def _portal(request: Request) -> Portal:
     return portal
 
 
-def _transaction(portal: Annotated[Portal, Depends(_portal)]) -> Iterator[Connection]:
-    with portal.db.transaction() as conn:
-        yield conn
-
-
 def _maybe_user(request: Request) -> User | None:
     """Looked up by the gate."""
     user: User | None = request.state.user
@@ -53,10 +51,40 @@ def _user(request: Request) -> User:
 
 
 Site = Annotated[Portal, Depends(_portal)]
-# "function" saves before the answer is sent, so a page that asks again right away sees its own change.
-Tx = Annotated[Connection, Depends(_transaction, scope="function")]
+# A database connection for as long as the route runs. Routers need route_class=TxRoute for it.
+Tx = Annotated[Connection, "one transaction"]
 MaybeUser = Annotated[User | None, Depends(_maybe_user)]
 SignedIn = Annotated[User, Depends(_user)]
+
+
+class TxRoute(APIRoute):
+    """Opens the transaction, runs the route and saves, all in one worker thread and before the answer is sent.
+
+    FastAPI's usual way, a dependency that yields, gives the thread back in between. In a crowd, every thread can
+    then be waiting for a connection while everyone who has a connection waits for a thread.
+    """
+
+    def __init__(self, path: str, endpoint: Callable[..., Any], **options: Any) -> None:
+        super().__init__(path, _in_one_transaction(endpoint), **options)
+
+
+def _in_one_transaction(route: Callable[..., Any]) -> Callable[..., Any]:
+    asks_for = inspect.signature(route)
+    if not any(each.annotation == Tx for each in asks_for.parameters.values()):
+        return route
+
+    @wraps(route)
+    def run(tx_site: Portal, **rest: Any) -> Any:
+        with tx_site.db.transaction() as conn:
+            return route(conn=conn, **rest)
+
+    # FastAPI reads this to know what to pass in: the same as before, with the site in place of the connection.
+    named = [each.replace(kind=inspect.Parameter.KEYWORD_ONLY) for each in asks_for.parameters.values()]
+    site = inspect.Parameter("tx_site", inspect.Parameter.KEYWORD_ONLY, annotation=Site)
+    run.__signature__ = asks_for.replace(  # type: ignore[attr-defined]
+        parameters=[site, *(each for each in named if each.name != "conn")]
+    )
+    return run
 
 
 def base_address(request: Request) -> str:

@@ -7,10 +7,10 @@ from fastapi.responses import PlainTextResponse
 from fastapi.templating import Jinja2Templates
 
 from portal import site
-from portal.context import Tx, base_address
+from portal.context import Tx, TxRoute, base_address
 from portal.errors import NotFoundError
 
-router = APIRouter()
+router = APIRouter(route_class=TxRoute)
 templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
 
 

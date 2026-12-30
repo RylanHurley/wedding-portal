@@ -9,14 +9,14 @@ from pydantic import StringConstraints
 
 from portal import email, limits, people, site, weddings
 from portal.answers import Answer
-from portal.context import MaybeUser, SignedIn, Site, Tx, base_address
+from portal.context import MaybeUser, SignedIn, Site, Tx, TxRoute, base_address
 from portal.cookies import FORM, GOOGLE, SIGN_IN, STEPS, Steps
 from portal.errors import Problem
 from portal.forms import Email, Form, Name
 from portal.google import GoogleError
 from portal.weddings import JoinResult
 
-router = APIRouter()
+router = APIRouter(route_class=TxRoute)
 
 GOOGLE_SIGN_IN = "/oauth2/authorization/google"
 GOOGLE_RETURN = "/login/oauth2/code/google"
