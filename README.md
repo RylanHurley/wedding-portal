@@ -45,3 +45,7 @@ You need Java 21. The database starts by itself.
 ```
 
 The local version uses made-up people and skips Google. Emailed codes show up at http://localhost:8080/dev-login/mail. That code lives with the tests and is never part of the real site.
+
+## The next version
+
+The same portal in Python (FastAPI) and React with TypeScript is in [`server`](server) and [`web`](web). It passes every one of the Java version's tests and can take over its database as it is. [How it works, and how to move over](server/README.md).
