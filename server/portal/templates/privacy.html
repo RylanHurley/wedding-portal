@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Privacy | {{ page.name }}</title>
+	<meta name="theme-color" content="#234133">
+	<link rel="stylesheet" href="/css/portal.css">
+</head>
+<body class="public">
+<main class="policy">
+	<section>
+		<p class="label"><a href="/">{{ page.name }}</a></p>
+		<h1>Your privacy</h1>
+		<p>What this site keeps about you, who can see it, and how to get it deleted.</p>
+	</section>
+	<section>
+		<h2>What's kept</h2>
+		<ul>
+			<li>Your name and email address, from Google or from what you typed.</li>
+			<li>What goes into your wedding: to-dos, files, links, documents, and what each payment is for, how much and when it's due. If you agree to a document, the name you typed and the time. This site never asks for a card number.</li>
+			<li>Notes your planner writes about your wedding, which the site shows only to your planner.</li>
+			<li>The internet address you connect from, to stop people from guessing codes. Anything older than a day is cleared the next time someone uses a code. The server's own log has it too, until newer lines replace it.</li>
+		</ul>
+	</section>
+	<section>
+		<h2>Who can see it</h2>
+		<ul>
+			<li>Your planner, and the people who joined your wedding with its code. Other couples can't.</li>
+			<li>Whoever looks after the server can reach it when something needs fixing.</li>
+			<li>It's never sold, and never used for ads.</li>
+		</ul>
+	</section>
+	<section>
+		<h2>Companies that help run it</h2>
+		<ul>
+			<li><strong>Google</strong>, only if you choose "Continue with Google". From it this site keeps your name, your email address and a number for your account. It can't see your Gmail, contacts, calendar or files.</li>
+			<li><strong>Resend</strong> sends the sign-in codes, so it gets your email address and the code.</li>
+			<li><strong>The company the server is rented from</strong>, in the United States. It keeps a backup copy.</li>
+		</ul>
+	</section>
+	<section>
+		<h2>Cookies</h2>
+		<p>Only the ones that sign you in and keep you signed in, for up to {{ signed_in_days }} days or until you sign out. None are for ads or for following you around.</p>
+	</section>
+	<section>
+		<h2>Seeing it, fixing it or deleting it</h2>
+		<p>It stays until your planner deletes it or you ask. For a copy, a correction or to have it deleted, ask your planner{% if page.email %} or write to <a href="mailto:{{ page.email }}">{{ page.email }}</a>{% endif %}. Copies in backups go when newer backups replace them.</p>
+	</section>
+	<section>
+		<p class="note">Last changed December 30, 2026</p>
+	</section>
+</main>
+</body>
+</html>

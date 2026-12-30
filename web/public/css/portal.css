@@ -160,6 +160,14 @@ progress::-moz-progress-bar { background: #6f8c78; }
 .public main { display: grid; gap: 3.5rem; padding: 4rem 1.25rem 5rem; background: #f1f2ee; }
 .public section { width: 100%; max-width: 38rem; margin: 0 auto; }
 .public h2 { margin: 0 0 1rem; font: italic 400 2rem/1.2 var(--serif); }
+.cover footer { margin-top: 1.5rem; }
+.cover footer a { display: inline-block; padding: .6rem; color: inherit; font-size: .8rem; }
+.public .policy { align-content: start; gap: 2.25rem; min-height: 100vh; }
+.policy h1 { margin: 0 0 1rem; font: 400 clamp(2.25rem, 8vw, 3.5rem)/1.1 var(--serif); }
+.policy p { margin: 0; }
+.policy .label { margin-bottom: 1.5rem; }
+.policy li + li { margin-top: .75rem; }
+.public .policy li a { display: inline; padding: 0; font-size: inherit; }
 .words { margin: 0; font: 1.15rem/1.7 var(--serif); white-space: pre-line; overflow-wrap: anywhere; }
 .public ul { margin: 0; padding: 0; list-style: none; }
 .public li a { display: inline-block; padding: .6rem 0; font-size: 1.1rem; overflow-wrap: anywhere; }

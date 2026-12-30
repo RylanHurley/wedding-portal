@@ -51,6 +51,7 @@ class Access(Enum):
 
 OPEN_TO_EVERYONE = {
     "/",
+    "/privacy",
     "/photo",
     "/health",
     "/login",
