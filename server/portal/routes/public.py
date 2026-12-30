@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 
 from portal import people, site
 from portal.context import Tx, TxRoute, base_address
+from portal.database import value
 from portal.errors import NotFoundError
 
 router = APIRouter(route_class=TxRoute)
@@ -41,3 +42,20 @@ def health(conn: Tx) -> PlainTextResponse:
     """Asked by the host and the uptime check. Says ok only if the database answers too."""
     conn.execute("select 1")
     return PlainTextResponse("ok")
+
+
+@router.get("/health/copies")
+def copies(conn: Tx) -> PlainTextResponse:
+    """Asked by the uptime check too. Says ok only while copies keep leaving the server and still open again."""
+    late = value(
+        conn,
+        """
+        select string_agg(name, ', ') from (values
+            ('change log', (select last_archived_time from pg_stat_archiver), interval '5 minutes'),
+            ('nightly copy', (select at from copy_check where what = 'nightly'), interval '26 hours'),
+            ('restore test', (select at from copy_check where what = 'restored'), interval '8 days')
+        ) as copy (name, at, allowed)
+        where at is null or at < now() - allowed
+        """,
+    )
+    return PlainTextResponse(f"late: {late}", 503) if late else PlainTextResponse("ok")

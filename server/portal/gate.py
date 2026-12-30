@@ -54,6 +54,7 @@ OPEN_TO_EVERYONE = {
     "/privacy",
     "/photo",
     "/health",
+    "/health/copies",
     "/login",
     "/login/code",
     "/join",

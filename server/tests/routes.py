@@ -16,6 +16,7 @@ OPEN_TO_EVERYONE = {
     "/join",
     "/join/account",
     "/health",
+    "/health/copies",
     "/oauth2/authorization/google",
     "/login/oauth2/code/google",
     "/api/me",

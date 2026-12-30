@@ -83,5 +83,5 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build the server image
         run: docker build -t portal .
-      - name: Start it, check it, back it up and restore the backup
+      - name: Start it, check it, send copies away and bring them back
         run: bash ops/check-container.sh
