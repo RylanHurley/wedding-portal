@@ -156,7 +156,7 @@ class Phone:
         response = self.get(path)
         while response.is_redirect:
             path = response.headers["location"]
-            if path.startswith("https://accounts.google.com"):
+            if path.startswith("https://accounts.google.com/"):
                 break
             response = self.get(path)
         return path, response

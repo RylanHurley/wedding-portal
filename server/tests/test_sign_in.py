@@ -143,7 +143,7 @@ def test_sign_out_everywhere_ends_every_device_but_nobody_elses(world: World, we
 def test_the_planners_side_only_opens_through_google(world: World, phone: Phone) -> None:
     next_page = phone.ask_for_code(PLANNER_EMAIL.upper()).json()["next"]
     address, _ = phone.follow(next_page)
-    assert address.startswith("https://accounts.google.com")
+    assert address.startswith("https://accounts.google.com/")
     assert phone.back_from_google(address, "p", PLANNER_EMAIL, True, "Planner")[0] == "/planner"
     assert phone.get("/api/planner").status_code == 200
 

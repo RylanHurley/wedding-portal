@@ -20,6 +20,8 @@ router = APIRouter(route_class=TxRoute)
 
 GOOGLE_SIGN_IN = "/oauth2/authorization/google"
 GOOGLE_RETURN = "/login/oauth2/code/google"
+# One fixed address for each answer, so nothing a visitor sends can change where they land.
+JOIN_PROBLEM_PAGES = {result: f"/join?problem={result}" for result in JoinResult}
 
 Code = Annotated[str, StringConstraints(max_length=100)]
 
@@ -184,7 +186,7 @@ def home(request: Request, portal: Site, user: SignedIn, conn: Tx) -> RedirectRe
     if code and not user.is_planner:
         result = weddings.join(conn, user.person_id, code)
         if result is not JoinResult.JOINED:
-            address = f"/join?problem={result}"
+            address = JOIN_PROBLEM_PAGES[result]
     response = RedirectResponse(address, 302)
     portal.cookies.remove(response, STEPS)
     return response
