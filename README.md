@@ -23,7 +23,7 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 - **Big uploads take turns** and go to the database in pieces, so several at once can't run the small server out of memory.
 - **Private notes** never appear on any client page.
 
-[`BreakInTest`](src/test/java/com/rylanhurley/weddingportal/BreakInTest.java), [`SignInTest`](src/test/java/com/rylanhurley/weddingportal/SignInTest.java), [`PlannerWorkTest`](src/test/java/com/rylanhurley/weddingportal/PlannerWorkTest.java) and [`FileTest`](src/test/java/com/rylanhurley/weddingportal/FileTest.java) try to get around each of these rules.
+[`test_break_in.py`](server/tests/test_break_in.py), [`test_sign_in.py`](server/tests/test_sign_in.py), [`test_planner_work.py`](server/tests/test_planner_work.py) and [`test_files.py`](server/tests/test_files.py) try to get around each of these rules.
 
 ## What it does
 
@@ -33,19 +33,27 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 
 ## Built with
 
-Java 21, Spring Boot, Spring Security, PostgreSQL, Flyway, Thymeleaf. Every pull request runs the full test suite against a real PostgreSQL, plus CodeQL security scanning. It also builds the real server image, starts it, backs up its database and restores that backup. See [Going live](docs/DEPLOY.md).
+Python, FastAPI and PostgreSQL in [`server`](server), React and TypeScript in [`web`](web). [How it fits together](server/README.md).
+
+Every pull request runs the server's tests against a real PostgreSQL, tests what the pages say, and uses the whole site as a planner and a couple in Chrome's and Safari's engines. It also builds the real server image, starts it locked down, backs up its database and restores that backup. See [Going live](docs/DEPLOY.md).
+
+The first version was Java and Spring Boot, still in [`src`](src). Each of its tests was carried over by name, and this version had to pass them all before it took over.
 
 ## Run it
 
-You need Java 21. The database starts by itself.
+You need [uv](https://docs.astral.sh/uv/) and Node 24. The database starts by itself.
 
 ```
-./mvnw spring-boot:test-run    # then open http://localhost:8080/dev-login
-./mvnw verify                  # run every test
+cd web
+npm ci
+npm run build
+cd ../server
+uv run python -m localdev      # then open http://localhost:8080/dev-login
 ```
 
-The local version uses made-up people and skips Google. Emailed codes show up at http://localhost:8080/dev-login/mail. That code lives with the tests and is never part of the real site.
+```
+cd server && uv run pytest -n 4
+cd web && npm run check && npm test && npm run e2e
+```
 
-## The next version
-
-The same portal in Python (FastAPI) and React with TypeScript is in [`server`](server) and [`web`](web). It passes every one of the Java version's tests and can take over its database as it is. [How it works, and how to move over](server/README.md).
+The local version uses made-up people and skips Google. Emailed codes show up at http://localhost:8080/dev-login/mail. None of that is in the server image.

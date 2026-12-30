@@ -12,7 +12,71 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UV_VERSION: 0.14.0
+
 jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv==$UV_VERSION
+      - run: uv sync --frozen
+      - name: Style and types
+        run: uv run ruff format --check . && uv run ruff check . && uv run mypy
+      - name: Every test, against a real PostgreSQL
+        run: uv run pytest -n 4
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pipx install uv==$UV_VERSION
+      - run: npm ci
+      - run: npm run build
+      - run: uv sync --frozen
+        working-directory: server
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Use it like a planner and a couple, in Chrome's and Safari's engines
+        run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: what-the-browser-saw
+          path: web/test-results
+          retention-days: 7
+
+  # The first version, in Java. It is not deployed.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

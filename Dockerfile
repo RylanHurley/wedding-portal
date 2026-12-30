@@ -1,15 +1,24 @@
-FROM eclipse-temurin:21-jdk AS build
-WORKDIR /app
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
-RUN ./mvnw -B -q dependency:go-offline
-COPY src src
-RUN ./mvnw -B -q -Dmaven.test.skip=true package
+FROM node:24-slim AS web
+WORKDIR /app/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web ./
+RUN npm run build
 
-FROM eclipse-temurin:21-jre
+FROM python:3.14-slim AS server
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
+ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1
+WORKDIR /app/server
+COPY server/pyproject.toml server/uv.lock ./
+RUN uv sync --frozen --no-dev
+COPY server/migrations migrations
+COPY server/portal portal
+
+FROM python:3.14-slim
 RUN useradd --system portal
-WORKDIR /app
-COPY --from=build /app/target/*.jar portal.jar
+WORKDIR /app/server
+COPY --from=server /app/server ./
+COPY --from=web /app/web/dist /app/web/dist
 USER portal
-# Half of the server's memory for Java's heap. The rest is for Java itself and uploads.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=50", "-XX:+ExitOnOutOfMemoryError", "-jar", "portal.jar"]
+ENV PATH="/app/server/.venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENTRYPOINT ["python", "-m", "portal"]
