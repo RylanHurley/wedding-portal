@@ -77,7 +77,7 @@ function FileRow({ wedding, file, say }: Props & { file: PlannerFile; say: (said
         <a href={`/planner/weddings/${wedding.id}/files/${file.id}`}>{file.name}</a>
         <span>{file.size}, {shortDay(file.uploadedOn)}</span>
       </div>
-      <SaveForm className="share" send={(form) => put(path, { audience: typed(form, "audience") })}>
+      <SaveForm className="share" say={say} send={(form) => put(path, { audience: typed(form, "audience") })}>
         <AudienceSelect defaultValue={file.audience} aria-label={`Who can see ${file.name}`} />
         <button className="second">Save</button>
       </SaveForm>
@@ -96,7 +96,7 @@ function FileRow({ wedding, file, say }: Props & { file: PlannerFile; say: (said
           <input type="file" name="file" aria-label={`New version of ${file.name}`} required />
           <button className="second">Replace</button>
         </SaveForm>
-        <SaveForm send={() => remove(path)}><button className="danger">Delete for everyone</button></SaveForm>
+        <SaveForm say={say} send={() => remove(path)}><button className="danger">Delete for everyone</button></SaveForm>
       </details>
     </li>
   );
@@ -114,7 +114,7 @@ export function Links({ wedding }: Props) {
           <li key={link.id}>
             <a href={link.url} target="_blank" rel="noopener noreferrer">{link.title}</a>
             <span>{AUDIENCES[link.audience]}</span>
-            <SaveForm send={() => remove(`${pathOf(wedding)}/links/${link.id}`)}>
+            <SaveForm say={say} send={() => remove(`${pathOf(wedding)}/links/${link.id}`)}>
               <button className="quiet" aria-label={`Delete ${link.title}`}>Delete</button>
             </SaveForm>
           </li>

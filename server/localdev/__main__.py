@@ -39,7 +39,8 @@ def sign_in_page(portal: Portal) -> FastAPI:
     @page.get("/dev-login/mail")
     def inbox() -> PlainTextResponse:
         return PlainTextResponse(
-            "Local inbox, newest first\n" + "".join(f"\nTo: {mail['to']}\n{mail['text']}\n" for mail in mails)
+            "Local inbox, newest first\n"
+            + "".join(f"\nTo: {', '.join(mail['to'])}\n{mail['text']}\n" for mail in mails)
         )
 
     @page.get("/dev-login/{name}")
@@ -53,37 +54,39 @@ def sign_in_page(portal: Portal) -> FastAPI:
     return page
 
 
+def fill(portal: Portal) -> None:
+    portal.db.open()
+    portal.db.migrate()
+    start(portal)
+    portal.db.close()
+
+
 def main() -> None:
     port = int(os.environ.get("PORT", "8080"))
     database = Postgres()
     try:
-        site = create_app(
-            Settings(
-                database_host="127.0.0.1",
-                database_port=database.port,
-                database_name="postgres",
-                database_user=database.user,
-                database_password=SecretStr(database.password),
-                admin_email="planner@example.com",
-                google_client_id="local",
-                google_client_secret=SecretStr("local"),
-                email_api_key=SecretStr("local"),
-                email_from="Local portal <local@example.com>",
-                email_api_url=f"http://127.0.0.1:{port}/dev-login/mail",
-                secure_cookies=False,
-            )
+        settings = Settings(
+            database_host="127.0.0.1",
+            database_port=database.port,
+            database_name="postgres",
+            database_user=database.user,
+            database_password=SecretStr(database.password),
+            admin_email="planner@example.com",
+            google_client_id="local",
+            google_client_secret=SecretStr("local"),
+            email_api_key=SecretStr("local"),
+            email_from="Local portal <local@example.com>",
+            email_api_url=f"http://127.0.0.1:{port}/dev-login/mail",
+            secure_cookies=False,
         )
-        portal: Portal = site.state.portal
-        local = sign_in_page(portal)
+        fill(create_app(settings).state.portal)
+        site = create_app(settings)
+        local = sign_in_page(site.state.portal)
 
         async def both(scope: Scope, receive: Receive, send: Send) -> None:
             is_local = scope["type"] == "http" and scope["path"].startswith("/dev-login")
             await (local if is_local else site)(scope, receive, send)
 
-        portal.db.open()
-        portal.db.migrate()
-        start(portal)
-        portal.db.close()
         print(f"Open http://localhost:{port}/dev-login", flush=True)
         uvicorn.run(both, host="127.0.0.1", port=port, log_level="warning")
     finally:

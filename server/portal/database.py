@@ -41,14 +41,26 @@ class Database:
                 "create table if not exists schema_change (version int primary key, fingerprint text not null)"
             )
             done: dict[int, str] = dict(conn.execute("select version, fingerprint from schema_change").fetchall())
+            from_java = set() if done else ran_by_java(conn)
             for version, file in sorted(files.items()):
                 sql = file.read_text(encoding="utf-8")
                 fingerprint = hashlib.sha256(sql.encode()).hexdigest()
                 if version not in done:
-                    conn.execute(sql.encode())
+                    if version not in from_java:
+                        conn.execute(sql.encode())
                     conn.execute("insert into schema_change values (%s, %s)", (version, fingerprint))
                 elif done[version] != fingerprint:
                     raise RuntimeError(f"{file.name} was edited after it ran. Add a new file instead.")
+
+
+def ran_by_java(conn: Connection) -> set[int]:
+    """The Java version ran these same files and kept its own list, so its database can move over as it is."""
+    if value(conn, "select to_regclass('flyway_schema_history')") is None:
+        return set()
+    ran = conn.execute("select version::int, success from flyway_schema_history where version is not null").fetchall()
+    if not all(success for _, success in ran):
+        raise RuntimeError("The Java version stopped halfway through a change to this database. Fix that first.")
+    return {version for version, _ in ran}
 
 
 def rows[T](conn: Connection, kind: type[T], sql: LiteralString, **params: Any) -> list[T]:

@@ -81,7 +81,7 @@ export function Website() {
           <button>Upload</button>
         </SaveForm>
         {page.photoVersion && (
-          <SaveForm send={() => remove("/api/planner/website/photo")}><button className="quiet">Remove photo</button></SaveForm>
+          <SaveForm say={sayPhoto} send={() => remove("/api/planner/website/photo")}><button className="quiet">Remove photo</button></SaveForm>
         )}
       </section>
     </Page>
