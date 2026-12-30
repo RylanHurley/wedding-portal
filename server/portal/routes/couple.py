@@ -6,12 +6,12 @@ from fastapi import APIRouter
 
 from portal import couple_pages, documents, tasks, weddings
 from portal.answers import Answer
-from portal.context import SignedIn, Site, Tx
+from portal.context import SignedIn, Site, Tx, TxRoute
 from portal.couple_pages import CoupleCalendar, CoupleDocumentPage, CoupleWedding, Viewer
 from portal.errors import Problem
 from portal.forms import Form, Title
 
-router = APIRouter(prefix="/api/weddings")
+router = APIRouter(prefix="/api/weddings", route_class=TxRoute)
 
 
 class MyWedding(Answer):

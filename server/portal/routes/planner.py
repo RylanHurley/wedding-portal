@@ -24,7 +24,7 @@ from portal import (
 )
 from portal.answers import Answer
 from portal.checklist import ChecklistItem, Unit
-from portal.context import Site, Tx, base_address
+from portal.context import Site, Tx, TxRoute, base_address
 from portal.couple_pages import CoupleCalendar, CoupleDocumentPage, CoupleWedding, Viewer
 from portal.documents import Agreement
 from portal.errors import Problem
@@ -39,8 +39,8 @@ from portal.site import SocialNetwork
 from portal.tasks import PlannerTask
 from portal.weddings import Audience, Member, WeddingSummary
 
-router = APIRouter(prefix="/api/planner")
-in_wedding = APIRouter(prefix="/weddings/{wedding_id}")
+router = APIRouter(prefix="/api/planner", route_class=TxRoute)
+in_wedding = APIRouter(prefix="/weddings/{wedding_id}", route_class=TxRoute)
 
 
 class PlannerHome(Answer):

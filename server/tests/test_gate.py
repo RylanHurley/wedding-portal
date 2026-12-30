@@ -1,9 +1,11 @@
 """What the rebuilt server promises beyond the ported tests: cookies, headers, limits and moving old files over."""
 
+import asyncio
 import random
 from collections.abc import Iterator
 from uuid import UUID, uuid4
 
+import httpx2 as httpx
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
@@ -183,3 +185,16 @@ def test_a_database_the_java_version_made_is_taken_over(world: World) -> None:
         finally:
             database.close()
             conn.execute("drop schema java cascade")
+
+
+def test_a_crowd_at_the_same_moment_all_gets_in(world: World, wedding: UUID, sofia: Phone) -> None:
+    """More people than there are workers and database connections put together."""
+
+    async def crowd() -> list[int]:
+        site = httpx.ASGITransport(app=world.app)
+        cookies = {SIGN_IN: sofia.client.cookies[SIGN_IN]}
+        async with httpx.AsyncClient(transport=site, base_url="https://testserver", cookies=cookies) as client:
+            asked = (client.get(f"/api/weddings/{wedding}") for _ in range(150))
+            return [answer.status_code for answer in await asyncio.gather(*asked)]
+
+    assert asyncio.run(crowd()) == [200] * 150
