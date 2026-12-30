@@ -6,9 +6,10 @@ from uuid import UUID, uuid4
 
 import psycopg
 import pytest
+from psycopg.conninfo import make_conninfo
 
 from portal import weddings
-from portal.database import MIGRATIONS
+from portal.database import MIGRATIONS, Database
 from tests.world import FORM, SIGN_IN, Phone, World
 
 
@@ -150,3 +151,35 @@ def test_files_saved_by_the_java_version_move_over_whole(world: World) -> None:
             assert b"".join(piece for (piece,) in pieces) == content
             assert all(len(piece) == 524_288 for (piece,) in pieces[:-1])
         conn.rollback()
+
+
+def test_a_database_the_java_version_made_is_taken_over(world: World) -> None:
+    """It has the tables and its own list of what ran, but not this version's list."""
+    address = make_conninfo(world.settings.database, options="-c search_path=java")
+    with psycopg.connect(address, autocommit=True) as conn:
+        conn.execute("create schema java")
+        database = Database(address)
+        try:
+            conn.execute("create table flyway_schema_history (version varchar(50), success boolean not null)")
+            for version in range(1, 10):
+                conn.execute(next(MIGRATIONS.glob(f"V{version}__*.sql")).read_bytes())
+                conn.execute("insert into flyway_schema_history values (%s, true)", (str(version),))
+            conn.execute(
+                "insert into wedding (id, name, join_code, open_spots) values (%s, 'Sofia & James', 'ABCD2345', 2)",
+                (uuid4(),),
+            )
+            database.open()
+
+            conn.execute("update flyway_schema_history set success = false where version = '9'")
+            with pytest.raises(RuntimeError, match="stopped halfway"):
+                database.migrate()
+            conn.execute("update flyway_schema_history set success = true")
+
+            database.migrate()
+            database.migrate()
+            ran = conn.execute("select version from schema_change order by version").fetchall()
+            assert ran == [(version,) for version in range(1, len(list(MIGRATIONS.glob("V*.sql"))) + 1)]
+            assert conn.execute("select name from wedding").fetchall() == [("Sofia & James",)]
+        finally:
+            database.close()
+            conn.execute("drop schema java cascade")
