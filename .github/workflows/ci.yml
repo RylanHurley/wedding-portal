@@ -76,20 +76,6 @@ jobs:
           path: web/test-results
           retention-days: 7
 
-  # The first version, in Java. It is not deployed.
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: maven
-      - name: Build and run every test
-        run: ./mvnw -B verify
-
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 10
