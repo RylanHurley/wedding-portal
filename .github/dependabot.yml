@@ -26,6 +26,6 @@ updates:
       web:
         patterns: ["*"]
   - package-ecosystem: docker
-    directory: /server
+    directory: /
     schedule:
       interval: weekly
