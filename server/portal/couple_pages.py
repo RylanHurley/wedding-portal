@@ -1,10 +1,10 @@
 """Builds the pages a couple sees.
 
 The planner's preview goes through here too, so it can't show her anything different from what they get. Whoever calls
-this has already checked that the person may see this wedding.
+this has already checked that the person may see this wedding. `preview_of` is the name of whoever joined first. It is
+only set when the planner is looking.
 """
 
-from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -62,21 +62,15 @@ class CoupleCalendar(Answer):
     month: MonthPage
 
 
-@dataclass(frozen=True)
-class Viewer:
-    """Which person is looking. In a preview that is the first one who joined, if anyone has."""
-
-    person_id: UUID | None
-    preview_of: str | None = None
-
-
-def wedding_page(conn: Connection, wedding: Wedding, viewer: Viewer, today: date, zone: ZoneInfo) -> CoupleWedding:
+def wedding_page(
+    conn: Connection, wedding: Wedding, preview_of: str | None, today: date, zone: ZoneInfo
+) -> CoupleWedding:
     todo = tasks.of_couple(conn, wedding.id)
     shared = files.of_couple(conn, wedding.id, zone)
     return CoupleWedding(
         id=wedding.id,
         name=wedding.name,
-        preview_of=viewer.preview_of,
+        preview_of=preview_of,
         invitation=invitation.write(wedding.name, wedding.wedding_date, wedding.place, today),
         tasks=[tasks.for_couple_page(task, today) for task in todo if task.is_soon(today)],
         later=[tasks.for_couple_page(task, today) for task in todo if task.is_for_later(today)],
@@ -86,8 +80,7 @@ def wedding_page(conn: Connection, wedding: Wedding, viewer: Viewer, today: date
                 id=document.id,
                 title=document.title,
                 updated_on=_published(document.published_on),
-                needs_your_ok=document.needs_agreement
-                and documents.agreement(conn, document, viewer.person_id, zone) is None,
+                needs_your_ok=document.needs_agreement and documents.agreement(conn, document, zone) is None,
             )
             for document in documents.of_couple(conn, wedding.id, zone)
         ],
@@ -99,15 +92,15 @@ def wedding_page(conn: Connection, wedding: Wedding, viewer: Viewer, today: date
 
 
 def document_page(
-    conn: Connection, wedding: Wedding, document_id: UUID, viewer: Viewer, zone: ZoneInfo
+    conn: Connection, wedding: Wedding, document_id: UUID, preview_of: str | None, zone: ZoneInfo
 ) -> CoupleDocumentPage:
     document = documents.get_for_couple(conn, wedding.id, document_id, zone)
-    agreed = documents.agreement(conn, document, viewer.person_id, zone)
+    agreed = documents.agreement(conn, document, zone)
     return CoupleDocumentPage(
         id=document.id,
         title=document.title,
         wedding_name=wedding.name,
-        preview_of=viewer.preview_of,
+        preview_of=preview_of,
         updated_on=_published(document.published_on),
         version=document.version or 0,
         body=document.body or "",
@@ -117,11 +110,13 @@ def document_page(
     )
 
 
-def calendar_page(conn: Connection, wedding: Wedding, month: str | None, viewer: Viewer, today: date) -> CoupleCalendar:
+def calendar_page(
+    conn: Connection, wedding: Wedding, month: str | None, preview_of: str | None, today: date
+) -> CoupleCalendar:
     day = {wedding.wedding_date: ["Your wedding"]} if wedding.wedding_date else {}
     todo = tasks.of_couple(conn, wedding.id)
     return CoupleCalendar(
-        preview_of=viewer.preview_of, month=months.page(months.pick(month, today), today, todo, day, planner=False)
+        preview_of=preview_of, month=months.page(months.pick(month, today), today, todo, day, planner=False)
     )
 
 

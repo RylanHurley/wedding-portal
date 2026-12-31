@@ -118,7 +118,7 @@ test("dates read the same wherever the phone is", async () => {
   const document = coupleDocument({ agreedAs: "Sofia Reyes", agreedOn: "2027-01-02" });
   const page = await open(path, sofia, { [`GET /api${path}`]: document });
   expect(page.text()).toContain("Updated January 1, 2027");
-  expect(page.text()).toContain("You agreed as Sofia Reyes on January 2, 2027.");
+  expect(page.text()).toContain("Sofia Reyes agreed for both of you on January 2, 2027.");
 });
 
 test("code typed into a name is shown as text, not run", async () => {

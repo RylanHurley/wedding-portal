@@ -7,7 +7,7 @@ from fastapi import APIRouter
 from portal import couple_pages, documents, tasks, weddings
 from portal.answers import Answer
 from portal.context import SignedIn, Site, Tx, TxRoute
-from portal.couple_pages import CoupleCalendar, CoupleDocumentPage, CoupleWedding, Viewer
+from portal.couple_pages import CoupleCalendar, CoupleDocumentPage, CoupleWedding
 from portal.errors import Problem
 from portal.forms import Form, Title
 
@@ -40,15 +40,13 @@ def my_weddings(user: SignedIn, conn: Tx) -> list[MyWedding]:
 @router.get("/{wedding_id}")
 def wedding(wedding_id: UUID, user: SignedIn, portal: Site, conn: Tx) -> CoupleWedding:
     theirs = weddings.require_member(conn, user.person_id, wedding_id)
-    return couple_pages.wedding_page(
-        conn, theirs, Viewer(user.person_id), portal.settings.today(), portal.settings.time_zone
-    )
+    return couple_pages.wedding_page(conn, theirs, None, portal.settings.today(), portal.settings.time_zone)
 
 
 @router.get("/{wedding_id}/calendar")
 def calendar(wedding_id: UUID, user: SignedIn, portal: Site, conn: Tx, month: str | None = None) -> CoupleCalendar:
     theirs = weddings.require_member(conn, user.person_id, wedding_id)
-    return couple_pages.calendar_page(conn, theirs, month, Viewer(user.person_id), portal.settings.today())
+    return couple_pages.calendar_page(conn, theirs, month, None, portal.settings.today())
 
 
 @router.put("/{wedding_id}/tasks/{task_id}/done", status_code=204)
@@ -60,7 +58,7 @@ def set_task_done(wedding_id: UUID, task_id: UUID, form: DoneForm, user: SignedI
 @router.get("/{wedding_id}/documents/{document_id}")
 def document(wedding_id: UUID, document_id: UUID, user: SignedIn, portal: Site, conn: Tx) -> CoupleDocumentPage:
     theirs = weddings.require_member(conn, user.person_id, wedding_id)
-    return couple_pages.document_page(conn, theirs, document_id, Viewer(user.person_id), portal.settings.time_zone)
+    return couple_pages.document_page(conn, theirs, document_id, None, portal.settings.time_zone)
 
 
 @router.post("/{wedding_id}/documents/{document_id}/agree", status_code=204)

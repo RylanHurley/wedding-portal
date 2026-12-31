@@ -36,7 +36,7 @@ test("a couple joins, ticks a to-do and agrees, and the planner sees it", async 
   await expect(couple.getByText("We will plan your day.")).toBeVisible();
   await couple.getByLabel("Type your full name to agree").fill("Ava Stone");
   await couple.getByRole("button", { name: "I agree" }).click();
-  await expect(couple.getByText(/^You agreed as Ava Stone on /)).toBeVisible();
+  await expect(couple.getByText(/^Ava Stone agreed for both of you on /)).toBeVisible();
 
   await planner.reload();
   await expect(planner.getByText("Ava Stone")).toBeVisible();

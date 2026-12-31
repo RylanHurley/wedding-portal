@@ -102,7 +102,7 @@ export function PlannerDocument() {
           <label className="check">
             <input type="checkbox" name="needsAgreement" defaultChecked={document.needsAgreement} /> Ask the couple to agree to it
           </label>
-          <p>Settings change right away. If you publish a new version, the couple is asked to agree again.</p>
+          <p>One of them can agree for both. Settings change right away. If you publish a new version, the couple is asked to agree again.</p>
           <div className="actions"><button>Save settings</button></div>
         </SaveForm>
         <details>

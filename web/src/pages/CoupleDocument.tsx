@@ -21,7 +21,7 @@ export function CoupleDocument() {
       {document.canAgree && (
         <section>
           {document.agreedAs && document.agreedOn ? (
-            <p className="notice">You agreed as {document.agreedAs} on {longDate(document.agreedOn)}.</p>
+            <p className="notice">{document.agreedAs} agreed for both of you on {longDate(document.agreedOn)}.</p>
           ) : (
             <SaveForm
               className="stack"
@@ -35,6 +35,7 @@ export function CoupleDocument() {
                 })
               }
             >
+              <p>One of you can agree for both.</p>
               <label htmlFor="name">Type your full name to agree</label>
               <input id="name" name="name" maxLength={200} autoComplete="name" required disabled={preview} />
               <button disabled={preview}>I agree</button>
