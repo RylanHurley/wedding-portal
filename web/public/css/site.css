@@ -1,5 +1,5 @@
 /* The planner's public website. Every other page uses portal.css.
-   The look is picked with switches on <body>: data-color, data-flowers, data-edge and data-photos.
+   The look is picked with switches: data-color on <html>, and data-flowers, data-edge and data-photos on <body>.
    The lace, wax, film and bouquets in /img were made for this site. The lettering is open source, see /fonts. */
 @font-face { font-family: "Pinyon Script"; src: url(/fonts/pinyon-script.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "Libre Caslon Text"; src: url(/fonts/libre-caslon-text.woff2) format("woff2"); font-display: swap; }
@@ -18,7 +18,7 @@
 
 * { box-sizing: border-box; min-width: 0; }
 html { overflow-x: clip; background: var(--wall); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; overflow-x: clip; background: url(/img/velvet.webp) 0 0 / 110px, radial-gradient(75rem 48rem at 50% 14rem, var(--glow), transparent) no-repeat, var(--wall); color: var(--on-wall); font: 1.0625rem/1.65 var(--text); }
+body { min-height: 100svh; margin: 0; overflow-x: clip; background: url(/img/velvet.webp) 0 0 / 110px, radial-gradient(75rem 48rem at 50% 14rem, var(--glow), transparent) no-repeat, var(--wall); color: var(--on-wall); font: 1.0625rem/1.65 var(--text); }
 h1, h2, p, ul { margin: 0; padding: 0; font-weight: 400; }
 ul { list-style: none; }
 ::selection { background: var(--gold); color: #26070e; }
