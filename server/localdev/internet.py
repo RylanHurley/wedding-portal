@@ -20,6 +20,7 @@ class Mail:
     to: str
     subject: str
     text: str
+    reply_to: str | None = None
 
     @property
     def code(self) -> str:
@@ -82,7 +83,7 @@ class FakeInternet:
         self.last_key = key
         if self.email_status == 200:
             mail = json.loads(body)
-            self.mails.append(Mail(mail["to"][0], mail["subject"], mail["text"]))
+            self.mails.append(Mail(mail["to"][0], mail["subject"], mail["text"], mail.get("reply_to")))
         else:
             self.refused += 1
         return self.email_status, {"id": "1"}

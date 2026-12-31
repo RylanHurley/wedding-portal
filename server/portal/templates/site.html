@@ -31,7 +31,7 @@
 			<div class="said">
 				<h1>{{ page.name }}</h1>
 				{% if page.tagline %}<p class="tagline">{{ page.tagline }}</p>{% endif %}
-				{% if page.email %}<p><a class="button" href="mailto:{{ page.email }}">Write to me</a></p>{% endif %}
+				{% if page.email %}<p><a class="button" href="{{ writing }}">Write to me</a></p>{% endif %}
 				<p class="social">{% call(name, link) social() %}<a href="{{ link }}" rel="me noopener">{{ name }}</a> {% endcall %}</p>
 			</div>
 		</div>
@@ -65,7 +65,7 @@
 		<div class="face">
 			<h2>Contact</h2>
 			<ul>
-				{% if page.email %}<li><a href="mailto:{{ page.email }}">{{ page.email }}</a></li>{% endif %}
+				{% if page.email %}<li><a href="{{ writing }}">{{ page.email }}</a></li>{% endif %}
 				{% if page.phone %}<li><a href="tel:{{ page.dial }}">{{ page.phone }}</a></li>{% endif %}
 				{% call(name, link) social() %}<li><a href="{{ link }}" rel="me noopener">{{ name }}</a></li>{% endcall %}
 			</ul>

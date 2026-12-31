@@ -1,24 +1,101 @@
 """The planner's public website, open to everyone. Plain HTML without scripts, so search engines read all of it."""
 
 from pathlib import Path
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Request, Response
-from fastapi.responses import PlainTextResponse
+from fastapi import APIRouter, Form, Request, Response
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, ValidationError, field_validator
 
-from portal import people, site
-from portal.context import Tx, TxRoute, base_address
+from portal import limits, people, site
+from portal.context import Portal, Site, Tx, TxRoute, base_address
 from portal.database import value
 from portal.errors import NotFoundError
+from portal.forms import Email, Name, storable, text
 
 router = APIRouter(route_class=TxRoute)
 templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
 
 
 @router.get("/")
-def website(request: Request, conn: Tx) -> Response:
+def website(request: Request, portal: Site, conn: Tx) -> Response:
     page = site.get(conn)
-    return templates.TemplateResponse(request, "site.html", {"page": page, "address": base_address(request)})
+    writing = "/write" if portal.settings.email_ready else f"mailto:{page.email}"
+    context = {"page": page, "address": base_address(request), "writing": writing}
+    return templates.TemplateResponse(request, "site.html", context)
+
+
+class Letter(BaseModel):
+    """What a visitor writes to the planner. It is emailed to her and never saved here."""
+
+    name: Name
+    email: Email
+    message: Annotated[str, text(5000)]
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _storable(cls, value: Any) -> Any:
+        return storable(value)
+
+
+LETTERS_FROM_ONE_ADDRESS = 5
+LETTERS_A_DAY = 40
+"""The email service has a daily limit, and sign-in codes need most of it."""
+
+
+def _write(
+    request: Request, page: site.Site, status: int = 200, typed: dict[str, str] | None = None, problem: str = ""
+) -> Response:
+    context = {"page": page, "sent": "sent" in request.query_params, "typed": typed or {}, "problem": problem}
+    return templates.TemplateResponse(request, "write.html", context, status)
+
+
+def _page_to_write_to(portal: Portal) -> site.Site:
+    with portal.db.transaction() as conn:
+        page = site.get(conn)
+    if not (page.email and portal.settings.email_ready):
+        raise NotFoundError
+    return page
+
+
+@router.get("/write")
+def write(request: Request, portal: Site) -> Response:
+    return _write(request, _page_to_write_to(portal))
+
+
+@router.post("/write")
+def send_letter(
+    request: Request,
+    portal: Site,
+    name: Annotated[str, Form()] = "",
+    email: Annotated[str, Form()] = "",
+    message: Annotated[str, Form()] = "",
+    leave_empty: Annotated[str, Form()] = "",
+) -> Response:
+    """If anything goes wrong, they keep what they typed and see her address, so no message is lost quietly."""
+    page = _page_to_write_to(portal)
+    typed = {"name": name, "email": email, "message": message}
+    try:
+        letter = Letter(name=name, email=email, message=message)
+    except ValidationError:
+        return _write(request, page, 400, typed, "Not sent yet. Check your name, your email and your message.")
+    not_sent = "That didn't send. Try again later, or email me at the address below."
+    who = request.client.host if request.client else "unknown"
+    if (
+        leave_empty
+        or not limits.allow(portal.db, "write", who, LETTERS_FROM_ONE_ADDRESS, limits.HOUR)
+        or not limits.allow(portal.db, "write today", "everyone", LETTERS_A_DAY, limits.DAY)
+    ):
+        return _write(request, page, 429, typed, not_sent)
+    one_line = " ".join(letter.name.split())
+    words = (
+        f"{one_line} wrote to you from your website:\n\n{letter.message}\n\n"
+        f"Their email: {letter.email}\nPress Reply to answer them."
+    )
+    if not portal.email.send_now(page.email, f"{one_line} wrote to you", words, reply_to=letter.email):
+        return _write(request, page, 502, typed, not_sent)
+    return RedirectResponse("/write?sent", 303)
 
 
 @router.get("/privacy")

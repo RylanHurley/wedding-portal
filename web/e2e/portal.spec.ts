@@ -152,6 +152,20 @@ test("the planner's website changes when she saves it", async ({ planner, phone 
   await expect(visitor.getByText(words).first()).toBeVisible();
 });
 
+test("what a visitor writes reaches the planner's inbox", async ({ planner, phone }) => {
+  const visitor = await phone();
+  await visitor.goto("/");
+  await visitor.getByRole("link", { name: "Write to me" }).click();
+  const words = unique("Are you free in June?");
+  await visitor.getByLabel("Your name").fill("Lena");
+  await visitor.getByLabel("Your email").fill("lena@example.com");
+  await visitor.getByLabel("Message").fill(words);
+  await visitor.getByRole("button", { name: "Send" }).click();
+  await expect(visitor.getByRole("heading", { name: "Thank you" })).toBeVisible();
+  await planner.goto("/dev-login/mail");
+  await expect(planner.getByText(words)).toBeVisible();
+});
+
 test("every page fits the screen, and the browser blocks nothing", async ({ planner, phone }) => {
   await planner.goto("/planner");
   const wedding = await planner.locator(".rows:not(.todo)").getByRole("link", { name: "Sofia & James" }).getAttribute("href");
@@ -160,7 +174,7 @@ test("every page fits the screen, and the browser blocks nothing", async ({ plan
   const preview = `${wedding}/preview`;
   const visitor = await phone();
   const visits = [
-    ...["/", "/login", "/join", "/nothing-here"].map((address) => [visitor, address] as const),
+    ...["/", "/write", "/login", "/join", "/nothing-here"].map((address) => [visitor, address] as const),
     ...["/planner", "/planner/calendar", "/planner/search?q=o", "/planner/checklist", "/planner/website"].map(
       (address) => [planner, address] as const,
     ),

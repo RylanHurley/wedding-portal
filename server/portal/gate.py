@@ -56,6 +56,7 @@ OPEN_TO_EVERYONE = {
     "/photo/ABOUT",
     "/photo/WIDE",
     "/photo/TALL",
+    "/write",
     "/health",
     "/health/copies",
     "/login",
@@ -71,6 +72,8 @@ OPEN_TO_EVERYONE = {
     "/api/login/code",
     "/api/logout",
 }
+NO_ACCOUNT_USED = {"/write"}
+"""Plain forms without scripts, which can't send the token. What answers them never looks at who is signed in."""
 NEEDS_A_SIGN_IN = {"/home", "/api/sign-out-everywhere"}
 STATIC = ("/assets/", "/css/", "/fonts/", "/img/")
 
@@ -136,7 +139,7 @@ class Gate:
         changes = request.method not in ("GET", "HEAD", "OPTIONS")
 
         answer: ASGIApp = self._app
-        if changes and not self._from_our_own_page(request):
+        if changes and path not in NO_ACCOUNT_USED and not self._from_our_own_page(request):
             answer = JSONResponse({"problem": "FORM_TOKEN", "fields": []}, 403)
         elif not _allowed(who_may_open(path), user):
             answer = self._refusal(path, user)

@@ -67,7 +67,7 @@ def test_what_the_planner_writes_is_what_everyone_sees(world: World, boss: Phone
     for part in (
         "<title>Juniper &amp; Vale | Weddings and private events</title>",
         "First line.\n\nSecond line.",
-        "mailto:hello@example.com",
+        'href="/write">hello@example.com<',
         "tel:5550100199",
         "https://www.instagram.com/juniper.vale",
         "https://www.facebook.com/junipervale",
@@ -83,7 +83,7 @@ def test_empty_boxes_leave_nothing_behind(world: World, boss: Phone) -> None:
     page = website(world)
     assert "<title>Juniper &amp; Vale</title>" in page
     assert ">Login<" in page
-    for part in ("About", "Contact", "Instagram", "Facebook", "TikTok", "mailto:", "<main", "<img"):
+    for part in ("About", "Contact", "Instagram", "Facebook", "TikTok", "mailto:", "/write", "<main", "<img"):
         assert part not in page
 
 
