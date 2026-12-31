@@ -32,7 +32,7 @@
 			<div class="said">
 				<h1>{{ page.name }}</h1>
 				{% if page.tagline %}<p class="tagline">{{ page.tagline }}</p>{% endif %}
-				{% if page.email %}<p><a class="button" href="{{ writing }}">Write to me</a></p>{% endif %}
+				{% if page.email %}<p><a class="button" href="{{ writing }}">Contact me</a></p>{% endif %}
 				<p class="social">{% call(name, link) social() %}<a href="{{ link }}" rel="me noopener">{{ name }}</a> {% endcall %}</p>
 			</div>
 		</div>
@@ -50,7 +50,7 @@
 			<h2>About</h2>
 			{% if page.extra_photos.ABOUT %}<div class="print"><img src="/photo/ABOUT?v={{ page.extra_photos.ABOUT }}" alt="{{ page.extra_photo_words.ABOUT or 'Photo from ' ~ page.name }}" loading="lazy"></div>{% endif %}
 			<p class="words">{{ page.about }}</p>
-			{% if page.email %}<a class="button" href="{{ writing }}">Write to me</a>{% endif %}
+			{% if page.email %}<a class="button" href="{{ writing }}">Contact me</a>{% endif %}
 		</div>
 	</section>
 	{% endif %}

@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Write to me | {{ page.name }}</title>
+	<title>Contact me | {{ page.name }}</title>
 	<meta name="theme-color" content="#2d0a13">
 	<link rel="icon" type="image/png" href="/icon.png">
 	<link rel="apple-touch-icon" href="/icon.png">
@@ -21,7 +21,7 @@
 			<p role="status">Your message is on its way to me. I'll answer by email.</p>
 			<p><a href="/">Back to {{ page.name }}</a></p>
 			{% else %}
-			<h1>Write to me</h1>
+			<h1>Contact me</h1>
 			{% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
 			<form method="post" action="/write">
 				<label for="name">Your name</label>
