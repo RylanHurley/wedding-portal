@@ -35,7 +35,7 @@ from portal.months import MonthPage
 from portal.notes import PrivateNote
 from portal.payments import Payment
 from portal.search import SearchResult
-from portal.site import SocialNetwork
+from portal.site import SocialNetwork, Spot
 from portal.tasks import PlannerTask
 from portal.weddings import Audience, Member, WeddingSummary
 
@@ -280,9 +280,22 @@ def change_photo(file: UploadFile, portal: Site) -> None:
         raise Problem(400, "NOT_A_PHOTO")
 
 
+@router.put("/website/photo/{spot}", status_code=204)
+def change_extra_photo(spot: Spot, file: UploadFile, portal: Site) -> None:
+    if (file.size or 0) > MAX_BYTES:
+        raise Problem(413, "TOO_BIG")
+    if not site.change_photo(portal.db, file.file, spot):
+        raise Problem(400, "NOT_A_PHOTO")
+
+
 @router.delete("/website/photo", status_code=204)
 def remove_photo(conn: Tx) -> None:
     site.remove_photo(conn)
+
+
+@router.delete("/website/photo/{spot}", status_code=204)
+def remove_extra_photo(spot: Spot, conn: Tx) -> None:
+    site.remove_extra_photo(conn, spot)
 
 
 # One wedding

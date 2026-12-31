@@ -28,6 +28,8 @@ def _type(schema: dict[str, Any]) -> str:
         return " | ".join(f'"{value}"' for value in schema["enum"])
     if schema["type"] == "array":
         return f"{_type(schema['items'])}[]"
+    if schema["type"] == "object":
+        return f"Partial<Record<{_type(schema['propertyNames'])}, {_type(schema['additionalProperties'])}>>"
     return {"integer": "number", "null": "null", "boolean": "boolean", "string": "string"}[schema["type"]]
 
 

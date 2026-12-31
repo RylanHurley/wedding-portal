@@ -53,6 +53,9 @@ OPEN_TO_EVERYONE = {
     "/",
     "/privacy",
     "/photo",
+    "/photo/ABOUT",
+    "/photo/WIDE",
+    "/photo/TALL",
     "/health",
     "/health/copies",
     "/login",
@@ -69,7 +72,7 @@ OPEN_TO_EVERYONE = {
     "/api/logout",
 }
 NEEDS_A_SIGN_IN = {"/home", "/api/sign-out-everywhere"}
-STATIC = ("/assets/", "/css/")
+STATIC = ("/assets/", "/css/", "/fonts/", "/img/")
 
 
 def who_may_open(path: str) -> Access:
@@ -119,7 +122,7 @@ class Gate:
                 if path.startswith("/assets/"):
                     # Every version of these has its own name.
                     headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
-                elif path.startswith("/css/"):
+                elif path.startswith(("/css/", "/fonts/", "/img/")):
                     headers.setdefault("Cache-Control", "no-cache")
                 for name, value in HEADERS.items():
                     headers.setdefault(name, value)

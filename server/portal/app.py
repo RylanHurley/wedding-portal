@@ -79,7 +79,7 @@ def create_app(settings: Settings | None = None, web: Path = WEB) -> FastAPI:
 
     for path in PAGES:
         app.add_api_route(path, page, methods=["GET"], response_class=Response)
-    for folder in ("assets", "css"):
+    for folder in ("assets", "css", "fonts", "img"):
         app.mount(f"/{folder}", StaticFiles(directory=web / folder, check_dir=False))
 
     def refuse(request: Request, status: int, problem: str, fields: list[str] | None = None) -> Response:

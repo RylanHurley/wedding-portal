@@ -2,7 +2,7 @@
 
 import re
 import secrets
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import BinaryIO
 from urllib.parse import urlsplit
 
@@ -12,6 +12,14 @@ from portal import photo
 from portal.answers import Answer
 from portal.database import Database, row, value
 from portal.files import one_at_a_time
+
+
+class Spot(StrEnum):
+    """Where an extra photo goes. The main one is separate: it is also what people see in a shared link."""
+
+    ABOUT = "ABOUT"
+    WIDE = "WIDE"
+    TALL = "TALL"
 
 
 class Site(Answer):
@@ -26,6 +34,8 @@ class Site(Answer):
     facebook: str
     tiktok: str
     photo_version: str
+    extra_photos: dict[Spot, str]
+    """The version of each one that is there."""
 
     @property
     def has_contact(self) -> bool:
@@ -35,6 +45,12 @@ class Site(Answer):
     def dial(self) -> str:
         """Only what a phone can dial."""
         return re.sub(r"[^0-9+]", "", self.phone)
+
+    @property
+    def initials(self) -> str:
+        """For the wax seal: the first two words' first letters."""
+        letters = [word[0].upper() for word in self.name.split() if word[0].isalnum()]
+        return "&".join(letters[:2])
 
 
 class SocialNetwork(Enum):
@@ -73,7 +89,13 @@ class SocialNetwork(Enum):
 
 def get(conn: Connection) -> Site:
     found = row(
-        conn, Site, "select name, tagline, about, email, phone, instagram, facebook, tiktok, photo_version from site"
+        conn,
+        Site,
+        """
+        select name, tagline, about, email, phone, instagram, facebook, tiktok, photo_version,
+            (select coalesce(json_object_agg(spot, version), '{}') from extra_photo) as extra_photos
+        from site
+        """,
     )
     assert found is not None  # noqa: S101
     return found
@@ -106,16 +128,34 @@ def get_photo(conn: Connection) -> bytes | None:
     return found
 
 
-def change_photo(db: Database, original: BinaryIO) -> bool:
+def get_extra_photo(conn: Connection, spot: Spot) -> bytes | None:
+    found: bytes | None = value(conn, "select content from extra_photo where spot = %(spot)s", spot=spot)
+    return found
+
+
+def change_photo(db: Database, original: BinaryIO, spot: Spot | None = None) -> bool:
     """False if it isn't a photo. The new version makes phones that kept the old one fetch it again."""
     with one_at_a_time:
         ready = photo.for_the_web(original)
     if ready is None:
         return False
     with db.transaction() as conn:
-        conn.execute("update site set photo = %s, photo_version = %s", (ready, secrets.token_hex(4)))
+        if spot is None:
+            conn.execute("update site set photo = %s, photo_version = %s", (ready, secrets.token_hex(4)))
+        else:
+            conn.execute(
+                """
+                insert into extra_photo (spot, content, version) values (%s, %s, %s)
+                on conflict (spot) do update set content = excluded.content, version = excluded.version
+                """,
+                (spot, ready, secrets.token_hex(4)),
+            )
     return True
 
 
 def remove_photo(conn: Connection) -> None:
     conn.execute("update site set photo = null, photo_version = ''")
+
+
+def remove_extra_photo(conn: Connection, spot: Spot) -> None:
+    conn.execute("delete from extra_photo where spot = %s", (spot,))

@@ -3,7 +3,7 @@ import { Link, useLoaderData } from "react-router";
 import { put, remove, upload } from "../api.ts";
 import { Page } from "../Page.tsx";
 import { picked, type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
-import type { Site } from "../types.ts";
+import type { Site, Spot } from "../types.ts";
 
 const BOXES = ["name", "tagline", "about", "email", "phone", "instagram", "facebook", "tiktok"] as const;
 
@@ -13,10 +13,47 @@ const PHOTO_PROBLEMS = {
   TOO_BIG: "That photo is over 25 MB. Try a smaller version.",
 };
 
+const SPOTS: { spot: Spot; title: string; hint: string }[] = [
+  { spot: "ABOUT", title: "Next to About", hint: "You, close up. Shown a little taller than wide." },
+  { spot: "WIDE", title: "Wide photo", hint: "A room, a table or a view." },
+  { spot: "TALL", title: "Tall photo", hint: "Flowers, a dress or a doorway." },
+];
+
+/** One spot for a photo on the website. `address` is where everyone sees it, and the planner's own is built the same way. */
+function Photo({ title, hint, address, version }: { title: string; hint: string; address: string; version: string }) {
+  const [said, say] = useState<Said | null>(null);
+  const id = address.slice(1).replace("/", "-");
+  const mine = `/api/planner/website${address}`;
+  return (
+    <section aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`}>{title}</h3>
+      <p>{hint}</p>
+      <Says said={said} />
+      {version && <img className="small-photo" src={`${address}?v=${version}`} alt={`${title} on your website now`} />}
+      <SaveForm
+        className="line two"
+        adds
+        say={say}
+        problems={PHOTO_PROBLEMS}
+        send={async (form) => {
+          await upload("PUT", mine, picked(form, "file"));
+          return "Your new photo is on the website.";
+        }}
+      >
+        <div>
+          <label htmlFor={id}>{version ? "New photo" : "Add a photo"}</label>
+          <input id={id} name="file" type="file" accept="image/jpeg,image/png" required />
+        </div>
+        <button>Upload</button>
+      </SaveForm>
+      {version && <SaveForm say={say} send={() => remove(mine)}><button className="quiet">Remove photo</button></SaveForm>}
+    </section>
+  );
+}
+
 export function Website() {
   const page = useLoaderData<Site>();
   const [said, say] = useState<Said | null>(null);
-  const [photoSaid, sayPhoto] = useState<Said | null>(null);
   const box = (name: (typeof BOXES)[number]) => ({ id: name, name, defaultValue: page[name] });
   const social: ComponentProps<"input"> = { maxLength: 300, autoCapitalize: "none", spellCheck: false };
   return (
@@ -58,31 +95,12 @@ export function Website() {
       </SaveForm>
 
       <section className="panel">
-        <h2>Photo</h2>
-        <p>One photo, in the middle of the page. Tall ones fit best.</p>
-        <Says said={photoSaid} />
-        {page.photoVersion && (
-          <img className="small-photo" src={`/photo?v=${page.photoVersion}`} alt="The photo on your website now" />
-        )}
-        <SaveForm
-          className="line two"
-          adds
-          say={sayPhoto}
-          problems={PHOTO_PROBLEMS}
-          send={async (form) => {
-            await upload("PUT", "/api/planner/website/photo", picked(form, "file"));
-            return "Your new photo is on the website.";
-          }}
-        >
-          <div>
-            <label htmlFor="photo">{page.photoVersion ? "New photo" : "Add a photo"}</label>
-            <input id="photo" name="file" type="file" accept="image/jpeg,image/png" required />
-          </div>
-          <button>Upload</button>
-        </SaveForm>
-        {page.photoVersion && (
-          <SaveForm say={sayPhoto} send={() => remove("/api/planner/website/photo")}><button className="quiet">Remove photo</button></SaveForm>
-        )}
+        <h2>Photos</h2>
+        <p>Spots you leave empty don't show. JPEG or PNG.</p>
+        <Photo title="Main photo" hint="The big one near the top. It also shows when someone shares your link." address="/photo" version={page.photoVersion} />
+        {SPOTS.map(({ spot, title, hint }) => (
+          <Photo key={spot} title={title} hint={hint} address={`/photo/${spot}`} version={page.extraPhotos[spot] ?? ""} />
+        ))}
       </section>
     </Page>
   );
