@@ -8,7 +8,7 @@ import type { Next } from "../types.ts";
 const PROBLEMS: Record<string, string> = {
   START_OVER: "That took a while, so type your code one more time.",
   WRONG_CODE: "That code didn't match. Check it against your planner's message.",
-  CODE_USED_UP: "That code has already been used by two people. Ask your planner to let you in.",
+  CODE_USED_UP: "That code has already been used by two people. Ask your planner to let you in, then type it again.",
   LOCKED: "Too many tries. Wait an hour, or ask your planner for help.",
 };
 

@@ -5,7 +5,7 @@ import { Page } from "../Page.tsx";
 import { SaveForm, typed } from "../SaveForm.tsx";
 import type { PlannerTask, PlannerWedding as Wedding } from "../types.ts";
 import { fullDate } from "../words.ts";
-import { Couple, Documents, Files, Links, Notes, Payments } from "./PlannerSections.tsx";
+import { Couple, Documents, Files, Links, Notes, Payments, TurnedAway } from "./PlannerSections.tsx";
 import { TaskRow, typedTask, WhoDoesIt } from "./TaskRow.tsx";
 
 export function PlannerWedding() {
@@ -17,6 +17,7 @@ export function PlannerWedding() {
       <h1>{wedding.name}</h1>
       <p>{wedding.weddingDate ? fullDate(wedding.weddingDate) : "No date yet"}</p>
       {wedding.place && <p>{wedding.place}</p>}
+      {wedding.turnedAway && <TurnedAway wedding={wedding} />}
       <p><Link className="button second" to={`/planner/weddings/${wedding.id}/preview`}>See it as the couple</Link></p>
       <details key={fresh(wedding.name, wedding.weddingDate, wedding.place)}>
         <summary>Edit names, date or place</summary>

@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError, field_validator
 
 from portal import limits, people, site
-from portal.context import Portal, Site, Tx, TxRoute, base_address
+from portal.context import MaybeUser, Portal, Site, Tx, TxRoute, base_address
 from portal.database import value
 from portal.errors import NotFoundError
 from portal.forms import Email, Name, storable, text
@@ -19,10 +19,10 @@ templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
 
 
 @router.get("/")
-def website(request: Request, portal: Site, conn: Tx) -> Response:
+def website(request: Request, portal: Site, user: MaybeUser, conn: Tx) -> Response:
     page = site.get(conn)
     writing = "/write" if portal.settings.email_ready else f"mailto:{page.email}"
-    context = {"page": page, "address": base_address(request), "writing": writing}
+    context = {"page": page, "address": base_address(request), "writing": writing, "user": user}
     return templates.TemplateResponse(request, "site.html", context)
 
 

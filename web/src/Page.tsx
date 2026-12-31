@@ -45,7 +45,9 @@ function Bar() {
   const me = useMe();
   return (
     <header className="bar">
-      <Link to={me.role === "PLANNER" ? "/planner" : "/weddings"}>{me.businessName}</Link>
+      {/* The public website isn't one of these pages, so the browser has to go there itself. */}
+      <a href="/">{me.businessName}</a>
+      {me.role === "PLANNER" ? <Link to="/planner">Weddings</Link> : <Link to="/weddings">Your wedding</Link>}
       <SaveForm send={() => post("/api/logout").then(() => leaveTo("/"))}>
         <button className="quiet">Sign out</button>
       </SaveForm>

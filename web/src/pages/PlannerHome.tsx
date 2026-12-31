@@ -4,6 +4,7 @@ import { Page, SignOutEverywhere } from "../Page.tsx";
 import { SaveForm, typed } from "../SaveForm.tsx";
 import type { Made, PlannerHome as Home } from "../types.ts";
 import { shortDate } from "../words.ts";
+import { TurnedAway } from "./PlannerSections.tsx";
 import { SearchBox } from "./Search.tsx";
 import { Due } from "./TaskRow.tsx";
 
@@ -12,6 +13,7 @@ export function PlannerHome() {
   const navigate = useNavigate();
   return (
     <Page title="Weddings" bar kind="work">
+      {weddings.filter((wedding) => wedding.turnedAway).map((wedding) => <TurnedAway key={wedding.id} wedding={wedding} />)}
       <SearchBox />
 
       <h1>To do</h1>

@@ -16,6 +16,7 @@ from portal.errors import NotFoundError
 
 # Leaves out I, L, O, 0 and 1, which people misread. Eight of these make about 850 billion possible codes.
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+COUPLE = 2
 
 
 class Audience(StrEnum):
@@ -40,6 +41,7 @@ class Wedding:
     place: str | None
     join_code: str
     open_spots: int
+    turned_away: bool
 
 
 class WeddingSummary(Answer):
@@ -49,6 +51,7 @@ class WeddingSummary(Answer):
     name: str
     wedding_date: date | None
     people: int
+    turned_away: bool
 
 
 class Member(Answer):
@@ -81,7 +84,7 @@ def summaries(conn: Connection) -> list[WeddingSummary]:
         conn,
         WeddingSummary,
         """
-        select w.id, w.name, w.wedding_date, count(m.id) as people
+        select w.id, w.name, w.wedding_date, count(m.id) as people, w.turned_away
         from wedding w left join membership m on m.wedding_id = w.id
         group by w.id order by w.wedding_date nulls last, w.name
         """,
@@ -103,7 +106,7 @@ def get(conn: Connection, wedding_id: UUID) -> Wedding:
     found = row(
         conn,
         Wedding,
-        "select id, name, wedding_date, place, join_code, open_spots from wedding where id = %(id)s",
+        "select id, name, wedding_date, place, join_code, open_spots, turned_away from wedding where id = %(id)s",
         id=wedding_id,
     )
     if found is None:
@@ -137,36 +140,63 @@ def people(conn: Connection, wedding_id: UUID) -> list[Member]:
 def replace_code(conn: Connection, wedding_id: UUID) -> None:
     """The old code stops working. People who already joined stay."""
     change_one(
-        conn, "update wedding set join_code = %(code)s where id = %(id)s", {"code": random_code(), "id": wedding_id}
+        conn,
+        "update wedding set join_code = %(code)s, turned_away = false where id = %(id)s",
+        {"code": random_code(), "id": wedding_id},
     )
 
 
 def let_one_more_in(conn: Connection, wedding_id: UUID) -> None:
-    """For example, when someone joined with the wrong email first."""
-    change_one(conn, "update wedding set open_spots = open_spots + 1 where id = %(id)s", {"id": wedding_id})
+    """For example, when someone joined with the wrong email first. The same code works again."""
+    change_one(
+        conn,
+        "update wedding set open_spots = open_spots + 1, turned_away = false where id = %(id)s",
+        {"id": wedding_id},
+    )
+
+
+def leave_out(conn: Connection, wedding_id: UUID) -> None:
+    """The planner saw that someone was turned away, and that's fine with her."""
+    change_one(conn, "update wedding set turned_away = false where id = %(id)s", {"id": wedding_id})
 
 
 def remove(conn: Connection, wedding_id: UUID, membership_id: UUID) -> None:
-    """The code changes too, so they can't walk back in with the old one."""
+    """The code changes too, so they can't walk back in with the old one. Their half of the couple is free again."""
     change_one(
         conn,
         "delete from membership where id = %(id)s and wedding_id = %(wedding)s",
         {"id": membership_id, "wedding": wedding_id},
     )
+    # This holds the wedding's row, so nobody can join while the people in it are counted.
     replace_code(conn, wedding_id)
+    conn.execute(
+        """
+        update wedding set open_spots = greatest(
+            open_spots, %(couple)s - (select count(*) from membership where wedding_id = %(id)s)
+        ) where id = %(id)s
+        """,
+        {"couple": COUPLE, "id": wedding_id},
+    )
 
 
 # The couple
 
 
 def check(conn: Connection, typed_code: str) -> tuple[JoinResult, str | None]:
-    """What would happen if someone new joined with this code, and the wedding's name if it works. Changes nothing."""
+    """What would happen if someone new joined with this code, and the wedding's name if it works."""
     found = conn.execute(
-        "select name, open_spots from wedding where join_code = %s", (clean_code(typed_code),)
+        "select id, name, open_spots from wedding where join_code = %s", (clean_code(typed_code),)
     ).fetchone()
     if found is None:
         return JoinResult.WRONG_CODE, None
-    return (JoinResult.JOINED, found[0]) if found[1] > 0 else (JoinResult.CODE_USED_UP, None)
+    wedding_id, name, open_spots = found
+    return (JoinResult.JOINED, name) if open_spots > 0 else (_turn_away(conn, wedding_id), None)
+
+
+def _turn_away(conn: Connection, wedding_id: UUID) -> JoinResult:
+    """They had the right code, so the planner should know. Not if she made room a moment ago."""
+    conn.execute("update wedding set turned_away = true where id = %s and open_spots = 0", (wedding_id,))
+    return JoinResult.CODE_USED_UP
 
 
 def join(conn: Connection, person_id: UUID, typed_code: str) -> JoinResult:
@@ -188,7 +218,7 @@ def join(conn: Connection, person_id: UUID, typed_code: str) -> JoinResult:
     ):
         return JoinResult.JOINED
     if open_spots == 0:
-        return JoinResult.CODE_USED_UP
+        return _turn_away(conn, wedding_id)
     conn.execute(
         "insert into membership (id, wedding_id, person_id) values (%s, %s, %s)", (uuid4(), wedding_id, person_id)
     )
@@ -201,7 +231,7 @@ def joined(conn: Connection, person_id: UUID) -> list[Wedding]:
         conn,
         Wedding,
         """
-        select w.id, w.name, w.wedding_date, w.place, w.join_code, w.open_spots
+        select w.id, w.name, w.wedding_date, w.place, w.join_code, w.open_spots, w.turned_away
         from wedding w join membership m on m.wedding_id = w.id
         where m.person_id = %(person)s order by w.wedding_date, w.name
         """,
