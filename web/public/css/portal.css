@@ -94,7 +94,8 @@ button.second, .button.second { background: #fff; color: var(--accent); }
 /* A tick inside means it is done. */
 .tick:not(:empty)::before { background: var(--accent); }
 .done strong { color: var(--soft); font-weight: 400; text-decoration: line-through; }
-.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; }
+.actions details { margin-left: .5rem; }
 .note-form { display: grid; gap: .5rem; margin: 1rem 0; }
 .notice { padding: .7rem 1rem; border-radius: .4rem; background: var(--gold-tint); color: #4a3608; }
 .turned-away { margin: 1rem 0; }

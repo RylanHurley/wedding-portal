@@ -40,6 +40,32 @@ def add(conn: Connection, wedding_id: UUID, title: str, amount: Decimal, due: da
     )
 
 
+def change(
+    conn: Connection,
+    wedding_id: UUID,
+    payment_id: UUID,
+    title: str,
+    amount: Decimal,
+    due: date | None,
+    received_on: date | None,
+) -> None:
+    change_one(
+        conn,
+        """
+        update payment set title = %(title)s, amount = %(amount)s, due_date = %(due)s, received_on = %(received)s
+        where id = %(id)s and wedding_id = %(wedding)s
+        """,
+        {
+            "title": title,
+            "amount": amount,
+            "due": due,
+            "received": received_on,
+            "id": payment_id,
+            "wedding": wedding_id,
+        },
+    )
+
+
 def set_received(conn: Connection, wedding_id: UUID, payment_id: UUID, received: bool, today: date) -> None:
     change_one(
         conn,

@@ -89,6 +89,27 @@ def test_a_payment_shows_as_received_once_the_planner_marks_it(
     assert world.count("payment") == 1
 
 
+def test_a_payment_can_be_corrected_with_the_day_the_money_came(
+    world: World, boss: Phone, sofia: Phone, planning: str, page: str
+) -> None:
+    boss.post(f"{planning}/payments", {"title": "Deposit", "amount": "500", "due": "2027-05-19"})
+    address = f"{planning}/payments/{sofia.json(page)['payments'][0]['id']}"
+    right = {"title": "Retainer", "amount": "200.50", "due": "", "receivedOn": "2026-11-09"}
+    assert boss.put(address, right).status_code == 204
+    seen = sofia.json(page)["payments"][0]
+    assert (seen["title"], seen["amount"], seen["dueDate"], seen["receivedOn"]) == (
+        "Retainer",
+        "200.50",
+        None,
+        "2026-11-09",
+    )
+    for bad in ({"amount": "0"}, {"title": " "}, {"receivedOn": "soon"}):
+        assert boss.put(address, right | bad).status_code == 400, bad
+    assert boss.put(address, right | {"receivedOn": ""}).status_code == 204
+    assert sofia.json(page)["payments"][0]["receivedOn"] is None
+    assert sofia.put(address, right).status_code == 403
+
+
 def test_links_and_payments_cannot_be_touched_through_a_different_wedding(
     world: World, wedding: UUID, boss: Phone
 ) -> None:
@@ -100,6 +121,8 @@ def test_links_and_payments_cannot_be_touched_through_a_different_wedding(
     assert boss.delete(f"{other}/links/{link}").status_code == 404
     assert boss.delete(f"{other}/payments/{payment}").status_code == 404
     assert boss.put(f"{other}/payments/{payment}/received", {"received": True}).status_code == 404
+    changed = {"title": "Mine now", "amount": "1", "due": "", "receivedOn": ""}
+    assert boss.put(f"{other}/payments/{payment}", changed).status_code == 404
     assert world.count("shared_link") == 1
     assert world.run(payments.of, wedding, world.today)[0].received_on is None
 
