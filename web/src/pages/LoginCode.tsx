@@ -16,7 +16,7 @@ export function LoginCode() {
   const [said, say] = useState<Said | null>(null);
   const ask = useAskForCode();
   return (
-    <Page title="Check your email" paper kind="center">
+    <Page title="Check your email" paper kind="sign">
       <h1>Check your email</h1>
       {step.joining ? (
         <p>We sent a 6-digit code to <strong>{step.email}</strong>.</p>

@@ -46,7 +46,7 @@ up() { for _ in $(seq 90); do [ "$(curl -s "$site/health")" = ok ] && return; sl
 site=http://localhost:8080
 
 up "the site did not start"
-curl -s -o /dev/null -D - "$site/planner" | grep -qi '^location: .*/login' || fail "the planner's page is open"
+grep -qi '^location: .*/login' <<< "$(curl -s -o /dev/null -D - "$site/planner")" || fail "the planner's page is open"
 [ "$(status /dev-login)" = 302 ] || fail "the local sign-in is in the image"
 [ "$(docker exec portal id -un)" = portal ] || fail "the site runs as root"
 script=$(curl -s "$site/login" | grep -o '/assets/[^"]*\.js') || fail "the login page has no script"
@@ -78,7 +78,8 @@ in_db copies minute
 docker exec -i db psql -U portal -q -c "insert into wedding (id, name, join_code) values (gen_random_uuid(), 'After the full copy', 'TEST6789')"
 test_copies || { docker logs --tail 20 db; fail "the copies didn't come back the same"; }
 [ "$(curl -s "$site/health/copies")" = ok ] || fail "fresh copies are called late: $(curl -s "$site/health/copies")"
-docker exec storage ls -R /data/copies/portal /data/copies/locked | grep -q 'dump.gpg' || fail "the second copy isn't in the storage"
+# Not "ls | grep -q": grep stops at the first match, ls then can't finish writing, and that counts as a failure.
+grep -q 'dump.gpg' <<< "$(docker exec storage ls -R /data/copies/portal /data/copies/locked)" || fail "the second copy isn't in the storage"
 if docker exec storage grep -raqE 'Sofia|After the full copy' /data/copies; then fail "the copies are readable without the passphrase"; fi
 if test_copies -e PGBACKREST_REPO1_CIPHER_PASS=wrong > /dev/null 2>&1; then fail "the wrong passphrase opens the copies"; fi
 

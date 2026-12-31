@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-color="cherry">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,22 +9,20 @@
 	{% if page.tagline %}<meta property="og:description" content="{{ page.tagline }}">{% endif %}
 	<meta property="og:url" content="{{ address }}">
 	{% if page.photo_version %}<meta property="og:image" content="{{ address }}/photo?v={{ page.photo_version }}">{% endif %}
-	<meta name="theme-color" content="#efe3d0">
+	<meta name="theme-color" content="#2d0a13">
 	<link rel="preload" href="/fonts/pinyon-script.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="stylesheet" href="/css/site.css">
 </head>
-<body>
+<body data-flowers="stem" data-edge="lace" data-photos="polaroid">
 {% macro social() %}
 	{% if page.instagram %}{{ caller("Instagram", page.instagram) }}{% endif %}
 	{% if page.facebook %}{{ caller("Facebook", page.facebook) }}{% endif %}
 	{% if page.tiktok %}{{ caller("TikTok", page.tiktok) }}{% endif %}
 {% endmacro %}
 <header class="top">
-	<a href="/join">Have a wedding code?</a>
 	<a href="/login">Login</a>
 </header>
 <div class="desk">
-	<span class="envelope" aria-hidden="true"></span>
 	<div class="paper invitation">
 		<div class="face">
 			<span class="flowers" aria-hidden="true"></span>
@@ -35,7 +33,7 @@
 				<p class="social">{% call(name, link) social() %}<a href="{{ link }}" rel="me noopener">{{ name }}</a> {% endcall %}</p>
 			</div>
 		</div>
-		<span class="seal" aria-hidden="true">{{ page.initials }}</span>
+		<span class="seal" aria-hidden="true">{{ page.initial }}</span>
 	</div>
 </div>
 {% if page.photo_version %}

@@ -7,8 +7,8 @@ import { WaysIn } from "./EmailCode.tsx";
 export function Account() {
   const { wedding } = useLoaderData<Invited>();
   return (
-    <Page title="Make your account" paper kind="center">
-      <p className="label">You're invited to</p>
+    <Page title="Make your account" paper kind="sign">
+      <p className="business">You're invited to</p>
       <h1 className="names">{wedding}</h1>
       <p>Make your account and you're in.</p>
       <WaysIn joining or="or use your email">

@@ -107,7 +107,7 @@ test("after signing out, the back button shows nothing", async ({ planner, phone
   await couple.getByRole("button", { name: "Sign out" }).click();
   await expect(couple).toHaveURL("/");
   await couple.goBack();
-  await expect(couple.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(couple.getByRole("heading", { name: "Log in" })).toBeVisible();
 
   // And back in with only an email.
   await couple.getByLabel("Email").fill(email);
@@ -128,9 +128,9 @@ test("signing out everywhere reaches the other phone", async ({ planner, phone }
   await typeEmailedCode(second, email);
   await second.getByText("Lost your phone?").click();
   await second.getByRole("button", { name: "Sign out everywhere" }).click();
-  await expect(second.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(second.getByRole("heading", { name: "Log in" })).toBeVisible();
   await first.getByRole("link", { name: "See your to-dos on a calendar" }).click();
-  await expect(first.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(first.getByRole("heading", { name: "Log in" })).toBeVisible();
 });
 
 test("the Google button goes to Google", async ({ phone }) => {

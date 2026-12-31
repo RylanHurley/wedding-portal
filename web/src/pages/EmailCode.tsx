@@ -37,7 +37,7 @@ export function WaysIn({ joining, or, children }: { joining: boolean; or: string
     <>
       <Says said={said} />
       <div className="stack">
-        <a className="button" href="/oauth2/authorization/google">Continue with Google</a>
+        <a className="button google" href="/oauth2/authorization/google">Continue with Google</a>
       </div>
       {useMe().emailReady && (
         <>
@@ -51,7 +51,7 @@ export function WaysIn({ joining, or, children }: { joining: boolean; or: string
             {children}
             <label htmlFor="email">Email</label>
             <input id="email" name="email" type="email" maxLength={254} autoComplete="email" required />
-            <button className="second">Email me a code</button>
+            <button>Email me a code</button>
           </SaveForm>
         </>
       )}

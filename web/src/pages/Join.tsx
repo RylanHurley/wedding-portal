@@ -20,8 +20,8 @@ export function Join() {
   const [said, say] = useState<Said | null>({ problem: PROBLEMS[address.get("problem") ?? ""] });
   const signedIn = me.role !== null;
   return (
-    <Page title="Enter your code" paper bar={signedIn} kind="center">
-      {!signedIn && <p className="label"><a href="/">{me.businessName}</a></p>}
+    <Page title="Enter your code" paper bar={signedIn} kind="sign">
+      {!signedIn && <p className="business"><a href="/">{me.businessName}</a></p>}
       <h1>Enter your code</h1>
       <p>It's in the message from your planner.</p>
       <SaveForm
@@ -49,7 +49,7 @@ export function Join() {
         <Says said={said} />
         <button>Continue</button>
       </SaveForm>
-      {!signedIn && <p>Already have an account? <Link to="/login">Log in</Link></p>}
+      {!signedIn && <p className="foot">Already have an account? <Link to="/login">Log in</Link></p>}
     </Page>
   );
 }

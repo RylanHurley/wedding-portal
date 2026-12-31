@@ -47,10 +47,9 @@ class Site(Answer):
         return re.sub(r"[^0-9+]", "", self.phone)
 
     @property
-    def initials(self) -> str:
-        """For the wax seal: the first two words' first letters."""
-        letters = [word[0].upper() for word in self.name.split() if word[0].isalnum()]
-        return "&".join(letters[:2])
+    def initial(self) -> str:
+        """For the wax seal: the first letter of the business name."""
+        return next((letter.upper() for letter in self.name if letter.isalnum()), "")
 
 
 class SocialNetwork(Enum):
