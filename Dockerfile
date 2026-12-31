@@ -5,7 +5,7 @@ RUN npm ci --no-audit --no-fund
 COPY web ./
 RUN npm run build
 
-FROM python:3.14-slim AS server
+FROM python:3.15-slim AS server
 COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
 ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1
 WORKDIR /app/server
@@ -14,7 +14,7 @@ RUN uv sync --frozen --no-dev
 COPY server/migrations migrations
 COPY server/portal portal
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 RUN useradd --system portal
 WORKDIR /app/server
 COPY --from=server /app/server ./
