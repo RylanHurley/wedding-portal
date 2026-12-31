@@ -44,6 +44,8 @@ class Google:
                 "redirect_uri": come_back_to,
                 "state": trip.state,
                 "nonce": trip.nonce,
+                # Always ask which account, so a shared computer never picks one by itself.
+                "prompt": "select_account",
                 "code_challenge": challenge,
                 "code_challenge_method": "S256",
             }

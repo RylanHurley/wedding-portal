@@ -3,6 +3,7 @@
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
 import pytest
@@ -138,6 +139,23 @@ def test_sign_out_everywhere_ends_every_device_but_nobody_elses(world: World, we
     assert open_wedding(phone, wedding) == 401
     assert open_wedding(lost_tablet, wedding) == 401
     assert open_wedding(james, wedding) == 200
+
+
+def test_google_always_asks_which_account_so_a_shared_computer_can_switch(
+    world: World, wedding: UUID, phone: Phone
+) -> None:
+    computer, tablet = phone, world.phone()
+    join_by_email(world, wedding, tablet, "sofia@example.com", "Sofia")
+    tablet.follow("/home")
+    assert computer.google("g1", "sofia@example.com", True, "Sofia")[0] == "/weddings"
+    computer.post("/api/logout")
+
+    # Without this Google quietly picks whoever is already signed in to it on the computer.
+    address, _ = computer.follow(computer.ask_for_code(PLANNER_EMAIL).json()["next"])
+    assert parse_qs(urlsplit(address).query)["prompt"] == ["select_account"]
+    assert computer.back_from_google(address, "p", PLANNER_EMAIL, True, "Planner")[0] == "/planner"
+    # Switching here leaves her other device alone.
+    assert open_wedding(tablet, wedding) == 200
 
 
 def test_the_planners_side_only_opens_through_google(world: World, phone: Phone) -> None:
