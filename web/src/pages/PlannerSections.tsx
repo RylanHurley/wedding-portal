@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { post, put, remove, upload } from "../api.ts";
 import { picked, type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
-import type { Made, Member, Payment, PlannerFile, PlannerWedding } from "../types.ts";
+import type { Made, Member, Payment, PlannerFile, PlannerWedding, Question } from "../types.ts";
 import { AUDIENCES, FILE_PROBLEMS, money, shortDay } from "../words.ts";
 import { AudienceSelect } from "./AudienceSelect.tsx";
 
@@ -11,6 +11,72 @@ interface Props {
 }
 
 const pathOf = (wedding: Pick<PlannerWedding, "id">) => `/api/planner/weddings/${wedding.id}`;
+
+export function Questions({ wedding }: Props) {
+  return (
+    <section id="questions">
+      <h2>Questions for the couple</h2>
+      <p>They answer on their page, and the answer stays here. The site doesn't message them about it.</p>
+      {wedding.questions.length > 0 && (
+        <ul className="rows questions">
+          {wedding.questions.map((each) => (
+            <li key={`${each.id} ${each.words} ${each.answer !== null}`}><Asked wedding={wedding} question={each} /></li>
+          ))}
+        </ul>
+      )}
+      <SaveForm className="note-form" adds send={(form) => post(`${pathOf(wedding)}/questions`, { words: typed(form, "words") })}>
+        <label htmlFor="question">New question</label>
+        <textarea id="question" name="words" rows={2} maxLength={2000} required />
+        <div className="actions"><button>Ask</button></div>
+      </SaveForm>
+    </section>
+  );
+}
+
+function Asked({ wedding, question }: Props & { question: Question }) {
+  const [said, say] = useState<Said | null>(null);
+  const path = `${pathOf(wedding)}/questions/${question.id}`;
+  const waiting = question.answer === null;
+  return (
+    <>
+      <strong>{question.words}</strong>
+      {waiting ? <span>Waiting for an answer</span> : <Answered question={question} />}
+      <Says said={said} />
+      <details>
+        <summary aria-label={`${waiting ? "Change or delete" : "Delete"}: ${question.words}`}>
+          {waiting ? "Change or delete" : "Delete"}
+        </summary>
+        {!waiting && <p>This deletes their answer too.</p>}
+        <SaveForm
+          className="note-form"
+          say={say}
+          problems={{ ANSWERED: "They just answered this, so it can't be changed anymore." }}
+          send={(form, button) => (button === "delete" ? remove(path) : put(path, { words: typed(form, "words") }))}
+        >
+          {waiting && (
+            <textarea name="words" rows={2} aria-label="Question" maxLength={2000} required defaultValue={question.words} />
+          )}
+          <div className="actions">
+            {waiting && <button>Save</button>}
+            <button className={waiting ? "quiet" : "danger"} value="delete" formNoValidate>
+              {waiting ? "Delete" : "Delete question and answer"}
+            </button>
+          </div>
+        </SaveForm>
+      </details>
+    </>
+  );
+}
+
+/** An answer looks the same to the couple and the planner. */
+export function Answered({ question }: { question: Question }) {
+  return (
+    <>
+      <p className="answer">{question.answer}</p>
+      <span>{question.answeredBy ?? "The couple"}, {shortDay(question.answeredOn!)}</span>
+    </>
+  );
+}
 
 export function Documents({ wedding }: Props) {
   const navigate = useNavigate();

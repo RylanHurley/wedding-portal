@@ -38,6 +38,8 @@ def find(conn: Connection, text: str) -> list[SearchResult]:
             union all
             select 'Private note', id, left(body, 80), wedding_id, body from private_note
             union all
+            select 'Question', id, left(words, 80), wedding_id, concat_ws(' ', words, answer) from question
+            union all
             select 'To-do', id, title, wedding_id, title from task
         ) found
         join wedding w on w.id = found.wedding_id

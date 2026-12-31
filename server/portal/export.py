@@ -11,8 +11,9 @@ from zoneinfo import ZoneInfo
 
 from psycopg import Connection
 
-from portal import documents, files, links, notes, payments, tasks, weddings
+from portal import documents, files, links, notes, payments, questions, tasks, weddings
 from portal.database import Database
+from portal.questions import Question
 
 
 class _Waiting(io.RawIOBase):
@@ -56,7 +57,7 @@ def _everything(db: Database, today: date, zone: ZoneInfo) -> Iterator[tuple[str
     for summary in everyone:
         folder = _unused(used, "", summary.name) + "/"
         with db.transaction() as conn:
-            overview = _overview(conn, summary.id, today)
+            overview = _overview(conn, summary.id, today, zone)
             written = [
                 (document, _agreements(conn, document.id, zone)) for document in documents.of(conn, summary.id, zone)
             ]
@@ -74,7 +75,7 @@ def _everything(db: Database, today: date, zone: ZoneInfo) -> Iterator[tuple[str
             yield _unused(used, f"{folder}Files/", file.name), files.content(db, file)
 
 
-def _overview(conn: Connection, wedding_id: UUID, today: date) -> str:
+def _overview(conn: Connection, wedding_id: UUID, today: date, zone: ZoneInfo) -> str:
     wedding = weddings.get(conn, wedding_id)
     lines = [
         wedding.name,
@@ -90,6 +91,9 @@ def _overview(conn: Connection, wedding_id: UUID, today: date) -> str:
             f" ({'couple' if task.for_couple else 'planner'})"
             for task in tasks.of(conn, wedding_id)
         ),
+        "",
+        "Questions",
+        *(f"- {each.words}\n  {_answer(each)}" for each in questions.of(conn, wedding_id, zone)),
         "",
         "Payments",
         *(
@@ -110,6 +114,12 @@ def _overview(conn: Connection, wedding_id: UUID, today: date) -> str:
 
 def _due(day: date | None) -> str:
     return f", due {day}" if day else ""
+
+
+def _answer(question: Question) -> str:
+    if question.answer is None:
+        return "Not answered yet"
+    return f"{question.answered_by or 'The couple'}, {question.answered_on}: {question.answer}"
 
 
 def _agreements(conn: Connection, document_id: UUID, zone: ZoneInfo) -> str:

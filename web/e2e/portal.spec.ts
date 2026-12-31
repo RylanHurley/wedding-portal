@@ -32,6 +32,19 @@ test("a couple joins, ticks a to-do and agrees, and the planner sees it", async 
   await couple.getByRole("button", { name: "Mark done: Send the guest list" }).click();
   await expect(couple.getByText(/^1 of \d+ of your to-dos done$/)).toBeVisible();
 
+  await planner.goto("/planner");
+  await planner.getByRole("link", { name }).first().click();
+  await planner.getByLabel("New question").fill("Any food allergies?");
+  await planner.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(planner.getByText("Waiting for an answer")).toBeVisible();
+  await couple.reload();
+  await couple.getByLabel("Any food allergies?").fill("Peanuts, only Uncle Joe");
+  await couple.getByRole("button", { name: "Send answer" }).click();
+  await expect(couple.getByRole("status")).toHaveText("Saved. Your planner can see it.");
+  await planner.reload();
+  await expect(planner.locator("#questions")).toContainText("Peanuts, only Uncle Joe");
+  await planner.getByRole("link", { name: "Agreement" }).click();
+
   await couple.getByRole("link", { name: "Review Agreement" }).click();
   await expect(couple.getByText("We will plan your day.")).toBeVisible();
   await couple.getByLabel("Type your full name to agree").fill("Ava Stone");

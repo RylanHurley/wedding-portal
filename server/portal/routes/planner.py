@@ -17,6 +17,7 @@ from portal import (
     months,
     notes,
     payments,
+    questions,
     search,
     site,
     tasks,
@@ -34,6 +35,7 @@ from portal.links import SharedLink
 from portal.months import MonthPage
 from portal.notes import PrivateNote
 from portal.payments import Payment
+from portal.questions import Question
 from portal.search import SearchResult
 from portal.site import SocialNetwork, Spot
 from portal.tasks import PlannerTask
@@ -69,6 +71,7 @@ class PlannerWedding(Answer):
     tasks: list[PlannerTask]
     later: list[PlannerTask]
     finished: list[PlannerTask]
+    questions: list[Question]
     documents: list[DocumentLine]
     files: list[PlannerFile]
     links: list[SharedLink]
@@ -119,6 +122,10 @@ class DoneForm(Form):
 
 class NoteForm(Form):
     body: Words
+
+
+class QuestionForm(Form):
+    words: Annotated[str, text(2000)]
 
 
 class TitleForm(Form):
@@ -345,6 +352,7 @@ def wedding(wedding_id: UUID, request: Request, portal: Site, conn: Tx) -> Plann
         tasks=[tasks.for_planner_page(task, today) for task in todo if task.is_soon(today)],
         later=[tasks.for_planner_page(task, today) for task in todo if task.is_for_later(today)],
         finished=[tasks.for_planner_page(task, today) for task in todo if task.done],
+        questions=questions.of(conn, wedding_id, zone),
         documents=[
             DocumentLine(
                 id=document.id,
@@ -415,6 +423,23 @@ def set_task_done(wedding_id: UUID, task_id: UUID, form: DoneForm, conn: Tx) -> 
 @in_wedding.delete("/tasks/{task_id}", status_code=204)
 def delete_task(wedding_id: UUID, task_id: UUID, conn: Tx) -> None:
     tasks.delete(conn, wedding_id, task_id)
+
+
+@in_wedding.post("/questions", status_code=204)
+def ask_question(wedding_id: UUID, form: QuestionForm, conn: Tx) -> None:
+    weddings.get(conn, wedding_id)
+    questions.ask(conn, wedding_id, form.words)
+
+
+@in_wedding.put("/questions/{question_id}", status_code=204)
+def reword_question(wedding_id: UUID, question_id: UUID, form: QuestionForm, conn: Tx) -> None:
+    if not questions.reword(conn, wedding_id, question_id, form.words):
+        raise Problem(409, "ANSWERED")
+
+
+@in_wedding.delete("/questions/{question_id}", status_code=204)
+def delete_question(wedding_id: UUID, question_id: UUID, conn: Tx) -> None:
+    questions.delete(conn, wedding_id, question_id)
 
 
 @in_wedding.post("/notes", status_code=204)

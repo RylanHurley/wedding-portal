@@ -4,7 +4,7 @@ from io import BytesIO
 from uuid import UUID
 from zipfile import ZipFile
 
-from portal import documents, files, links, notes, payments, tasks
+from portal import documents, files, links, notes, payments, questions, tasks
 from portal.weddings import Audience
 from tests.world import Phone, World
 
@@ -23,6 +23,10 @@ def download(boss: Phone, today: date) -> dict[str, str]:
 def test_holds_everything_the_planner_has(world: World, wedding: UUID, boss: Phone, sofia: Phone) -> None:
     world.run(tasks.add, wedding, "Book the florist", None, False)
     world.run(notes.add, wedding, "Ask about a tent")
+    world.run(questions.ask, wedding, "Any allergies?")
+    [question] = world.run(questions.of, wedding, world.settings.time_zone)
+    world.run(questions.answer, wedding, question.id, sofia.person_id, "One peanut allergy", None)
+    world.run(questions.ask, wedding, "Colors?")
     world.run(payments.add, wedding, "Deposit", Decimal(500), None)
     world.run(links.add, wedding, "Board", "https://www.canva.com/a", Audience.COUPLE)
     files.add(world.db, wedding, "Seating.pdf", BytesIO(b"seats"))
@@ -35,6 +39,8 @@ def test_holds_everything_the_planner_has(world: World, wedding: UUID, boss: Pho
     zipped = download(boss, world.today)
     overview = zipped["Sofia & James/Wedding.txt"]
     for part in ("sofia@example.com", "Book the florist", "Ask about a tent", "Deposit, $500.00", "canva.com/a"):
+        assert part in overview
+    for part in (f"- Any allergies?\r\n  Sofia, {world.today}: One peanut allergy", "- Colors?\r\n  Not answered yet"):
         assert part in overview
     assert "The terms" in zipped["Sofia & James/Documents/Terms.txt"]
     assert "Agreed to version 1 by Sofia Reyes" in zipped["Sofia & James/Documents/Terms.txt"]

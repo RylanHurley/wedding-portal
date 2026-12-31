@@ -1,15 +1,17 @@
 """What a couple can do. Every route starts by checking that this person is in this wedding."""
 
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter
+from pydantic import StringConstraints
 
-from portal import couple_pages, documents, tasks, weddings
+from portal import couple_pages, documents, questions, tasks, weddings
 from portal.answers import Answer
 from portal.context import SignedIn, Site, Tx, TxRoute
 from portal.couple_pages import CoupleCalendar, CoupleDocumentPage, CoupleWedding
 from portal.errors import Problem
-from portal.forms import Form, Title
+from portal.forms import LONG, Form, Title, text
 
 router = APIRouter(prefix="/api/weddings", route_class=TxRoute)
 
@@ -27,6 +29,12 @@ class DoneForm(Form):
 class AgreeForm(Form):
     version: int
     name: Title
+
+
+class AnswerForm(Form):
+    answer: Annotated[str, text(10_000)]
+    instead_of: Annotated[str, StringConstraints(max_length=LONG)] | None
+    """The answer that was on their page, if there was one."""
 
 
 @router.get("")
@@ -53,6 +61,13 @@ def calendar(wedding_id: UUID, user: SignedIn, portal: Site, conn: Tx, month: st
 def set_task_done(wedding_id: UUID, task_id: UUID, form: DoneForm, user: SignedIn, conn: Tx) -> None:
     weddings.require_member(conn, user.person_id, wedding_id)
     tasks.set_done_by_couple(conn, wedding_id, task_id, form.done)
+
+
+@router.put("/{wedding_id}/questions/{question_id}/answer", status_code=204)
+def answer(wedding_id: UUID, question_id: UUID, form: AnswerForm, user: SignedIn, conn: Tx) -> None:
+    weddings.require_member(conn, user.person_id, wedding_id)
+    if not questions.answer(conn, wedding_id, question_id, user.person_id, form.answer, form.instead_of):
+        raise Problem(409, "ANSWERED")
 
 
 @router.get("/{wedding_id}/documents/{document_id}")

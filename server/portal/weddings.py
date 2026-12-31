@@ -51,6 +51,7 @@ class WeddingSummary(Answer):
     name: str
     wedding_date: date | None
     people: int
+    questions_waiting: int
     turned_away: bool
 
 
@@ -84,7 +85,8 @@ def summaries(conn: Connection) -> list[WeddingSummary]:
         conn,
         WeddingSummary,
         """
-        select w.id, w.name, w.wedding_date, count(m.id) as people, w.turned_away
+        select w.id, w.name, w.wedding_date, count(m.id) as people, w.turned_away,
+            (select count(*) from question q where q.wedding_id = w.id and q.answer is null) as questions_waiting
         from wedding w left join membership m on m.wedding_id = w.id
         group by w.id order by w.wedding_date nulls last, w.name
         """,

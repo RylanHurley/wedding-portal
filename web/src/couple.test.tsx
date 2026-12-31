@@ -9,6 +9,7 @@ import {
   october,
   open,
   planner,
+  question,
   refused,
   sofia,
   WEDDING,
@@ -168,6 +169,56 @@ test("an agreement counts only for the version they read", async () => {
   expect(page.sent[0]?.body).toEqual({ version: 2, name: "Sofia Reyes" });
 });
 
+test("a couple answers a question and can change the answer", async () => {
+  let asked = question("Any allergies?");
+  const page = await open(PAGE, sofia, {
+    [`GET /api${PAGE}`]: () => coupleWedding({ questions: [asked] }),
+    [`PUT /api${PAGE}/questions/${asked.id}/answer`]: (body: unknown) => {
+      asked = { ...asked, answer: (body as { answer: string }).answer, answeredBy: "Sofia", answeredOn: "2027-01-02" };
+    },
+  });
+  await page.user.type(screen.getByLabelText("Any allergies?"), "Peanuts");
+  await page.user.click(screen.getByRole("button", { name: "Send answer" }));
+  await screen.findByText("Saved. Your planner can see it.");
+  expect(page.text()).toContain("Answered (1)");
+  expect(page.text()).toContain("Sofia, Jan 2");
+  await page.user.click(screen.getByText("Answered (1)"));
+  await page.user.click(screen.getByText("Change your answer"));
+  const box = screen.getByLabelText("New answer") as HTMLTextAreaElement;
+  expect(box.value).toBe("Peanuts");
+  await page.user.clear(box);
+  await page.user.type(box, "Peanuts and milk");
+  await page.user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(asked.answer).toBe("Peanuts and milk"));
+  expect(page.sent.map((each) => each.body)).toEqual([
+    { answer: "Peanuts", insteadOf: null },
+    { answer: "Peanuts and milk", insteadOf: "Peanuts" },
+  ]);
+});
+
+test("when the other one answered first, nothing typed is lost", async () => {
+  let asked = question("First dance?");
+  const page = await open(PAGE, sofia, {
+    [`GET /api${PAGE}`]: () => coupleWedding({ questions: [asked] }),
+    [`PUT /api${PAGE}/questions/${asked.id}/answer`]: () => {
+      asked = { ...asked, answer: "At Last", answeredBy: "James", answeredOn: "2027-01-02" };
+      return refused(409, "ANSWERED");
+    },
+  });
+  await page.user.type(screen.getByLabelText("First dance?"), "Thunder Road");
+  await page.user.click(screen.getByRole("button", { name: "Send answer" }));
+  const said = await screen.findByRole("alert");
+  expect(said.textContent).toContain('You wrote: "Thunder Road"');
+  await waitFor(() => expect(document.querySelector(".answer")?.textContent).toBe("At Last"));
+});
+
+test("the couple can call the planner, and sees no line about it without a number", async () => {
+  const page = await see({ plannerPhone: "+1 (555) 010-0199" });
+  expect(screen.getByRole("link", { name: "+1 (555) 010-0199" }).getAttribute("href")).toBe("tel:+15550100199");
+  page.unmount();
+  expect((await see({})).text()).not.toContain("Call or text");
+});
+
 test("dates read the same wherever the phone is", async () => {
   const path = `${PAGE}/documents/contract`;
   const document = coupleDocument({ agreedAs: "Sofia Reyes", agreedOn: "2027-01-02" });
@@ -204,6 +255,8 @@ test("the couple's calendar shows theirs", async () => {
 
 const everything = coupleWedding({
   tasks: [coupleTask("Pick readings")],
+  questions: [question("Any allergies?"), question("Colors?", { answer: "Sage", answeredBy: "Sofia", answeredOn: "2027-01-02" })],
+  plannerPhone: "(555) 010-0199",
   later: [coupleTask("Far away", { dueDate: "2027-08-19" })],
   documents: [{ id: "contract", title: "Contract", updatedOn: "2027-01-01", needsYourOk: true }],
   files: [{ id: "f", name: "Plan.pdf", size: "2 MB" }],
@@ -249,6 +302,7 @@ test("every link in the preview opens for the planner", async () => {
   expect(new Set(addresses)).toEqual(
     new Set([
       "/",
+      "tel:5550100199",
       "/planner",
       `/planner/weddings/${WEDDING}`,
       `${PREVIEW}/documents/contract`,
@@ -262,7 +316,7 @@ test("every link in the preview opens for the planner", async () => {
 test("looking cannot change anything", async () => {
   const page = await open(PREVIEW, planner, { [`GET /api${PREVIEW}`]: everything });
   const buttons = within(screen.getByRole("main")).getAllByRole("button", { hidden: true }) as HTMLButtonElement[];
-  expect(buttons).toHaveLength(2);
+  expect(buttons).toHaveLength(4);
   for (const button of buttons) {
     expect(button.disabled).toBe(true);
     await page.user.click(button);

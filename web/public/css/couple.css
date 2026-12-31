@@ -79,6 +79,11 @@ progress::-moz-progress-bar { background: var(--gold); }
 .chip { justify-self: start; padding: .15rem .65rem 0; border: 1px solid var(--accent); border-radius: 1rem; color: var(--accent); font-size: .9rem; }
 .card > p { margin: .8rem 0 0; }
 
+/* Questions from the planner */
+.paper .question { padding: 1rem 0; border: 0; border-radius: 0; }
+.paper .question + .question { border-top: 1px solid var(--line); }
+.paper textarea { border-color: #a98b8f; border-radius: 3px; }
+
 /* Documents, files, pictures and payments */
 .paper .cards { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: .9rem; margin: 0; }
 .paper .cards a { height: 100%; align-content: start; gap: .3rem; padding: 1.2rem 1.3rem; border: 0; border-radius: 0; }

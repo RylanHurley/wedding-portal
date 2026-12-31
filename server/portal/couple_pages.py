@@ -11,13 +11,14 @@ from zoneinfo import ZoneInfo
 
 from psycopg import Connection
 
-from portal import documents, files, invitation, links, months, payments, tasks
+from portal import documents, files, invitation, links, months, payments, questions, site, tasks
 from portal.answers import Answer
 from portal.files import CoupleFile
 from portal.invitation import Invitation
 from portal.links import CoupleLink
 from portal.months import MonthPage
 from portal.payments import Payment
+from portal.questions import Question
 from portal.tasks import CoupleTask
 from portal.weddings import Wedding
 
@@ -37,11 +38,14 @@ class CoupleWedding(Answer):
     tasks: list[CoupleTask]
     later: list[CoupleTask]
     finished: list[CoupleTask]
+    questions: list[Question]
     documents: list[CoupleDocument]
     files: list[CoupleFile]
     pictures: list[CoupleFile]
     links: list[CoupleLink]
     payments: list[Payment]
+    planner_phone: str
+    """Only here. The public website never shows it."""
 
 
 class CoupleDocumentPage(Answer):
@@ -75,6 +79,7 @@ def wedding_page(
         tasks=[tasks.for_couple_page(task, today) for task in todo if task.is_soon(today)],
         later=[tasks.for_couple_page(task, today) for task in todo if task.is_for_later(today)],
         finished=[tasks.for_couple_page(task, today) for task in todo if task.done],
+        questions=questions.of(conn, wedding.id, zone),
         documents=[
             CoupleDocument(
                 id=document.id,
@@ -88,6 +93,7 @@ def wedding_page(
         pictures=[_file(file) for file in shared if file.is_image],
         links=links.of_couple(conn, wedding.id),
         payments=payments.of(conn, wedding.id, today),
+        planner_phone=site.get(conn).phone,
     )
 
 

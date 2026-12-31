@@ -3,7 +3,7 @@ import { post, put } from "../api.ts";
 import { SignOutEverywhere } from "../Page.tsx";
 import { SaveForm, typed } from "../SaveForm.tsx";
 import type { Made, PlannerHome as Home } from "../types.ts";
-import { shortDate } from "../words.ts";
+import { counted, shortDate } from "../words.ts";
 import { PlannerPage } from "./PlannerPage.tsx";
 import { TurnedAway } from "./PlannerSections.tsx";
 import { SearchBox } from "./Search.tsx";
@@ -51,7 +51,10 @@ export function PlannerHome() {
             <li key={wedding.id}>
               <Link to={`/planner/weddings/${wedding.id}`}>{wedding.name}</Link>
               <span>{wedding.weddingDate ? shortDate(wedding.weddingDate) : "No date yet"}</span>
-              <span>{wedding.people === 0 ? "Nobody joined yet" : `${wedding.people} joined`}</span>
+              <span>
+                {wedding.people === 0 ? "Nobody joined yet" : `${wedding.people} joined`}
+                {wedding.questionsWaiting > 0 && `, ${counted(wedding.questionsWaiting, "question")} waiting`}
+              </span>
             </li>
           ))}
         </ul>

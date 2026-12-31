@@ -1,12 +1,13 @@
-import { type CSSProperties, useCallback, useState } from "react";
+import { type CSSProperties, useCallback, useRef, useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import { put } from "../api.ts";
 import { SignOutEverywhere } from "../Page.tsx";
-import { SaveForm } from "../SaveForm.tsx";
-import type { CoupleTask, CoupleWedding as Wedding, Invitation, Payment } from "../types.ts";
+import { type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
+import type { CoupleTask, CoupleWedding as Wedding, Invitation, Payment, Question } from "../types.ts";
 import { longDay, money, shortDay, weekdayAndDay } from "../words.ts";
 import { CouplePage, useBase } from "./CouplePage.tsx";
 import { Envelope, wasOpened } from "./Envelope.tsx";
+import { Answered } from "./PlannerSections.tsx";
 
 export function CoupleWedding() {
   const wedding = useLoaderData<Wedding>();
@@ -14,17 +15,19 @@ export function CoupleWedding() {
   // The planner looks at this page all day, so there is no envelope in her preview.
   const [sealed, setSealed] = useState(() => !preview && !wasOpened());
   const open = useCallback(() => setSealed(false), []);
-  const { tasks, later, finished, documents, files, pictures, links, payments } = wedding;
+  const { tasks, later, finished, questions, documents, files, pictures, links, payments, plannerPhone } = wedding;
   const toAgree = documents.filter((document) => document.needsYourOk);
   const all = tasks.length + later.length + finished.length;
   const noTasks = all === 0;
-  const nothing = noTasks && [documents, files, pictures, links, payments].every((list) => list.length === 0);
+  const waiting = questions.some((question) => question.answer === null);
+  const nothing = noTasks && [questions, documents, files, pictures, links, payments].every((list) => list.length === 0);
   return (
     <CouplePage title={wedding.name} kind="suite" previewOf={wedding.previewOf}>
       {sealed && <Envelope invitation={wedding.invitation} onOpen={open} />}
       <Card invitation={wedding.invitation} />
 
       <div className="pages">
+        {questions.length > 0 && <Questions questions={questions} />}
         {!(noTasks && toAgree.length === 0) && (
           <section className="card">
             <h2>Next up for you</h2>
@@ -35,7 +38,7 @@ export function CoupleWedding() {
               </div>
             )}
             {tasks.length + toAgree.length === 0 ? (
-              <p>You're all caught up for now.</p>
+              <p>{waiting ? "Nothing else is due soon." : "You're all caught up for now."}</p>
             ) : (
               <ul className="todo">
                 {toAgree.map((document) => (
@@ -147,6 +150,9 @@ export function CoupleWedding() {
           </section>
         )}
 
+        {plannerPhone && (
+          <p>Call or text your planner: <a href={`tel:${plannerPhone.replace(/[^0-9+]/g, "")}`}>{plannerPhone}</a></p>
+        )}
         {nothing && <p className="card empty">Your planner will share plans and documents here.</p>}
         {!preview && (
           <div className="not-in-preview">
@@ -159,6 +165,62 @@ export function CoupleWedding() {
         )}
       </div>
     </CouplePage>
+  );
+}
+
+function Questions({ questions }: { questions: Question[] }) {
+  const [said, say] = useState<Said | null>(null);
+  const waiting = questions.filter((question) => question.answer === null);
+  const answered = questions.filter((question) => question.answer !== null);
+  return (
+    <section className="card">
+      <h2>Questions from your planner</h2>
+      <Says said={said} />
+      {waiting.map((question) => (
+        <div key={question.id} className="question"><AnswerForm question={question} say={say} /></div>
+      ))}
+      {answered.length > 0 && (
+        <details>
+          <summary>Answered ({answered.length})</summary>
+          {answered.map((question) => (
+            <div key={`${question.id} ${question.answer}`} className="question">
+              <strong>{question.words}</strong>
+              <Answered question={question} />
+              <details>
+                <summary aria-label={`Change your answer: ${question.words}`}>Change your answer</summary>
+                <AnswerForm question={question} say={say} />
+              </details>
+            </div>
+          ))}
+        </details>
+      )}
+    </section>
+  );
+}
+
+function AnswerForm({ question, say }: { question: Question; say: (said: Said | null) => void }) {
+  const { preview, base } = useBase();
+  const wrote = useRef("");
+  const first = question.answer === null;
+  return (
+    <SaveForm
+      className="note-form"
+      say={say}
+      problems={{
+        // What they typed goes away with the box, so give it back to them.
+        ANSWERED: () => `Someone else answered that first. It's under Answered. You wrote: "${wrote.current}"`,
+      }}
+      send={async (form) => {
+        wrote.current = typed(form, "answer");
+        const answer = { answer: wrote.current, insteadOf: question.answer };
+        await put(`/api${base}/questions/${question.id}/answer`, answer);
+        return "Saved. Your planner can see it.";
+      }}
+    >
+      <label htmlFor={question.id}>{first ? question.words : "New answer"}</label>
+      <textarea id={question.id} name="answer" rows={3} maxLength={10_000} required disabled={preview} defaultValue={question.answer ?? ""} />
+      <div className="actions"><button className="button small" disabled={preview}>{first ? "Send answer" : "Save"}</button></div>
+    </SaveForm>
   );
 }
 
