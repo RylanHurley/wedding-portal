@@ -12,6 +12,7 @@ OPEN_TO_EVERYONE = {
     "/privacy",
     "/photo",
     "/photo/{spot}",
+    "/write",
     "/login",
     "/login/code",
     "/join",

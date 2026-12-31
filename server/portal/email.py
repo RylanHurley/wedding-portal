@@ -29,18 +29,22 @@ class EmailSender:
 
     def send(self, to: str, subject: str, text: str) -> None:
         """Returns at once. The wait would tell a stranger which addresses have an account."""
-        self._waiting.submit(self._send, to, subject, text)
+        self._waiting.submit(self.send_now, to, subject, text)
 
-    def _send(self, to: str, subject: str, text: str) -> None:
+    def send_now(self, to: str, subject: str, text: str, reply_to: str | None = None) -> bool:
+        """Waits for the answer. False if it wasn't sent."""
+        mail = {"from": self._settings.email_from, "to": [to], "subject": subject, "text": text}
         try:
             httpx.post(
                 self._settings.email_api_url,
                 headers={"Authorization": f"Bearer {self._settings.email_api_key.get_secret_value()}"},
-                json={"from": self._settings.email_from, "to": [to], "subject": subject, "text": text},
+                json=mail | ({"reply_to": reply_to} if reply_to else {}),
                 timeout=20,
             ).raise_for_status()
         except httpx.HTTPError as e:
             log.error("An email could not be sent: %s", type(e).__name__)
+            return False
+        return True
 
     def close(self) -> None:
         self._waiting.shutdown()
