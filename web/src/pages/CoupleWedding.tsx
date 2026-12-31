@@ -4,7 +4,7 @@ import { put } from "../api.ts";
 import { SignOutEverywhere } from "../Page.tsx";
 import { type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
 import type { CoupleTask, CoupleWedding as Wedding, Invitation, Payment, Question } from "../types.ts";
-import { longDay, money, shortDay, weekdayAndDay } from "../words.ts";
+import { longDay, money, shortDate, weekdayAndDay } from "../words.ts";
 import { CouplePage, useBase } from "./CouplePage.tsx";
 import { Envelope, wasOpened } from "./Envelope.tsx";
 import { Answered } from "./PlannerSections.tsx";
@@ -269,6 +269,6 @@ function Tick({ task }: { task: CoupleTask }) {
 }
 
 function status(payment: Payment): string {
-  if (payment.receivedOn) return `Received ${shortDay(payment.receivedOn)}`;
-  return payment.dueDate ? `Due ${shortDay(payment.dueDate)}` : "Not received yet";
+  if (payment.receivedOn) return `Received ${shortDate(payment.receivedOn)}`;
+  return payment.dueDate ? `Due ${shortDate(payment.dueDate)}` : "Not received yet";
 }
