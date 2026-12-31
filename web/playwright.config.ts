@@ -15,7 +15,13 @@ export default defineConfig({
   projects: [
     { name: "laptop", use: { ...devices["Desktop Chrome"], ...chrome } },
     { name: "android", use: { ...devices["Pixel 7"], ...chrome } },
-    ...(inCi ? [{ name: "iphone", use: devices["iPhone 15"] }, { name: "ipad", use: devices["iPad (gen 11)"] }] : []),
+    ...(inCi
+      ? [
+          { name: "iphone", use: devices["iPhone 15"] },
+          { name: "ipad", use: devices["iPad (gen 11)"] },
+          { name: "ipad sideways", use: devices["iPad (gen 11) landscape"] },
+        ]
+      : []),
   ],
   webServer: {
     command: "uv run --frozen python -m localdev",
