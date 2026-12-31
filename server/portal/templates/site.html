@@ -61,13 +61,15 @@
 	</div>
 	{% endif %}
 	{% if page.has_contact %}
-	<section id="contact">
-		<h2>Contact</h2>
-		<ul>
-			{% if page.email %}<li><a href="mailto:{{ page.email }}">{{ page.email }}</a></li>{% endif %}
-			{% if page.phone %}<li><a href="tel:{{ page.dial }}">{{ page.phone }}</a></li>{% endif %}
-			{% call(name, link) social() %}<li><a href="{{ link }}" rel="me noopener">{{ name }}</a></li>{% endcall %}
-		</ul>
+	<section id="contact" class="paper">
+		<div class="face">
+			<h2>Contact</h2>
+			<ul>
+				{% if page.email %}<li><a href="mailto:{{ page.email }}">{{ page.email }}</a></li>{% endif %}
+				{% if page.phone %}<li><a href="tel:{{ page.dial }}">{{ page.phone }}</a></li>{% endif %}
+				{% call(name, link) social() %}<li><a href="{{ link }}" rel="me noopener">{{ name }}</a></li>{% endcall %}
+			</ul>
+		</div>
 	</section>
 	{% endif %}
 </main>

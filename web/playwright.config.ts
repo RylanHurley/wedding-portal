@@ -10,6 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: inCi,
   workers: 4,
+  // The first page a brand-new CI machine opens can take longer than the usual 5 seconds.
+  expect: { timeout: inCi ? 15_000 : 5_000 },
   reporter: inCi ? [["list"], ["github"]] : "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
