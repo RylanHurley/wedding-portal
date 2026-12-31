@@ -254,7 +254,9 @@ export interface Site {
   facebook: string;
   tiktok: string;
   photoVersion: string;
+  photoWords: string;
   extraPhotos: Partial<Record<Spot, string>>;
+  extraPhotoWords: Partial<Record<Spot, string>>;
 }
 
 export type Spot = "ABOUT" | "WIDE" | "TALL";

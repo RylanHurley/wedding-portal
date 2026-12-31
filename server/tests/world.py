@@ -1,6 +1,7 @@
 """What every test works with: the whole site on a real database, and phones that use it like people do."""
 
 import json
+import shutil
 import tempfile
 from collections.abc import Callable
 from datetime import date
@@ -24,6 +25,7 @@ from portal.people import GOOGLE, GoogleAccount
 from portal.settings import Settings
 
 PLANNER_EMAIL = "planner@example.com"
+PUBLIC = Path(__file__).parents[2] / "web" / "public"
 SIGN_IN = "__Host-signin"
 FORM = "__Host-form"
 
@@ -34,9 +36,16 @@ class World:
         self.internet = internet
         # The web tests check the real pages. The server only has to hand out whatever was built.
         self._web = Path(tempfile.mkdtemp(prefix="portal-web-"))
-        for name, text in (("index.html", "<div id=root></div>"), ("css/portal.css", "a{}"), ("assets/x.js", "1")):
+        for name, text in (
+            ("index.html", '<title>Wedding Portal</title><div id="root"></div>'),
+            ("css/portal.css", "a{}"),
+            ("assets/x.js", "1"),
+        ):
             (self._web / name).parent.mkdir(exist_ok=True)
             (self._web / name).write_text(text)
+        for name in ("img/seal.webp", "fonts/libre-caslon-text.woff2"):
+            (self._web / name).parent.mkdir(exist_ok=True)
+            shutil.copy(PUBLIC / name, self._web / name)
         self._start()
         self.run(lambda conn: conn.execute("create table checklist_start as select * from checklist_item"))
 
@@ -60,7 +69,7 @@ class World:
                 truncate person, wedding, email_code, attempt, checklist_item, extra_photo cascade;
                 insert into checklist_item select * from checklist_start;
                 update site set name = 'Wedding Portal', tagline = '', about = '', email = '', phone = '',
-                    instagram = '', facebook = '', tiktok = '', photo = null, photo_version = ''
+                    instagram = '', facebook = '', tiktok = '', photo = null, photo_version = '', photo_words = ''
                 """
             )
         )

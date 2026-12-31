@@ -11,6 +11,7 @@ OPEN_TO_EVERYONE = {
     "/",
     "/privacy",
     "/photo",
+    "/icon.png",
     "/photo/{spot}",
     "/write",
     "/login",

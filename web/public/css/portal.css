@@ -48,6 +48,7 @@ summary { min-height: 2.75rem; padding: .6rem 0; color: var(--green); cursor: po
 .sign { --green: #6b1a2b; width: min(100% - 2rem, 25rem); margin: 9vh auto 2rem; padding: 2rem 1.75rem 1.5rem; border: 1px solid #dcdcde; border-radius: .75rem; background: #fff; box-shadow: 0 .5rem 2rem rgb(50 20 28 / .07); }
 .sign:focus { outline: none; }
 body:has(.sign) { background: #f3f3f4; }
+.opening { min-height: 24rem; }
 .sign h1 { margin: 0 0 .35rem; font-size: 1.6rem; }
 .sign p { margin: 0 0 1rem; }
 .sign .business { margin-bottom: 1.25rem; color: #5d5558; font-weight: 600; }

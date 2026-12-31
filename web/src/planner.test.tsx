@@ -347,7 +347,9 @@ const site: Site = {
   facebook: "",
   tiktok: "",
   photoVersion: "abc",
+  photoWords: "",
   extraPhotos: {},
+  extraPhotoWords: {},
 };
 
 test("a link to anywhere else is not saved and nothing she typed is lost", async () => {
@@ -376,7 +378,7 @@ test("what the planner writes is saved, and the page shows the links it made", a
   await page.user.type(screen.getByLabelText("Instagram name or link"), "@juniper.vale");
   await page.user.click(press("Save"));
   await screen.findByText("Saved. Your website shows it now.");
-  const { photoVersion: _, extraPhotos: __, ...boxes } = site;
+  const { photoVersion: _, photoWords: __, extraPhotos: ___, extraPhotoWords: ____, ...boxes } = site;
   expect(page.sent[0]?.body).toEqual({ ...boxes, instagram: "@juniper.vale" });
   await screen.findByDisplayValue("https://www.instagram.com/juniper.vale");
 });
@@ -409,6 +411,22 @@ test("each spot for a photo has its own picture, and changing one leaves the oth
   sendFile("Add a photo", new File(["x"], "x.png", { type: "image/png" }), tall);
   await tall.findByText("Your new photo is on the website.");
   expect(page.sent[1]?.what).toBe("PUT /api/planner/website/photo/TALL");
+});
+
+test("she says what is in a photo", async () => {
+  const page = await open("/planner/website", planner, {
+    "GET /api/planner/website": { ...site, extraPhotos: { WIDE: "w1" }, extraPhotoWords: { WIDE: "Tables" } },
+    "PUT /api/planner/website/photo-words": undefined,
+  });
+  const wide = within(screen.getByRole("region", { name: "Wide photo" }));
+  const box = wide.getByLabelText<HTMLInputElement>("What's in it, for people who can't see it");
+  expect(box.value).toBe("Tables");
+  await page.user.type(box, " in blush");
+  await page.user.click(wide.getByRole("button", { name: "Save description" }));
+  await wide.findByText("Saved.");
+  expect(page.sent[0]?.body).toEqual({ spot: "WIDE", words: "Tables in blush" });
+  // No photo, nothing to describe.
+  expect(within(screen.getByRole("region", { name: "Tall photo" })).queryByLabelText(/What's in it/)).toBeNull();
 });
 
 test("the business name is on every page", async () => {

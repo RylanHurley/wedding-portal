@@ -11,6 +11,8 @@
 	{% if page.photo_version %}<meta property="og:image" content="{{ address }}/photo?v={{ page.photo_version }}">{% endif %}
 	<meta name="theme-color" content="#2d0a13">
 	<link rel="preload" href="/fonts/pinyon-script.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="icon" type="image/png" href="/icon.png">
+	<link rel="apple-touch-icon" href="/icon.png">
 	<link rel="stylesheet" href="/css/site.css">
 </head>
 <body data-flowers="stem" data-edge="lace" data-photos="polaroid">
@@ -38,25 +40,24 @@
 	</div>
 </div>
 {% if page.photo_version %}
-<div class="print main"><img src="/photo?v={{ page.photo_version }}" alt="Photo from {{ page.name }}"></div>
+<div class="print main"><img src="/photo?v={{ page.photo_version }}" alt="{{ page.photo_words or 'Photo from ' ~ page.name }}"></div>
 {% endif %}
 {% if page.about or page.has_contact or page.extra_photos %}
 <main>
 	{% if page.about %}
 	<section id="about" class="paper">
 		<div class="face{% if page.extra_photos.ABOUT %} pictured{% endif %}">
-			{% if page.extra_photos.ABOUT %}<div class="print"><img src="/photo/ABOUT?v={{ page.extra_photos.ABOUT }}" alt="Photo from {{ page.name }}" loading="lazy"></div>{% endif %}
-			<div>
-				<h2>About</h2>
-				<p class="words">{{ page.about }}</p>
-			</div>
+			<h2>About</h2>
+			{% if page.extra_photos.ABOUT %}<div class="print"><img src="/photo/ABOUT?v={{ page.extra_photos.ABOUT }}" alt="{{ page.extra_photo_words.ABOUT or 'Photo from ' ~ page.name }}" loading="lazy"></div>{% endif %}
+			<p class="words">{{ page.about }}</p>
+			{% if page.email %}<a class="button" href="{{ writing }}">Write to me</a>{% endif %}
 		</div>
 	</section>
 	{% endif %}
 	{% if page.extra_photos.WIDE or page.extra_photos.TALL %}
 	<div class="gallery">
-		{% if page.extra_photos.WIDE %}<div class="print wide"><img src="/photo/WIDE?v={{ page.extra_photos.WIDE }}" alt="Photo from {{ page.name }}" loading="lazy"></div>{% endif %}
-		{% if page.extra_photos.TALL %}<div class="print tall"><img src="/photo/TALL?v={{ page.extra_photos.TALL }}" alt="Photo from {{ page.name }}" loading="lazy"></div>{% endif %}
+		{% if page.extra_photos.WIDE %}<div class="print wide"><img src="/photo/WIDE?v={{ page.extra_photos.WIDE }}" alt="{{ page.extra_photo_words.WIDE or 'Photo from ' ~ page.name }}" loading="lazy"></div>{% endif %}
+		{% if page.extra_photos.TALL %}<div class="print tall"><img src="/photo/TALL?v={{ page.extra_photos.TALL }}" alt="{{ page.extra_photo_words.TALL or 'Photo from ' ~ page.name }}" loading="lazy"></div>{% endif %}
 	</div>
 	{% endif %}
 	{% if page.has_contact %}
