@@ -184,16 +184,32 @@ test("only real web addresses become links", async () => {
   expect(page.sent[0]?.body).toEqual({ title: "Board", url: "http://example.com", audience: "COUPLE" });
 });
 
-test("a payment can be ticked, unticked and deleted", async () => {
+test("one slip of the finger never deletes a note, a link or a payment", async () => {
+  await see({
+    notes: [{ id: "n", body: "Ask about a tent" }],
+    links: [{ id: "l", title: "Board", url: "https://example.com", audience: "COUPLE" }],
+    payments: [{ id: "p", title: "Deposit", amount: "5.00", dueDate: null, receivedOn: null, late: false }],
+  });
+  for (const place of ["notes", "links", "payments"]) {
+    const button = section(place).getByRole("button", { name: /^Delete/ });
+    expect(button.closest("details")?.hasAttribute("open"), place).toBe(false);
+  }
+});
+
+test("a payment can be ticked, changed and deleted", async () => {
   const payment = { id: "1", title: "Deposit", amount: "1500.00", dueDate: "2027-01-02", receivedOn: null, late: true };
   const path = `/api${PAGE}/payments/1`;
-  const page = await see({ payments: [payment] }, { [`PUT ${path}/received`]: undefined, [`DELETE ${path}`]: undefined });
+  const page = await see({ payments: [payment] }, { [`PUT ${path}/received`]: undefined, [`PUT ${path}`]: undefined, [`DELETE ${path}`]: undefined });
   expect(page.text()).toContain("$1,500.00Due Jan 2 Late");
   await page.user.click(press("Mark received: Deposit"));
   await waitFor(() => expect(page.sent).toHaveLength(1));
   expect(page.sent[0]?.body).toEqual({ received: true });
-  await page.user.click(press("Delete Deposit"));
-  await waitFor(() => expect(page.sent[1]?.what).toBe(`DELETE ${path}`));
+  await page.user.type(screen.getByLabelText("Received on"), "2026-12-10");
+  await page.user.click(section("payments").getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(page.sent[1]?.what).toBe(`PUT ${path}`));
+  expect(page.sent[1]?.body).toEqual({ title: "Deposit", amount: "1500.00", due: "2027-01-02", receivedOn: "2026-12-10" });
+  await page.user.click(section("payments").getByRole("button", { name: "Delete" }));
+  await waitFor(() => expect(page.sent[2]?.what).toBe(`DELETE ${path}`));
 });
 
 const big = (size: number) => {
@@ -239,7 +255,7 @@ test("private notes and people can be changed and removed", async () => {
   await page.user.type(screen.getByLabelText("Private note"), "!");
   await page.user.click(section("notes").getByRole("button", { name: "Save" }));
   await waitFor(() => expect(page.sent[0]?.body).toEqual({ body: "Ask about a tent!" }));
-  await page.user.click(section("notes").getByRole("button", { name: "Delete" }));
+  await page.user.click(section("notes").getByRole("button", { name: "Delete this note" }));
   await waitFor(() => expect(page.sent[1]?.what).toBe(`DELETE ${note}`));
   await page.user.click(screen.getByText("Remove", { selector: "summary" }));
   await page.user.click(press("Remove Jake"));

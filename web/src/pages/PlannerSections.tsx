@@ -180,9 +180,12 @@ export function Links({ wedding }: Props) {
           <li key={link.id}>
             <a href={link.url} target="_blank" rel="noopener noreferrer">{link.title}</a>
             <span>{AUDIENCES[link.audience]}</span>
-            <SaveForm say={say} send={() => remove(`${pathOf(wedding)}/links/${link.id}`)}>
-              <button className="quiet" aria-label={`Delete ${link.title}`}>Delete</button>
-            </SaveForm>
+            <details>
+              <summary aria-label={`Delete ${link.title}`}>Delete</summary>
+              <SaveForm say={say} send={() => remove(`${pathOf(wedding)}/links/${link.id}`)}>
+                <button className="danger">Delete link</button>
+              </SaveForm>
+            </details>
           </li>
         ))}
       </ul>
@@ -214,7 +217,7 @@ export function Payments({ wedding }: Props) {
       <h2>Payments</h2>
       <p>Only you and the couple see these. Tick one when the money arrives.</p>
       <ul className="rows todo">
-        {wedding.payments.map((payment) => <PaymentRow key={payment.id} wedding={wedding} payment={payment} />)}
+        {wedding.payments.map((payment) => <PaymentRow key={JSON.stringify(payment)} wedding={wedding} payment={payment} />)}
       </ul>
       <SaveForm
         className="line tasks"
@@ -228,10 +231,7 @@ export function Payments({ wedding }: Props) {
         }
       >
         <div><label htmlFor="payment">New payment</label><input id="payment" name="title" maxLength={200} placeholder="Deposit" required /></div>
-        <div>
-          <label htmlFor="amount">Amount in dollars</label>
-          <input id="amount" name="amount" type="number" min="0.01" max="9999999" step="0.01" inputMode="decimal" required />
-        </div>
+        <div><Amount id="amount" /></div>
         <div><label htmlFor="paydue">Due</label><input id="paydue" name="due" type="date" /></div>
         <button>Add</button>
       </SaveForm>
@@ -255,10 +255,60 @@ function PaymentRow({ wedding, payment }: Props & { payment: Payment }) {
         {payment.receivedOn ? `Received ${shortDay(payment.receivedOn)}` : payment.dueDate && `Due ${shortDay(payment.dueDate)}`}{" "}
         {payment.late && <strong className="problem">Late</strong>}
       </span>
-      <SaveForm send={() => remove(path)}>
-        <button className="quiet" aria-label={`Delete ${payment.title}`}>Delete</button>
-      </SaveForm>
+      <details>
+        <summary aria-label={`Edit ${payment.title}`}>Edit</summary>
+        <SaveForm
+          className="line tasks"
+          send={(form, button) =>
+            button === "delete"
+              ? remove(path)
+              : put(path, {
+                  title: typed(form, "title"),
+                  amount: typed(form, "amount"),
+                  due: typed(form, "due"),
+                  receivedOn: typed(form, "receivedOn"),
+                })
+          }
+        >
+          <div>
+            <label htmlFor={`payment-${payment.id}`}>Payment</label>
+            <input id={`payment-${payment.id}`} name="title" maxLength={200} defaultValue={payment.title} required />
+          </div>
+          <div><Amount id={`amount-${payment.id}`} defaultValue={payment.amount} /></div>
+          <div>
+            <label htmlFor={`paydue-${payment.id}`}>Due</label>
+            <input id={`paydue-${payment.id}`} name="due" type="date" defaultValue={payment.dueDate ?? ""} />
+          </div>
+          <div>
+            <label htmlFor={`received-${payment.id}`}>Received on</label>
+            <input id={`received-${payment.id}`} name="receivedOn" type="date" defaultValue={payment.receivedOn ?? ""} />
+          </div>
+          <div className="actions">
+            <button>Save</button>
+            <button className="quiet" value="delete" formNoValidate>Delete</button>
+          </div>
+        </SaveForm>
+      </details>
     </li>
+  );
+}
+
+function Amount({ id, defaultValue }: { id: string; defaultValue?: string }) {
+  return (
+    <>
+      <label htmlFor={id}>Amount in dollars</label>
+      <input
+        id={id}
+        name="amount"
+        type="number"
+        min="0.01"
+        max="9999999"
+        step="0.01"
+        inputMode="decimal"
+        required
+        defaultValue={defaultValue}
+      />
+    </>
   );
 }
 
@@ -279,7 +329,10 @@ export function Notes({ wedding }: Props) {
           <textarea name="body" rows={3} aria-label="Private note" maxLength={100_000} required defaultValue={note.body} />
           <div className="actions">
             <button>Save</button>
-            <button className="quiet" value="delete" formNoValidate>Delete</button>
+            <details>
+              <summary>Delete</summary>
+              <button className="danger" value="delete" formNoValidate>Delete this note</button>
+            </details>
           </div>
         </SaveForm>
       ))}

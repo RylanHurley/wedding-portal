@@ -170,6 +170,10 @@ class PaymentForm(Form):
     due: Day = None
 
 
+class ChangedPaymentForm(PaymentForm):
+    received_on: Day = None
+
+
 class ReceivedForm(Form):
     received: bool
 
@@ -549,6 +553,11 @@ def delete_link(wedding_id: UUID, link_id: UUID, conn: Tx) -> None:
 def add_payment(wedding_id: UUID, form: PaymentForm, conn: Tx) -> None:
     weddings.get(conn, wedding_id)
     payments.add(conn, wedding_id, form.title, form.amount, form.due)
+
+
+@in_wedding.put("/payments/{payment_id}", status_code=204)
+def change_payment(wedding_id: UUID, payment_id: UUID, form: ChangedPaymentForm, conn: Tx) -> None:
+    payments.change(conn, wedding_id, payment_id, form.title, form.amount, form.due, form.received_on)
 
 
 @in_wedding.put("/payments/{payment_id}/received", status_code=204)
