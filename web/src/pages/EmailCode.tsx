@@ -26,7 +26,7 @@ export function useAskForCode() {
 
 function joinProblem(e: unknown): string | null {
   const kind = e instanceof Error ? e.message : "";
-  return ["START_OVER", "WRONG_CODE", "CODE_USED_UP"].includes(kind) ? kind : null;
+  return ["START_OVER", "WRONG_CODE", "CODE_USED_UP", "LOCKED"].includes(kind) ? kind : null;
 }
 
 /** Google first, then email if the site can send any. `children` are the boxes above the button. */

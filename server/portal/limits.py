@@ -22,3 +22,15 @@ def allow(db: Database, action: str, who: str, most: int, window: timedelta) -> 
             window=window,
         )
     return tries <= most
+
+
+def give_back(db: Database, action: str, who: str) -> None:
+    """For a try that turned out to be right, so someone who does nothing wrong never runs out."""
+    with db.transaction() as conn:
+        conn.execute(
+            """
+            delete from attempt where ctid = (
+                select ctid from attempt where action = %s and who = %s order by at desc limit 1)
+            """,
+            (action, who),
+        )

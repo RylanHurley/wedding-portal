@@ -1,5 +1,7 @@
 """Each test is someone trying to get at something that isn't theirs."""
 
+import base64
+import json
 from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID, uuid4
 
@@ -133,6 +135,43 @@ def test_guessing_codes_without_an_account_locks_that_address(world: World, wedd
         assert stranger.join(f"WRONG{i}").json()["problem"] == "WRONG_CODE"
     # Throwing the cookies away doesn't help.
     assert world.phone().join(world.code(wedding)).json()["problem"] == "LOCKED"
+
+
+def holding(phone: Phone, code: str) -> Phone:
+    """Writes a wedding code into the phone's own cookie, without ever typing it on the site."""
+    steps = base64.urlsafe_b64encode(json.dumps({"wedding_code": code}).encode()).decode()
+    phone.cookies.set("__Host-steps", steps, "localhost.local")
+    return phone
+
+
+def test_a_code_written_into_the_cookie_counts_as_a_guess(world: World, wedding: UUID) -> None:
+    guesses = [
+        lambda phone: phone.get("/api/join/account"),
+        lambda phone: phone.ask_for_code("someone@example.com", joining=True),
+    ]
+    for i in range(60):
+        assert guesses[i % 2](holding(world.phone(), f"WRONG{i}")).status_code in (400, 404)
+    right = world.code(wedding)
+    assert holding(world.phone(), right).get("/api/join/account").status_code == 404
+    answer = holding(world.phone(), right).ask_for_code("someone@example.com", joining=True)
+    assert (answer.status_code, answer.json()["problem"]) == (429, "LOCKED")
+    assert world.phone().join(right).json()["problem"] == "LOCKED"
+
+
+def test_signing_in_with_guesses_in_the_cookie_locks_the_account(world: World, wedding: UUID) -> None:
+    guesser = world.sign_in("Guesser")
+    for i in range(10):
+        assert holding(guesser, f"WRONG{i}").get("/home").headers["location"] == "/join?problem=WRONG_CODE"
+    assert holding(guesser, world.code(wedding)).get("/home").headers["location"] == "/join?problem=LOCKED"
+    assert world.count("membership") == 0
+
+
+def test_someone_with_the_right_code_never_runs_out_of_tries(world: World, wedding: UUID) -> None:
+    phone = world.phone()
+    assert phone.join(world.code(wedding)).status_code == 200
+    for _ in range(70):
+        assert phone.get("/api/join/account").status_code == 200
+    assert world.count("attempt") == 1
 
 
 def test_a_replaced_code_stops_working(world: World, wedding: UUID, boss: Phone) -> None:
