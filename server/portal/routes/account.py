@@ -1,19 +1,22 @@
 """Getting in: type the planner's code, make an account with Google or an email, and stay signed in."""
 
 import secrets
+from collections.abc import Callable
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
+from psycopg import Connection
 from pydantic import StringConstraints
 
 from portal import email, limits, people, site, weddings
 from portal.answers import Answer
-from portal.context import MaybeUser, SignedIn, Site, Tx, TxRoute, base_address
+from portal.context import MaybeUser, Portal, SignedIn, Site, Tx, TxRoute, base_address
 from portal.cookies import FORM, GOOGLE, SIGN_IN, STEPS, Steps
 from portal.errors import Problem
 from portal.forms import Email, Form, Name
 from portal.google import GoogleError
+from portal.people import User
 from portal.weddings import JoinResult
 
 router = APIRouter(route_class=TxRoute)
@@ -75,11 +78,7 @@ def me(request: Request, response: Response, portal: Site, user: MaybeUser, conn
 
 @router.post("/api/join")
 def join(form: CodeForm, request: Request, response: Response, portal: Site, user: MaybeUser) -> Next:
-    if user:
-        allowed = limits.allow(portal.db, "wedding code", f"person {user.person_id}", 10, limits.HOUR)
-    else:
-        allowed = limits.allow(portal.db, "wedding code", f"address {_address(request)}", 60, limits.HOUR)
-    if not allowed:
+    if not limits.allow(portal.db, *_tries(request, user), limits.HOUR):
         raise Problem(429, JoinResult.LOCKED)
     with portal.db.transaction() as conn:
         if user and not user.is_planner:
@@ -95,10 +94,9 @@ def join(form: CodeForm, request: Request, response: Response, portal: Site, use
 
 
 @router.get("/api/join/account")
-def invited(request: Request, portal: Site, user: MaybeUser, conn: Tx) -> Invited:
+def invited(request: Request, portal: Site, user: MaybeUser) -> Invited:
     """Shown to someone holding a working code, so they know it's the right one."""
-    code = portal.cookies.steps(request).wedding_code
-    wedding = weddings.check(conn, code)[1] if code and not user else None
+    wedding = None if user else _kept_code(request, portal, user, weddings.check)[1]
     if wedding is None:
         raise Problem(404, "START_OVER")
     return Invited(wedding=wedding)
@@ -111,10 +109,7 @@ def send_code(form: EmailForm, request: Request, response: Response, portal: Sit
     if not portal.settings.email_ready:
         raise Problem(404, "NO_EMAIL")
     steps = portal.cookies.steps(request)
-    wedding = None
-    if steps.wedding_code:
-        with portal.db.transaction() as conn:
-            wedding, _ = weddings.check(conn, steps.wedding_code)
+    wedding, _ = _kept_code(request, portal, None, weddings.check)
     if form.joining and wedding is not JoinResult.JOINED:
         # We no longer know their wedding, and a new person without one gets no email. Say so instead of leaving them
         # waiting.
@@ -179,13 +174,14 @@ def from_google(request: Request, portal: Site, state: str = "", code: str = "")
 
 
 @router.get("/home")
-def home(request: Request, portal: Site, user: SignedIn, conn: Tx) -> RedirectResponse:
+def home(request: Request, portal: Site, user: SignedIn) -> RedirectResponse:
     """Where everyone lands after signing in. Someone who typed a wedding code first joins it here."""
-    code = portal.cookies.steps(request).wedding_code
     address = "/planner" if user.is_planner else "/weddings"
-    if code and not user.is_planner:
-        result = weddings.join(conn, user.person_id, code)
-        if result is not JoinResult.JOINED:
+    if not user.is_planner:
+        result, _ = _kept_code(
+            request, portal, user, lambda conn, code: (weddings.join(conn, user.person_id, code), None)
+        )
+        if result not in (None, JoinResult.JOINED):
             address = JOIN_PROBLEM_PAGES[result]
     response = RedirectResponse(address, 302)
     portal.cookies.remove(response, STEPS)
@@ -210,8 +206,41 @@ def _signed_in(portal: Site, response: Response, token: str) -> None:
     portal.cookies.remove(response, FORM)
 
 
+def _tries(request: Request, user: User | None) -> tuple[str, str, int]:
+    """Whose tries at a wedding code are counted, and how many they get in an hour."""
+    return (
+        ("wedding code", f"person {user.person_id}", 10)
+        if user
+        else ("wedding code", f"address {_address(request)}", 60)
+    )
+
+
+def _kept_code(
+    request: Request,
+    portal: Portal,
+    user: User | None,
+    use: Callable[[Connection, str], tuple[JoinResult, str | None]],
+) -> tuple[JoinResult | None, str | None]:
+    """The code they typed a step ago, which waits in their own cookie. Nothing happens if there is none.
+
+    Anyone can write another code into that cookie, so a wrong one is a try like any other. A right one is free.
+    """
+    code = portal.cookies.steps(request).wedding_code
+    if not code:
+        return None, None
+    action, who, most = _tries(request, user)
+    if not limits.allow(portal.db, action, who, most, limits.HOUR):
+        return JoinResult.LOCKED, None
+    with portal.db.transaction() as conn:
+        result, wedding = use(conn, code)
+    if result is not JoinResult.WRONG_CODE:
+        limits.give_back(portal.db, action, who)
+    return result, wedding
+
+
 def _join_problem(result: JoinResult) -> Problem:
-    return Problem(409 if result is JoinResult.CODE_USED_UP else 400, result)
+    status = {JoinResult.CODE_USED_UP: 409, JoinResult.LOCKED: 429}.get(result, 400)
+    return Problem(status, result)
 
 
 def _address(request: Request) -> str:
