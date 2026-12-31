@@ -44,6 +44,31 @@ test("a couple joins, ticks a to-do and agrees, and the planner sees it", async 
   await expect(planner.getByText("Works for one more person, then switches off.")).toBeVisible();
 });
 
+test("the envelope is sealed once on each device, and again when they ask", async ({ planner, phone }) => {
+  const code = await addWedding(planner, unique("Maya & Leo"));
+  const couple = await phone();
+  await join(couple, code, "Maya");
+  const button = couple.getByRole("button", { name: "Open your invitation" });
+  await expect(button).toHaveCount(0);
+  await expect(couple.getByRole("main")).toBeFocused();
+  await couple.reload();
+  await expect(couple.getByRole("heading", { level: 1 })).toContainText("Maya");
+  await expect(button).toHaveCount(0);
+
+  await couple.getByRole("button", { name: "Seal the envelope again" }).click();
+  await expect(button).toBeFocused();
+  // Nothing under it can be reached, and a keyboard opens it too.
+  await couple.keyboard.press("Tab");
+  expect(await couple.evaluate(() => document.activeElement?.closest(".pages, .bar"))).toBeNull();
+  await button.focus();
+  await couple.keyboard.press("Escape");
+  await expect(button).toHaveCount(0);
+
+  await planner.getByRole("link", { name: "See it as the couple" }).click();
+  await expect(planner.getByRole("heading", { level: 1 })).toContainText("Maya");
+  await expect(planner.getByRole("button", { name: "Open your invitation" })).toHaveCount(0);
+});
+
 test("a file goes up, is shared, replaced and taken away", async ({ planner, phone }) => {
   const code = await addWedding(planner, unique("Files"));
   const couple = await phone();
@@ -163,6 +188,8 @@ test("signing out everywhere reaches the other phone", async ({ planner, phone }
   await second.getByLabel("Email").fill(email);
   await second.getByRole("button", { name: "Email me a code" }).click();
   await typeEmailedCode(second, email);
+  // A new phone, so the envelope is sealed on this one.
+  await second.getByRole("button", { name: "Open your invitation" }).click();
   await second.getByText("Lost your phone?").click();
   await second.getByRole("button", { name: "Sign out everywhere" }).click();
   await expect(second.getByRole("heading", { name: "Log in" })).toBeVisible();

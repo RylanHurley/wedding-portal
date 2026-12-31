@@ -160,3 +160,51 @@ progress::-moz-progress-bar { background: var(--gold); }
 .paper .preview { background: var(--card); color: var(--ink); }
 .paper .preview a { color: var(--accent); }
 body:has(.preview) :is(.suite, .center, .work) { padding-top: 1.4rem; }
+.pages .quiet { padding-inline: 0; color: var(--on-wall); font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+
+/* The envelope, sealed with wax, on top of the page. --w is how wide it is. */
+.sealed { --w: min(86vw, 31rem, 82svh); position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 1rem; border: 0; overflow: hidden; background: url(/img/velvet.webp) 0 0 / 110px, radial-gradient(60rem 40rem at 50% 45%, var(--glow), transparent) no-repeat, var(--wall); color: var(--on-wall); text-align: center; }
+.sealed[open] { display: grid; align-content: center; justify-items: center; gap: min(2rem, 4svh); }
+.sealed::backdrop { background: none; }
+html:has(.sealed[open]) { overflow: hidden; }
+.sealed .to { max-width: 100%; margin: 0; font: clamp(2.2rem, min(10vw, 9svh), 3.6rem)/1.15 var(--script); overflow-wrap: break-word; text-wrap: balance; }
+.paper .sealed button { display: grid; justify-items: center; gap: min(2.4rem, 5svh); padding: 0; border: 0; background: none; }
+.paper .sealed button:focus-visible { outline: none; }
+.open { padding: .55rem 1.3rem .35rem; border: 1px solid var(--on-wall); border-radius: 2px; font-size: 1.1rem; }
+.sealed button:hover .open { background: rgb(255 240 225 / .12); }
+.sealed button:focus-visible .open { outline: 3px solid var(--gold); outline-offset: 3px; }
+.mail { position: relative; width: var(--w); height: calc(var(--w) * .68); perspective: 90rem; }
+.mail > span, .flap > span { position: absolute; inset: 0; }
+.mail .inside { background: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .1)), var(--accent); box-shadow: 0 1.4rem 3rem rgb(15 2 6 / .55); }
+.mail .letter { inset: 5% 5% 4%; display: grid; align-content: start; justify-items: center; padding-top: 3.5%; background: var(--cotton); color: var(--ink); font: calc(var(--w) * .1)/1 var(--script); box-shadow: 0 0 .6rem rgb(15 2 6 / .4); }
+.letter i { font-style: normal; text-wrap: balance; }
+.letter b { margin: .3em 0 .35em; color: var(--soft); font: italic calc(var(--w) * .035)/1 var(--serif); }
+.pocket, .fold { background: url(/img/cotton.webp) 0 0 / 200px, #f6ead9; }
+.pocket { clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
+.pocket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(120 80 50 / .16), transparent 30% 70%, rgb(120 80 50 / .16)); }
+/* The bottom flap lies over the sides, with a soft edge where it ends. */
+.fold { clip-path: polygon(0 100%, 47% 49%, 50% 47%, 53% 49%, 100% 100%); background: linear-gradient(rgb(120 80 50 / .26), transparent 14%), url(/img/cotton.webp) 0 0 / 200px, #fbf1e2; }
+.mail .shade { inset: 0 0 38%; clip-path: polygon(0 0, 100% 0, 53% 100%, 50% 103%, 47% 100%); background: rgb(70 35 20 / .34); translate: 0 .35rem; scale: 1 1.02; transform-origin: 50% 0; }
+.mail .flap { inset: 0 0 38%; transform-origin: 50% 0; transform-style: preserve-3d; }
+.flap .outer, .flap .lining { backface-visibility: hidden; }
+.outer { clip-path: polygon(0 0, 100% 0, 53% 97%, 50% 99.5%, 47% 97%); background: linear-gradient(rgb(255 255 255 / .35), transparent 40%, rgb(120 80 50 / .14)), url(/img/cotton.webp) 0 0 / 200px, #fdf5e8; }
+/* The back of the flap, so it is drawn the way it looks once the flap is up. */
+.lining { clip-path: polygon(0 100%, 100% 100%, 53% 3%, 50% .5%, 47% 3%); transform: rotateX(180deg) translateZ(1px); background: #f6ead9; }
+.lining::after { content: ""; position: absolute; inset: 0; clip-path: polygon(5% 100%, 95% 100%, 50% 7%); background: url(/img/flowers-stem.webp) 50% calc(var(--w) * .13) / calc(var(--w) * .27) auto no-repeat, linear-gradient(transparent 60%, rgb(0 0 0 / .3)), var(--accent); }
+.flap .seal { inset: auto auto 0 50%; display: grid; place-items: center; width: calc(var(--w) * .25); height: calc(var(--w) * .25); margin: 0 0 calc(var(--w) * -.105) calc(var(--w) * -.125); background: url(/img/seal.webp) 50% / contain no-repeat; color: #8a6a22; font: calc(var(--w) * .058)/1 var(--serif); text-shadow: 0 1px 0 #ecd08a, 0 -1px 0 #6d5217; backface-visibility: hidden; transform: translateZ(2px); }
+.sealed button:active .seal { scale: .96; }
+@media (prefers-reduced-motion: no-preference) {
+	.sealed:not(.opening) .mail { animation: arrive .7s cubic-bezier(.2, .8, .2, 1); }
+	.opening { animation: away .55s 1.75s ease-in both; }
+	.opening .open, .opening .to { opacity: 0; transition: opacity .3s; }
+	.opening .shade { animation: lift .35s .1s ease-in both; }
+	.opening .flap { animation: flap .75s .1s cubic-bezier(.5, .05, .3, 1) both; }
+	.opening .letter { animation: rise .95s .8s cubic-bezier(.3, .1, .2, 1) both; }
+	.opening .mail { animation: sink .95s .9s ease-in-out both; }
+}
+@keyframes arrive { from { opacity: 0; translate: 0 1.5rem; } }
+@keyframes flap { 0% { z-index: 1; } 50% { z-index: 1; } 51% { z-index: -1; } 100% { z-index: -1; transform: rotateX(180deg); } }
+@keyframes lift { to { opacity: 0; } }
+@keyframes rise { to { translate: 0 -56%; } }
+@keyframes sink { to { translate: 0 calc(var(--w) * .2); } }
+@keyframes away { to { opacity: 0; } }

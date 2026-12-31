@@ -48,7 +48,7 @@ export async function addWedding(planner: Page, name: string): Promise<string> {
   return planner.locator("p.code").innerText();
 }
 
-/** Makes an account with a wedding code and the code from an email. Returns the address. */
+/** Makes an account with a wedding code and the code from an email, and opens the envelope. Returns the address. */
 export async function join(couple: Page, code: string, name: string): Promise<string> {
   const email = `${unique(name).replaceAll(" ", ".").toLowerCase()}@example.com`;
   await couple.goto("/join");
@@ -58,6 +58,7 @@ export async function join(couple: Page, code: string, name: string): Promise<st
   await couple.getByLabel("Email").fill(email);
   await couple.getByRole("button", { name: "Email me a code" }).click();
   await typeEmailedCode(couple, email);
+  await couple.getByRole("button", { name: "Open your invitation" }).click();
   return email;
 }
 

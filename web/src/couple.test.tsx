@@ -1,7 +1,7 @@
 // What the couple reads on their pages, and what the planner's preview of them can't do.
 
 import { screen, waitFor, within } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   coupleDocument,
   coupleTask,
@@ -37,6 +37,61 @@ test("the card shows the edited details and the countdown", async () => {
   today.unmount();
   const after = await see({ invitation: { ...card, place: null, daysToGo: null } });
   expect(after.text()).not.toMatch(/to go|Today's/);
+});
+
+/** jsdom has no modal dialogs, so without this the page opens right away, like in a very old browser. */
+function withDialogs(motion: boolean) {
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) { this.open = true; },
+    close(this: HTMLDialogElement) { this.open = false; },
+  });
+  vi.stubGlobal("matchMedia", () => ({ matches: motion }));
+}
+afterEach(() => {
+  localStorage.clear();
+  Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+  Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+});
+const envelope = () => screen.queryByRole("button", { name: "Open your invitation" });
+
+test("the envelope is sealed the first time, and again when they ask", async () => {
+  withDialogs(false);
+  const first = await see({ invitation: { ...card, place: null, daysToGo: 10 } });
+  expect(first.container.querySelector(".seal")?.textContent).toBe("S&J");
+  // With motion turned off it just opens.
+  await first.user.click(envelope()!);
+  expect(envelope()).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("main"));
+  first.unmount();
+  const second = await see({});
+  expect(envelope()).toBeNull();
+  await second.user.click(screen.getByRole("button", { name: "Seal the envelope again" }));
+  expect(envelope()).not.toBeNull();
+});
+
+test("a second tap skips the rest of the opening", async () => {
+  withDialogs(true);
+  const page = await see({});
+  await page.user.click(envelope()!);
+  expect(envelope()).not.toBeNull();
+  await page.user.click(envelope()!);
+  expect(envelope()).toBeNull();
+});
+
+test("the envelope still opens when the browser won't remember it, and the planner never gets one", async () => {
+  withDialogs(false);
+  const blocked = () => { throw new Error("blocked"); };
+  const read = vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
+  const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
+  const page = await see({});
+  await page.user.click(envelope()!);
+  expect(envelope()).toBeNull();
+  page.unmount();
+  read.mockRestore();
+  write.mockRestore();
+  await open(PREVIEW, planner, { [`GET /api${PREVIEW}`]: coupleWedding({ previewOf: "Sofia" }) });
+  expect(envelope()).toBeNull();
+  expect(screen.queryByRole("button", { name: "Seal the envelope again" })).toBeNull();
 });
 
 test("the couple sees only what is theirs", async () => {
@@ -163,7 +218,7 @@ const pages = [
 /** Leaves out what is meant to differ: the banner, addresses, switched-off buttons and the sign-out box. */
 function same(html: string): string {
   const page = new DOMParser().parseFromString(html, "text/html");
-  page.querySelectorAll(".preview, details.note, .bar a").forEach((element) => element.remove());
+  page.querySelectorAll(".preview, .not-in-preview, .bar a").forEach((element) => element.remove());
   page.querySelectorAll("[disabled]").forEach((element) => element.removeAttribute("disabled"));
   return page.body.innerHTML.replaceAll(PREVIEW, PAGE);
 }

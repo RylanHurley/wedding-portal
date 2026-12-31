@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useCallback, useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import { put } from "../api.ts";
 import { SignOutEverywhere } from "../Page.tsx";
@@ -6,10 +6,14 @@ import { SaveForm } from "../SaveForm.tsx";
 import type { CoupleTask, CoupleWedding as Wedding, Invitation, Payment } from "../types.ts";
 import { longDay, money, shortDay, weekdayAndDay } from "../words.ts";
 import { CouplePage, useBase } from "./CouplePage.tsx";
+import { Envelope, wasOpened } from "./Envelope.tsx";
 
 export function CoupleWedding() {
   const wedding = useLoaderData<Wedding>();
   const { preview, base } = useBase();
+  // The planner looks at this page all day, so there is no envelope in her preview.
+  const [sealed, setSealed] = useState(() => !preview && !wasOpened());
+  const open = useCallback(() => setSealed(false), []);
   const { tasks, later, finished, documents, files, pictures, links, payments } = wedding;
   const toAgree = documents.filter((document) => document.needsYourOk);
   const all = tasks.length + later.length + finished.length;
@@ -17,6 +21,7 @@ export function CoupleWedding() {
   const nothing = noTasks && [documents, files, pictures, links, payments].every((list) => list.length === 0);
   return (
     <CouplePage title={wedding.name} kind="suite" previewOf={wedding.previewOf}>
+      {sealed && <Envelope invitation={wedding.invitation} onOpen={open} />}
       <Card invitation={wedding.invitation} />
 
       <div className="pages">
@@ -144,10 +149,13 @@ export function CoupleWedding() {
 
         {nothing && <p className="card empty">Your planner will share plans and documents here.</p>}
         {!preview && (
-          <details className="note">
-            <summary>Lost your phone?</summary>
-            <SignOutEverywhere button="second" />
-          </details>
+          <div className="not-in-preview">
+            <button className="quiet" onClick={() => setSealed(true)}>Seal the envelope again</button>
+            <details className="note">
+              <summary>Lost your phone?</summary>
+              <SignOutEverywhere button="second" />
+            </details>
+          </div>
         )}
       </div>
     </CouplePage>
