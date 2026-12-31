@@ -122,6 +122,15 @@ button.second, .button.second { background: #fff; color: var(--accent); }
 	.rows.docs li { grid-template-columns: minmax(0, 1fr) 13rem 12rem; }
 }
 
+/* Questions */
+.rows.questions li { grid-template-columns: minmax(0, 1fr); }
+.answer { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question { display: grid; gap: .25rem; margin-bottom: .75rem; padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; overflow-wrap: anywhere; }
+.question .note-form { margin: 0; }
+.question label { font-size: 1rem; font-weight: 500; white-space: pre-wrap; }
+.question > span { color: var(--soft); font-size: .875rem; }
+.question > strong { font-weight: 500; }
+
 /* Files and search */
 .search { margin: 1rem 0 2rem; }
 .share { display: flex; gap: .5rem; }

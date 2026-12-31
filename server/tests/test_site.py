@@ -68,7 +68,6 @@ def test_what_the_planner_writes_is_what_everyone_sees(world: World, boss: Phone
         "<title>Juniper &amp; Vale | Weddings and private events</title>",
         "First line.\n\nSecond line.",
         'href="/write">hello@example.com<',
-        "tel:5550100199",
         "https://www.instagram.com/juniper.vale",
         "https://www.facebook.com/junipervale",
         "https://www.tiktok.com/@junipervale",
@@ -76,6 +75,18 @@ def test_what_the_planner_writes_is_what_everyone_sees(world: World, boss: Phone
         'property="og:title" content="Juniper &amp; Vale"',
     ):
         assert part in page
+
+
+def test_the_phone_number_is_only_for_couples_who_joined(
+    world: World, wedding: UUID, boss: Phone, sofia: Phone
+) -> None:
+    save(boss, phone="(555) 010-0199")
+    for path in ("/", "/write", "/privacy", "/join", "/api/me"):
+        for phone in (world.phone(), world.sign_in("Stranger"), sofia, boss):
+            assert "010-0199" not in phone.get(path).text, path
+    assert "010-0199" not in sofia.get("/api/weddings").text
+    assert sofia.json(f"/api/weddings/{wedding}")["plannerPhone"] == "(555) 010-0199"
+    assert boss.json(f"/api/planner/weddings/{wedding}/preview")["plannerPhone"] == "(555) 010-0199"
 
 
 def test_someone_signed_in_gets_a_way_back_from_the_website(

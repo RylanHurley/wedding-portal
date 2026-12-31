@@ -20,6 +20,9 @@ export const month = format({ month: "short" });
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 export const money = (amount: string) => dollars.format(Number(amount));
 
+/** 1 question, 2 questions. */
+export const counted = (number: number, what: string) => `${number} ${what}${number === 1 ? "" : "s"}`;
+
 export const AUDIENCES: Record<Audience, string> = { COUPLE: "The couple", PLANNER: "Only me" };
 export const UNITS: Record<Unit, string> = { DAYS: "days", WEEKS: "weeks", MONTHS: "months" };
 

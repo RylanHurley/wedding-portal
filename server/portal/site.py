@@ -30,6 +30,7 @@ class Site(Answer):
     about: str
     email: str
     phone: str
+    """Only for couples who joined, on their page. Never on the website."""
     instagram: str
     facebook: str
     tiktok: str
@@ -42,12 +43,7 @@ class Site(Answer):
 
     @property
     def has_contact(self) -> bool:
-        return any((self.email, self.phone, self.instagram, self.facebook, self.tiktok))
-
-    @property
-    def dial(self) -> str:
-        """Only what a phone can dial."""
-        return re.sub(r"[^0-9+]", "", self.phone)
+        return any((self.email, self.instagram, self.facebook, self.tiktok))
 
     @property
     def initial(self) -> str:

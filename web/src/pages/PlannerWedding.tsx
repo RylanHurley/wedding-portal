@@ -5,7 +5,7 @@ import { SaveForm, typed } from "../SaveForm.tsx";
 import type { PlannerTask, PlannerWedding as Wedding } from "../types.ts";
 import { fullDate } from "../words.ts";
 import { PlannerPage } from "./PlannerPage.tsx";
-import { Couple, Documents, Files, Links, Notes, Payments, TurnedAway } from "./PlannerSections.tsx";
+import { Couple, Documents, Files, Links, Notes, Payments, Questions, TurnedAway } from "./PlannerSections.tsx";
 import { TaskRow, typedTask, WhoDoesIt } from "./TaskRow.tsx";
 
 export function PlannerWedding() {
@@ -37,6 +37,7 @@ export function PlannerWedding() {
       <nav className="jump">
         {[
           ["todo", "To do"],
+          ["questions", "Questions"],
           ["documents", "Documents"],
           ["files", "Files"],
           ["links", "Links"],
@@ -69,6 +70,7 @@ export function PlannerWedding() {
         </SaveForm>
       </section>
 
+      <Questions wedding={wedding} />
       <Documents wedding={wedding} />
       <Files wedding={wedding} />
       <Links wedding={wedding} />

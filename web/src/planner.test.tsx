@@ -2,7 +2,7 @@
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { october, open, planner, plannerTask, plannerWedding, refused, sendFile, WEDDING } from "./testing.tsx";
+import { october, open, planner, plannerTask, plannerWedding, question, refused, sendFile, WEDDING } from "./testing.tsx";
 import type { ChecklistItem, PlannerDocument, PlannerWedding, Site } from "./types.ts";
 
 const PAGE = `/planner/weddings/${WEDDING}`;
@@ -32,7 +32,7 @@ test("the planner gets a message to send until the code is used up", async () =>
 
 test("the planner is told when someone was turned away, and can let them in right there", async () => {
   let turnedAway = true;
-  const here = (name: string, id: string, away: boolean) => ({ id, name, weddingDate: null, people: 2, turnedAway: away });
+  const here = (name: string, id: string, away: boolean) => ({ id, name, weddingDate: null, people: 2, questionsWaiting: 0, turnedAway: away });
   const answers = {
     "GET /api/planner": () => ({
       tasks: [],
@@ -62,18 +62,51 @@ test("the planner is told when someone was turned away, and can let them in righ
   expect(wedding.sent.map((each) => each.what)).toEqual([`DELETE /api${PAGE}/turned-away`]);
 });
 
+test("the planner asks, rewords what is waiting, and deletes", async () => {
+  let questions = [question("Colors?", { answer: "Sage", answeredBy: null, answeredOn: "2027-01-02" })];
+  const path = `/api${PAGE}/questions`;
+  const page = await open(PAGE, planner, {
+    [DATA]: () => plannerWedding({ questions }),
+    [`POST ${path}`]: (body: unknown) => {
+      questions = [question((body as { words: string }).words, { id: "new" }), ...questions];
+    },
+    [`PUT ${path}/new`]: () => {
+      questions = [{ ...questions[0]!, answer: "Peanuts", answeredBy: "Sofia", answeredOn: "2027-01-02" }, questions[1]!];
+      return refused(409, "ANSWERED");
+    },
+    [`DELETE ${path}/Colors?`]: () => {
+      questions = questions.filter((each) => each.id !== "Colors?");
+    },
+  });
+  const here = section("questions");
+  expect(page.text()).toContain("The couple, Jan 2");
+  await page.user.type(here.getByLabelText("New question"), "Allergies?");
+  await page.user.click(here.getByRole("button", { name: "Ask" }));
+  await here.findByText("Waiting for an answer");
+  await page.user.click(here.getByText("Change or delete"));
+  await page.user.type(here.getByLabelText("Question"), " Any?");
+  await page.user.click(here.getByRole("button", { name: "Save" }));
+  // They answered in the meantime.
+  await here.findByText("Peanuts");
+  expect(page.sent.map((each) => each.body)).toEqual([{ words: "Allergies?" }, { words: "Allergies? Any?" }]);
+  await page.user.click(here.getByLabelText("Delete: Colors?"));
+  const row = within(here.getByText("Sage").closest("li")!);
+  await page.user.click(row.getByRole("button", { name: "Delete question and answer" }));
+  await waitFor(() => expect(page.text()).not.toContain("Sage"));
+});
+
 test("planner home lists open to-dos from every wedding by date", async () => {
   const tasks = [plannerTask("Overdue", { dueDate: "2027-01-02", late: true, weddingName: "Priya & Dan" })];
   const page = await open("/planner", planner, {
     "GET /api/planner": {
       tasks: [...tasks, plannerTask("Guest count", { forCouple: true })],
       weddings: [
-        { id: "1", name: "Priya & Dan", weddingDate: "2027-08-07", people: 0, turnedAway: false },
-        { id: "2", name: "Sofia & James", weddingDate: null, people: 2, turnedAway: false },
+        { id: "1", name: "Priya & Dan", weddingDate: "2027-08-07", people: 0, questionsWaiting: 0, turnedAway: false },
+        { id: "2", name: "Sofia & James", weddingDate: null, people: 2, questionsWaiting: 1, turnedAway: false },
       ],
     },
   });
-  for (const words of ["Jan 2 Late", "Waiting on couple", "Aug 7, 2027", "Nobody joined yet", "2 joined"]) {
+  for (const words of ["Jan 2 Late", "Waiting on couple", "Aug 7, 2027", "Nobody joined yet", "2 joined, 1 question waiting"]) {
     expect(page.text()).toContain(words);
   }
   expect(screen.getAllByRole("link", { name: "Priya & Dan" })).toHaveLength(2);

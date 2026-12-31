@@ -79,11 +79,13 @@ export interface CoupleWedding {
   tasks: CoupleTask[];
   later: CoupleTask[];
   finished: CoupleTask[];
+  questions: Question[];
   documents: CoupleDocument[];
   files: CoupleFile[];
   pictures: CoupleFile[];
   links: CoupleLink[];
   payments: Payment[];
+  plannerPhone: string;
 }
 
 export interface DayTask {
@@ -217,6 +219,7 @@ export interface PlannerWedding {
   tasks: PlannerTask[];
   later: PlannerTask[];
   finished: PlannerTask[];
+  questions: Question[];
   documents: DocumentLine[];
   files: PlannerFile[];
   links: SharedLink[];
@@ -227,6 +230,14 @@ export interface PlannerWedding {
 export interface PrivateNote {
   id: string;
   body: string;
+}
+
+export interface Question {
+  id: string;
+  words: string;
+  answer: string | null;
+  answeredBy: string | null;
+  answeredOn: string | null;
 }
 
 export interface SearchResult {
@@ -268,5 +279,6 @@ export interface WeddingSummary {
   name: string;
   weddingDate: string | null;
   people: number;
+  questionsWaiting: number;
   turnedAway: boolean;
 }

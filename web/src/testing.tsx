@@ -6,7 +6,16 @@ import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { afterEach, vi } from "vitest";
 import { routes } from "./routes.tsx";
-import type { CoupleDocumentPage, CoupleTask, CoupleWedding, Me, MonthPage, PlannerTask, PlannerWedding } from "./types.ts";
+import type {
+  CoupleDocumentPage,
+  CoupleTask,
+  CoupleWedding,
+  Me,
+  MonthPage,
+  PlannerTask,
+  PlannerWedding,
+  Question,
+} from "./types.ts";
 
 afterEach(() => {
   cleanup();
@@ -106,11 +115,22 @@ export const coupleWedding = (changes: Partial<CoupleWedding> = {}): CoupleWeddi
   tasks: [],
   later: [],
   finished: [],
+  questions: [],
   documents: [],
   files: [],
   pictures: [],
   links: [],
   payments: [],
+  plannerPhone: "",
+  ...changes,
+});
+
+export const question = (words: string, changes: Partial<Question> = {}): Question => ({
+  id: words,
+  words,
+  answer: null,
+  answeredBy: null,
+  answeredOn: null,
   ...changes,
 });
 
@@ -141,6 +161,7 @@ export const plannerWedding = (changes: Partial<PlannerWedding> = {}): PlannerWe
   tasks: [],
   later: [],
   finished: [],
+  questions: [],
   documents: [],
   files: [],
   links: [],

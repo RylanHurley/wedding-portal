@@ -2,7 +2,7 @@ import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Link, NavLink, useParams, useRouteLoaderData } from "react-router";
 import { Page } from "../Page.tsx";
 import type { WeddingSummary } from "../types.ts";
-import { shortDate } from "../words.ts";
+import { counted, shortDate } from "../words.ts";
 
 interface Props {
   title: string;
@@ -39,6 +39,7 @@ function Weddings() {
               <strong>{wedding.name}</strong>
               <span>{wedding.weddingDate ? shortDate(wedding.weddingDate) : "No date yet"}</span>
               {wedding.people === 0 && <span>Nobody joined yet</span>}
+              {wedding.questionsWaiting > 0 && <span>{counted(wedding.questionsWaiting, "question")} waiting</span>}
             </Link>
           </li>
         ))}

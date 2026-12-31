@@ -7,7 +7,7 @@ from uuid import UUID
 
 from PIL import Image
 
-from portal import documents, files, links, notes, payments, people, site, tasks, weddings
+from portal import documents, files, links, notes, payments, people, questions, site, tasks, weddings
 from portal.context import Portal
 from portal.people import GOOGLE, GoogleAccount
 from portal.weddings import Audience
@@ -46,6 +46,10 @@ def start(portal: Portal) -> None:
         payments.add(conn, first, "Final payment", Decimal(1500), date(2027, 5, 19))
         tasks.add(conn, first, "Book the florist", today - timedelta(days=2), False)
         tasks.add(conn, second, "Tour two venues", today + timedelta(days=5), False)
+        questions.ask(conn, first, "Who is walking you down the aisle?")
+        questions.ask(conn, first, "Do any guests have food allergies?")
+        allergies = next(q for q in questions.of(conn, first, portal.settings.time_zone) if "allergies" in q.words)
+        questions.answer(conn, first, allergies.id, sofia, "Two gluten free and one peanut allergy.", None)
         notes.add(conn, first, "Outdoor ceremony. Ask about a tent before spring.")
 
         timeline = documents.create(conn, first, "Wedding day timeline")

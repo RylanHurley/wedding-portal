@@ -89,7 +89,7 @@ export function Website() {
     <PlannerPage title="Your website">
       <p className="narrow"><Link to="/planner">All weddings</Link></p>
       <h1>Your website</h1>
-      <p>Anyone can see this. Boxes you leave empty don't show. <a href="/" target="_blank">Look at it</a></p>
+      <p>Anyone can see this. Boxes you leave empty don't show. Only your phone number stays private. <a href="/" target="_blank">Look at it</a></p>
       <Says said={said} />
 
       <SaveForm
@@ -116,7 +116,7 @@ export function Website() {
         </div>
         <div className="wide"><label htmlFor="about">About you</label><textarea {...box("about")} rows={8} maxLength={5000} /></div>
         <div><label htmlFor="email">Email</label><input {...box("email")} type="email" maxLength={254} /></div>
-        <div><label htmlFor="phone">Phone</label><input {...box("phone")} type="tel" maxLength={40} /></div>
+        <div><label htmlFor="phone">Phone (only couples who joined see it)</label><input {...box("phone")} type="tel" maxLength={40} /></div>
         <div><label htmlFor="instagram">Instagram name or link</label><input {...box("instagram")} {...social} /></div>
         <div><label htmlFor="facebook">Facebook name or link</label><input {...box("facebook")} {...social} /></div>
         <div><label htmlFor="tiktok">TikTok name or link</label><input {...box("tiktok")} {...social} /></div>

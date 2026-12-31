@@ -53,6 +53,7 @@ function Found({ result }: { result: SearchResult }) {
     Document: `/documents/${result.id}`,
     Link: "#links",
     "Private note": "#notes",
+    Question: "#questions",
     "To-do": "#todo",
   };
   return <Link to={wedding + (places[result.kind] ?? "")}>{result.title}</Link>;

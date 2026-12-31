@@ -6,7 +6,7 @@ from uuid import UUID
 
 import pytest
 
-from portal import documents, files, notes, tasks
+from portal import documents, files, notes, questions, tasks
 from portal.documents import Agreement, Document
 from portal.weddings import Audience
 from tests.routes import every_route, fill
@@ -43,6 +43,12 @@ def agreements(world: World, document_id: UUID) -> list[Agreement]:
     return world.run(documents.agreements, document_id, world.settings.time_zone)
 
 
+def asked(world: World, wedding: UUID, words: str) -> UUID:
+    world.run(questions.ask, wedding, words)
+    found: UUID = world.sql("select id from question where wedding_id = %s and words = %s", wedding, words)
+    return found
+
+
 def test_no_wedding_page_opens_for_someone_in_another_wedding(world: World, wedding: UUID, other: UUID) -> None:
     priya = world.member("Priya", other)
     file = files.add(world.db, wedding, "budget.pdf", BytesIO(b"\1"))
@@ -52,9 +58,11 @@ def test_no_wedding_page_opens_for_someone_in_another_wedding(world: World, wedd
         "document_id": published(world, wedding, Audience.COUPLE, "secret plan"),
         "task_id": world.run(tasks.add, wedding, "Pick a cake", None, True),
         "file_id": file,
+        "question_id": asked(world, wedding, "Who holds the rings?"),
     }
     # What each change needs to be a correct request, so only the wedding can be the reason it's refused.
     bodies = {"done": {"done": True}, "agree": {"version": 1, "name": "Priya"}}
+    bodies["answer"] = {"answer": "Me", "insteadOf": None}
     checked = 0
     for method, path in every_route(world.app):
         if not path.startswith(("/weddings/{wedding_id}", "/api/weddings/{wedding_id}")):
@@ -63,8 +71,9 @@ def test_no_wedding_page_opens_for_someone_in_another_wedding(world: World, wedd
         body = bodies[path.split("/")[-1]] if method != "GET" else None
         assert priya.send(method, fill(path, ids), body).status_code == 404, path
         checked += 1
-    assert checked == 6
+    assert checked == 7
     assert not world.run(tasks.of, wedding)[0].done
+    assert world.sql("select answer from question") is None
     assert world.count("agreement") == 0
 
 
@@ -220,6 +229,7 @@ def test_nothing_can_be_changed_through_a_different_wedding(
     wrong = f"/api/planner/weddings/{other}"
     task = f"{wrong}/tasks/{world.run(tasks.add, wedding, 'Task', None, True)}"
     note = f"{wrong}/notes/{world.run(notes.of, wedding)[0].id}"
+    question = f"{wrong}/questions/{asked(world, wedding, 'Question')}"
     doc = f"{wrong}/documents/{timeline}"
     for answer in (
         boss.put(f"{task}/done", {"done": True}),
@@ -227,6 +237,8 @@ def test_nothing_can_be_changed_through_a_different_wedding(
         boss.delete(task),
         boss.put(note, {"body": "changed"}),
         boss.delete(note),
+        boss.put(question, {"words": "changed"}),
+        boss.delete(question),
         boss.get(doc),
         boss.put(f"{doc}/draft", {"text": "changed"}),
         boss.delete(f"{doc}/draft"),
@@ -237,4 +249,5 @@ def test_nothing_can_be_changed_through_a_different_wedding(
         assert answer.status_code == 404, answer.request.url
     assert document(world, wedding, timeline).version == 1
     assert [n.body for n in world.run(notes.of, wedding)] == ["note"]
+    assert world.sql("select words from question") == "Question"
     assert [t.title for t in world.run(tasks.of, wedding)] == ["Task"]
