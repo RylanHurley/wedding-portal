@@ -42,9 +42,9 @@ summary { min-height: 2.75rem; padding: .6rem 0; color: var(--green); cursor: po
 .names { overflow-wrap: anywhere; }
 .date { font: italic 1.25rem var(--serif); }
 /* Signing in looks the way it does everywhere else: one white box, plain letters. */
-.sign { --green: #6b1a2b; width: min(100% - 2rem, 25rem); margin: 9vh auto 2rem; padding: 2rem 1.75rem 1.5rem; border: 1px solid #ddd8d2; border-radius: .75rem; background: #fff; box-shadow: 0 .5rem 2rem rgb(50 20 28 / .07); }
+.sign { --green: #6b1a2b; width: min(100% - 2rem, 25rem); margin: 9vh auto 2rem; padding: 2rem 1.75rem 1.5rem; border: 1px solid #dcdcde; border-radius: .75rem; background: #fff; box-shadow: 0 .5rem 2rem rgb(50 20 28 / .07); }
 .sign:focus { outline: none; }
-body:has(.sign) { background: #f7f4f0; }
+body:has(.sign) { background: #f3f3f4; }
 .sign h1 { margin: 0 0 .35rem; font-size: 1.6rem; }
 .sign p { margin: 0 0 1rem; }
 .sign .business { margin-bottom: 1.25rem; color: #5d5558; font-weight: 600; }
@@ -55,8 +55,8 @@ body:has(.sign) { background: #f7f4f0; }
 .sign .google::before { content: ""; width: 1.25rem; height: 1.25rem; background: url(/img/google.svg) center / contain no-repeat; }
 .sign .google:hover { background: #f7f7f7; }
 .sign .or { display: flex; align-items: center; gap: .8rem; margin: 1.25rem 0 0; color: #5d5558; font-size: .875rem; }
-.sign .or::before, .sign .or::after { content: ""; flex: 1; border-top: 1px solid #ddd8d2; }
-.sign .foot { margin: 1.5rem 0 0; padding-top: 1rem; border-top: 1px solid #ebe7e2; }
+.sign .or::before, .sign .or::after { content: ""; flex: 1; border-top: 1px solid #dcdcde; }
+.sign .foot { margin: 1.5rem 0 0; padding-top: 1rem; border-top: 1px solid #e8e8ea; }
 .sign .note { margin: 1rem 0 0; }
 .note { color: #46534a; font-size: .875rem; }
 .stack { display: grid; gap: .75rem; max-width: 20rem; margin: 1.5rem auto 0; }
