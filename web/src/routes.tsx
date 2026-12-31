@@ -30,6 +30,7 @@ import { Website } from "./pages/Website.tsx";
 import { Weddings } from "./pages/Weddings.tsx";
 import { Trouble } from "./SaveForm.tsx";
 import type { MyWedding } from "./types.ts";
+import { useAskBeforeLeaving } from "./unsaved.ts";
 
 /** A page's data has the same address as the page, with /api in front. */
 async function load({ request }: Pick<LoaderFunctionArgs, "request">): Promise<unknown> {
@@ -115,6 +116,7 @@ function Site() {
   const navigation = useNavigation();
   // Every page starts fresh, so nothing typed or said on one shows up on the next.
   const { pathname } = useLocation();
+  useAskBeforeLeaving();
   return (
     <Trouble value={useMemo(() => setTrouble, [])}>
       {navigation.state !== "idle" && <Loading />}

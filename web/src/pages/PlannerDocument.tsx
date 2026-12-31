@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { Link, useLoaderData, useNavigate } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLoaderData, useNavigate, useRevalidator } from "react-router";
 import { get, post, put, remove } from "../api.ts";
 import { type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
 import type { PlannerDocument as Document } from "../types.ts";
+import { NOTHING_TO_KEEP } from "../unsaved.ts";
 import { AUDIENCES, shortDate, shortDay } from "../words.ts";
 import { AudienceSelect } from "./AudienceSelect.tsx";
 import { PlannerPage } from "./PlannerPage.tsx";
@@ -15,8 +16,38 @@ export function PlannerDocument() {
   const [said, say] = useState<Said | null>(null);
   // Kept here and not read back after saving, so typing on while it saves is safe.
   const [text, setText] = useState(document.editorText);
+  const unsaved = text !== document.editorText;
+  const saving = useRef(false);
+  const { revalidate } = useRevalidator();
 
-  async function save(_: FormData, button: string) {
+  // An iPad may close a page nobody is looking at, so what she typed becomes a draft when she goes to another app.
+  useEffect(() => {
+    const keep = async () => {
+      if (window.document.visibilityState !== "hidden" || !unsaved || saving.current) return;
+      saving.current = true;
+      try {
+        await put(`${path}/draft`, { text });
+        await revalidate();
+      } catch {
+        // The text is still on the page, and she is asked before it goes away.
+      } finally {
+        saving.current = false;
+      }
+    };
+    window.document.addEventListener("visibilitychange", keep);
+    return () => window.document.removeEventListener("visibilitychange", keep);
+  }, [path, text, unsaved, revalidate]);
+
+  async function save(form: FormData, button: string) {
+    saving.current = true;
+    try {
+      return await send(form, button);
+    } finally {
+      saving.current = false;
+    }
+  }
+
+  async function send(_: FormData, button: string) {
     if (button === "publish") {
       await post(`${path}/publish`, { text });
       return "Published.";
@@ -53,6 +84,7 @@ export function PlannerDocument() {
           required
           aria-label={document.title}
           value={text}
+          data-unsaved={unsaved}
           onChange={(event) => setText(event.target.value)}
         />
         <div className="actions">
@@ -115,7 +147,7 @@ export function PlannerDocument() {
             }}
             send={async () => {
               await remove(path);
-              await navigate(wedding);
+              await navigate(wedding, { state: NOTHING_TO_KEEP });
             }}
           >
             <button className="danger">Delete document</button>

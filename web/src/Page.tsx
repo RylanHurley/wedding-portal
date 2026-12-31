@@ -3,6 +3,7 @@ import { Link, useRouteLoaderData } from "react-router";
 import { leaveTo, post } from "./api.ts";
 import { SaveForm } from "./SaveForm.tsx";
 import type { Me } from "./types.ts";
+import { mayLeave } from "./unsaved.ts";
 
 export const useMe = () => useRouteLoaderData("site") as Me;
 
@@ -50,9 +51,9 @@ function Bar() {
   return (
     <header className="bar">
       {/* The public website isn't one of these pages, so the browser has to go there itself. */}
-      <a href="/">{me.businessName}</a>
+      <a href="/" onClick={(event) => !mayLeave() && event.preventDefault()}>{me.businessName}</a>
       {me.role === "PLANNER" ? <Link to="/planner">Weddings</Link> : <Link to="/weddings">Your wedding</Link>}
-      <SaveForm send={() => post("/api/logout").then(() => leaveTo("/"))}>
+      <SaveForm send={async () => (mayLeave() ? post("/api/logout").then(() => leaveTo("/")) : undefined)}>
         <button className="quiet">Sign out</button>
       </SaveForm>
     </header>
