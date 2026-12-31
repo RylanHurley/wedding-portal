@@ -1,11 +1,30 @@
 """Slows down guessing. Kept in the database, so a restart doesn't hand out fresh tries."""
 
 from datetime import timedelta
+from ipaddress import IPv6Address, ip_address, ip_network
+
+from fastapi import Request
 
 from portal.database import Database, value
 
 HOUR = timedelta(hours=1)
 DAY = timedelta(days=1)
+
+
+def visitor(request: Request) -> str:
+    """Who to count tries for when nobody is signed in: the internet address they come from.
+
+    With the newer, longer addresses (IPv6) one home gets a whole block and can pick a new one for every try, so the
+    block counts as one visitor.
+    """
+    host = request.client.host if request.client else "unknown"
+    try:
+        address = ip_address(host)
+    except ValueError:
+        return host
+    if isinstance(address, IPv6Address):
+        return str(address.ipv4_mapped or ip_network((address.packed, 64), strict=False))
+    return host
 
 
 def allow(db: Database, action: str, who: str, most: int, window: timedelta) -> bool:

@@ -104,8 +104,8 @@ class World:
         count: int = self.sql(f"select count(*) from {table}")
         return count
 
-    def phone(self) -> Phone:
-        return Phone(self)
+    def phone(self, address: str = "192.0.2.1") -> Phone:
+        return Phone(self, address)
 
     def sign_in(self, name: str) -> Phone:
         """Someone who used Google, through the real sign-in code. "Planner" is the planner."""
@@ -142,13 +142,13 @@ class World:
 class Phone:
     """Keeps its own cookies, and sends the page's own token with every change like the web app does."""
 
-    def __init__(self, world: World) -> None:
+    def __init__(self, world: World, address: str) -> None:
         self._world = world
 
         async def site(scope: Scope, receive: Receive, send: Send) -> None:
             await world.app(scope, receive, send)
 
-        self.client = TestClient(site, base_url="https://localhost", follow_redirects=False)
+        self.client = TestClient(site, base_url="https://localhost", follow_redirects=False, client=(address, 50000))
         self.cookies = self.client.cookies
         self.person_id = uuid4()
 

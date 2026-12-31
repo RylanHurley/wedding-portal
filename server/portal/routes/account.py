@@ -115,7 +115,7 @@ def send_code(form: EmailForm, request: Request, response: Response, portal: Sit
         # waiting.
         raise _join_problem(wedding) if wedding else Problem(409, "START_OVER")
     code_id = None
-    if limits.allow(portal.db, "ask for code", _address(request), 60, limits.HOUR):
+    if limits.allow(portal.db, "ask for code", limits.visitor(request), 60, limits.HOUR):
         code_id = email.send_code(portal.db, portal.email, form.email, form.name, wedding is JoinResult.JOINED)
     if code_id is None:
         raise Problem(429, "TOO_MANY")
@@ -211,7 +211,7 @@ def _tries(request: Request, user: User | None) -> tuple[str, str, int]:
     return (
         ("wedding code", f"person {user.person_id}", 10)
         if user
-        else ("wedding code", f"address {_address(request)}", 60)
+        else ("wedding code", f"address {limits.visitor(request)}", 60)
     )
 
 
@@ -241,7 +241,3 @@ def _kept_code(
 def _join_problem(result: JoinResult) -> Problem:
     status = {JoinResult.CODE_USED_UP: 409, JoinResult.LOCKED: 429}.get(result, 400)
     return Problem(status, result)
-
-
-def _address(request: Request) -> str:
-    return request.client.host if request.client else "unknown"

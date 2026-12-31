@@ -81,10 +81,9 @@ def send_letter(
     except ValidationError:
         return _write(request, page, 400, typed, "Not sent yet. Check your name, your email and your message.")
     not_sent = "That didn't send. Try again later, or email me at the address below."
-    who = request.client.host if request.client else "unknown"
     if (
         leave_empty
-        or not limits.allow(portal.db, "write", who, LETTERS_FROM_ONE_ADDRESS, limits.HOUR)
+        or not limits.allow(portal.db, "write", limits.visitor(request), LETTERS_FROM_ONE_ADDRESS, limits.HOUR)
         or not limits.allow(portal.db, "write today", "everyone", LETTERS_A_DAY, limits.DAY)
     ):
         return _write(request, page, 429, typed, not_sent)

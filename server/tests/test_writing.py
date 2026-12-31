@@ -79,6 +79,13 @@ def test_nobody_can_flood_her_inbox(world: World, internet: FakeInternet) -> Non
 
 
 @pytest.mark.usefixtures("open_box")
+def test_new_addresses_from_one_home_count_as_one(world: World, internet: FakeInternet) -> None:
+    answers = [write(world.phone(f"2001:db8:1:2::{i}")).status_code for i in range(7)]
+    assert answers == [303] * 5 + [429] * 2
+    assert len(internet.mails) == 5
+
+
+@pytest.mark.usefixtures("open_box")
 def test_many_addresses_together_stop_at_the_daily_limit(world: World, internet: FakeInternet) -> None:
     world.sql("insert into attempt (action, who) select 'write today', 'everyone' from generate_series(1, 40)")
     assert write(world.phone()).status_code == 429
