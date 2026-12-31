@@ -244,7 +244,7 @@ test("the planner's website changes when she saves it", async ({ planner, phone 
 test("what a visitor writes reaches the planner's inbox", async ({ planner, phone }) => {
   const visitor = await phone();
   await visitor.goto("/");
-  await visitor.getByRole("link", { name: "Write to me" }).first().click();
+  await visitor.getByRole("link", { name: "Contact me" }).first().click();
   const words = unique("Are you free in June?");
   await visitor.getByLabel("Your name").fill("Lena");
   await visitor.getByLabel("Your email").fill("lena@example.com");

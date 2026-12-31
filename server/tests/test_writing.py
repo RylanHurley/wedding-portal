@@ -1,4 +1,4 @@
-"""Write to me: a visitor's message goes to the planner's email, and nowhere else."""
+"""Contact me: a visitor's message goes to the planner's email, and nowhere else."""
 
 import pytest
 from httpx2 import Response
