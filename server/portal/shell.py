@@ -27,7 +27,7 @@ class Shell:
         built = web / "index.html"
         self._html = built.read_text(encoding="utf-8") if built.exists() else NOT_BUILT
 
-    def page(self, status: int = 200, signing_in: bool = False) -> HTMLResponse:
+    def page(self, path: str, status: int = 200) -> HTMLResponse:
         """What is in the root stays until the real page has everything it needs, and looks like the top of it."""
         try:
             name = escape(self._name())
@@ -36,8 +36,10 @@ class Shell:
         top = f'<a href="/">{name}</a>'
         first = (
             f'<main class="sign opening"><p class="business">{top}</p></main>'
-            if signing_in
+            if status == 200 and path.startswith(("/login", "/join"))
             else f'<header class="bar">{top}</header>'
         )
         html = self._html.replace(TITLE, f"<title>{name}</title>").replace(ROOT, f'<div id="root">{first}</div>')
+        if status != 200 or path.startswith("/weddings") or "/preview" in path:
+            html = html.replace("<body>", '<body class="paper">')
         return HTMLResponse(html, status, {"Content-Security-Policy": OUR_SCRIPTS})

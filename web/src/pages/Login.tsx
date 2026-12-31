@@ -6,7 +6,7 @@ export function Login() {
   const me = useMe();
   const [address] = useSearchParams();
   return (
-    <Page title="Login" paper kind="sign">
+    <Page title="Login" kind="sign">
       <p className="business"><a href="/">{me.businessName}</a></p>
       <h1>Log in</h1>
       {address.has("error") && <p className="problem" role="alert">That sign-in didn't work. Please try again.</p>}

@@ -82,7 +82,7 @@ def create_app(settings: Settings | None = None, web: Path = WEB) -> FastAPI:
         app.include_router(routes.router)
 
     def page(request: Request) -> Response:
-        return portal.shell.page(signing_in=request.url.path.startswith(("/login", "/join")))
+        return portal.shell.page(request.url.path)
 
     for path in PAGES:
         app.add_api_route(path, page, methods=["GET"], response_class=Response)
@@ -92,7 +92,7 @@ def create_app(settings: Settings | None = None, web: Path = WEB) -> FastAPI:
     def refuse(request: Request, status: int, problem: str, fields: list[str] | None = None) -> Response:
         if request.url.path.startswith("/api/"):
             return JSONResponse({"problem": problem, "fields": fields or []}, status)
-        return portal.shell.page(status)
+        return portal.shell.page(request.url.path, status)
 
     @app.exception_handler(NotFoundError)
     def not_found(request: Request, _: NotFoundError) -> Response:
