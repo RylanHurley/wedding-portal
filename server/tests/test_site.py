@@ -293,9 +293,9 @@ def test_every_spot_for_a_photo_is_its_own(world: World, boss: Phone, sofia: Pho
 
 
 @pytest.mark.parametrize(
-    ("name", "initials"),
-    [("Juniper & Vale", "J&amp;V"), ("Juniper Vale Events", "J&amp;V"), ("juniper", "J"), ("<b>", "")],
+    ("name", "letter"),
+    [("Juniper & Vale", "J"), ("juniper", "J"), ("& Vale", "V"), ("<>", "")],
 )
-def test_the_wax_seal_has_the_business_initials(world: World, boss: Phone, name: str, initials: str) -> None:
+def test_the_wax_seal_has_the_first_letter(world: World, boss: Phone, name: str, letter: str) -> None:
     save(boss, name=name)
-    assert f'<span class="seal" aria-hidden="true">{initials}</span>' in website(world)
+    assert f'<span class="seal" aria-hidden="true">{letter}</span>' in website(world)
