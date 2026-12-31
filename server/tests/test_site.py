@@ -107,6 +107,7 @@ def test_every_tab_has_her_name_and_her_seal(world: World, wedding: UUID, boss: 
         assert "<b>" not in page.text, path
         # The couple's pages are dark from the first moment, so they don't flash white.
         assert ('<body class="paper">' in page.text) == (path.startswith("/weddings") or status == 403), path
+        assert ("pinyon-script.woff2" in page.text) == ('<body class="paper">' in page.text), path
     icons = []
     for each in ("Vale", "Vesper", "Juniper", "..."):
         save(boss, name=each)
