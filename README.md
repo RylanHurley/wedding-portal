@@ -51,19 +51,16 @@ A client portal for a wedding planner. She runs every wedding from one place, an
 Python, FastAPI and PostgreSQL with plain SQL in [`server`](server). React and TypeScript in [`web`](web). Docker, Caddy and GitHub Actions around it. [How the code fits together](server/README.md) and [how it runs](docs/DEPLOY.md).
 
 ```mermaid
-flowchart LR
+flowchart TB
     visitor([Browser]) -- https --> caddy[Caddy]
     subgraph server [One small Linux server]
-        caddy --> gate
-        subgraph web [FastAPI]
-            gate[Gate: who may open this?] --> api[JSON for the React pages]
-            gate --> site[Public website, no scripts]
-        end
-        api --> db[(PostgreSQL)]
-        site --> db
+        caddy --> gate{Gate: who may open this?}
+        gate --> site[Public website, no scripts]
+        gate --> api[JSON for the React pages]
+        site --> db[(PostgreSQL)]
+        api --> db
     end
-    db -- encrypted, every minute --> copies[(Off-site copies)]
-    copies -- restored and compared weekly --> server
+    db -- encrypted, every minute --> copies[(Copies at another company, restored and compared every week)]
 ```
 
 Every pull request has to pass:
