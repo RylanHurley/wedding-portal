@@ -17,6 +17,8 @@ OUR_SCRIPTS = (
 )
 TITLE = "<title>Wedding Portal</title>"
 ROOT = '<div id="root"></div>'
+# The names are written in this, so ask for it before the styles do. On a slow phone that is a second or two.
+LETTERING = '<link rel="preload" href="/fonts/pinyon-script.woff2" as="font" type="font/woff2" crossorigin>'
 NOT_BUILT = '<!doctype html><title>Wedding Portal</title><div id="root">Run "npm run build" in web/ first.</div>'
 
 
@@ -41,5 +43,5 @@ class Shell:
         )
         html = self._html.replace(TITLE, f"<title>{name}</title>").replace(ROOT, f'<div id="root">{first}</div>')
         if status != 200 or path.startswith("/weddings") or "/preview" in path:
-            html = html.replace("<body>", '<body class="paper">')
+            html = html.replace("<body>", '<body class="paper">').replace("</title>", f"</title>{LETTERING}", 1)
         return HTMLResponse(html, status, {"Content-Security-Policy": OUR_SCRIPTS})

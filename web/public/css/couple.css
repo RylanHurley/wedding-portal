@@ -177,15 +177,15 @@ html:has(.sealed[open]) { overflow: hidden; }
 .mail .letter { inset: 5% 5% 4%; display: grid; align-content: start; justify-items: center; padding-top: 3.5%; background: var(--cotton); color: var(--ink); font: calc(var(--w) * .1)/1 var(--script); box-shadow: 0 0 .6rem rgb(15 2 6 / .4); }
 .letter i { font-style: normal; text-wrap: balance; }
 .letter b { margin: .3em 0 .35em; color: var(--soft); font: italic calc(var(--w) * .035)/1 var(--serif); }
-.pocket, .fold { background: url(/img/cotton.webp) 0 0 / 200px, #f6ead9; }
+.pocket { background: linear-gradient(rgb(160 105 40 / .09), rgb(160 105 40 / .09)), url(/img/cotton.webp) 0 0 / 200px; }
 .pocket { clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
 .pocket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(120 80 50 / .16), transparent 30% 70%, rgb(120 80 50 / .16)); }
 /* The bottom flap lies over the sides, with a soft edge where it ends. */
-.fold { clip-path: polygon(0 100%, 47% 49%, 50% 47%, 53% 49%, 100% 100%); background: linear-gradient(rgb(120 80 50 / .26), transparent 14%), url(/img/cotton.webp) 0 0 / 200px, #fbf1e2; }
+.fold { clip-path: polygon(0 100%, 47% 49%, 50% 47%, 53% 49%, 100% 100%); background: linear-gradient(rgb(120 80 50 / .26), transparent 14%), linear-gradient(rgb(160 105 40 / .04), rgb(160 105 40 / .04)), url(/img/cotton.webp) 0 0 / 200px; }
 .mail .shade { inset: 0 0 38%; clip-path: polygon(0 0, 100% 0, 53% 100%, 50% 103%, 47% 100%); background: rgb(70 35 20 / .34); translate: 0 .35rem; scale: 1 1.02; transform-origin: 50% 0; }
 .mail .flap { inset: 0 0 38%; transform-origin: 50% 0; transform-style: preserve-3d; }
 .flap .outer, .flap .lining { backface-visibility: hidden; }
-.outer { clip-path: polygon(0 0, 100% 0, 53% 97%, 50% 99.5%, 47% 97%); background: linear-gradient(rgb(255 255 255 / .35), transparent 40%, rgb(120 80 50 / .14)), url(/img/cotton.webp) 0 0 / 200px, #fdf5e8; }
+.outer { clip-path: polygon(0 0, 100% 0, 53% 97%, 50% 99.5%, 47% 97%); background: linear-gradient(rgb(255 255 255 / .35), transparent 40%, rgb(120 80 50 / .14)), url(/img/cotton.webp) 0 0 / 200px; }
 /* The back of the flap, so it is drawn the way it looks once the flap is up. */
 .lining { clip-path: polygon(0 100%, 100% 100%, 53% 3%, 50% .5%, 47% 3%); transform: rotateX(180deg) translateZ(1px); background: #f6ead9; }
 .lining::after { content: ""; position: absolute; inset: 0; clip-path: polygon(5% 100%, 95% 100%, 50% 7%); background: url(/img/flowers-stem.webp) 50% calc(var(--w) * .13) / calc(var(--w) * .27) auto no-repeat, linear-gradient(transparent 60%, rgb(0 0 0 / .3)), var(--accent); }
