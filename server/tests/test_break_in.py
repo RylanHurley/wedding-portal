@@ -137,6 +137,15 @@ def test_guessing_codes_without_an_account_locks_that_address(world: World, wedd
     assert world.phone().join(world.code(wedding)).json()["problem"] == "LOCKED"
 
 
+def test_a_new_address_from_the_same_home_does_not_help(world: World, wedding: UUID) -> None:
+    for i in range(60):
+        assert world.phone(f"2001:db8:1:2::{i:x}").join(f"WRONG{i}").json()["problem"] == "WRONG_CODE"
+    right = world.code(wedding)
+    assert world.phone("2001:db8:1:2:ffff::1").join(right).json()["problem"] == "LOCKED"
+    # Somebody else's home isn't locked with it.
+    assert world.phone("2001:db8:1:3::1").join(right).status_code == 200
+
+
 def holding(phone: Phone, code: str) -> Phone:
     """Writes a wedding code into the phone's own cookie, without ever typing it on the site."""
     steps = base64.urlsafe_b64encode(json.dumps({"wedding_code": code}).encode()).decode()
