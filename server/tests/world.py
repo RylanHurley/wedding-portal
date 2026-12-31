@@ -37,7 +37,7 @@ class World:
         # The web tests check the real pages. The server only has to hand out whatever was built.
         self._web = Path(tempfile.mkdtemp(prefix="portal-web-"))
         for name, text in (
-            ("index.html", '<title>Wedding Portal</title><div id="root"></div>'),
+            ("index.html", '<title>Wedding Portal</title><body><div id="root"></div>'),
             ("css/portal.css", "a{}"),
             ("assets/x.js", "1"),
         ):

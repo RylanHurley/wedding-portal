@@ -20,7 +20,7 @@ export function Join() {
   const [said, say] = useState<Said | null>({ problem: PROBLEMS[address.get("problem") ?? ""] });
   const signedIn = me.role !== null;
   return (
-    <Page title="Enter your code" paper bar={signedIn} kind="sign">
+    <Page title="Enter your code" bar={signedIn} kind="sign">
       {!signedIn && <p className="business"><a href="/">{me.businessName}</a></p>}
       <h1>Enter your code</h1>
       <p>It's in the message from your planner.</p>

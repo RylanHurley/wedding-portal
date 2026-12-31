@@ -177,7 +177,7 @@ class Gate:
             return JSONResponse(
                 {"problem": "NOT_ALLOWED" if user else "SIGNED_OUT", "fields": []}, 403 if user else 401
             )
-        return self._shell.page(403) if user else RedirectResponse("/login", 302)
+        return self._shell.page(path, 403) if user else RedirectResponse("/login", 302)
 
 
 def _size(request: Request) -> int:

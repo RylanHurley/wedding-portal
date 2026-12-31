@@ -8,7 +8,7 @@ export const useMe = () => useRouteLoaderData("site") as Me;
 
 interface Props {
   title: string;
-  /** The couple's side has its own background. */
+  /** The couple's side looks like the wedding stationery on the public website. */
   paper?: boolean;
   /** The bar at the top with the business name and "Sign out". */
   bar?: boolean;
@@ -34,6 +34,7 @@ export function Page({ title, paper = false, bar = false, kind, above, children 
   return (
     <>
       <title>{title}</title>
+      {paper && <meta name="theme-color" content="#2d0a13" />}
       {bar && <Bar />}
       {above}
       <main className={kind} ref={main} tabIndex={-1}>{children}</main>
