@@ -130,7 +130,7 @@ button.second, .button.second { background: #fff; color: var(--accent); }
 	.rows.files li { grid-template-columns: minmax(0, 1fr) 19rem 12rem; align-items: start; }
 }
 
-.work .rows + .title { margin-top: 2.5rem; }
+.work :is(.rows, p) + .title { margin-top: 2.5rem; }
 
 /* The privacy page. The public website itself has its own styles, in site.css */
 .label { color: var(--soft); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
