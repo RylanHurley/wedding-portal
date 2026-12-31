@@ -114,11 +114,11 @@ test("the couple sees only what is theirs", async () => {
 test("a payment shows as received once the planner marks it", async () => {
   const deposit = { id: "1", title: "Deposit", amount: "500.00", dueDate: "2027-05-19", receivedOn: null, late: false };
   const before = await see({ payments: [deposit] });
-  expect(before.text()).toContain("Due May 19");
+  expect(before.text()).toContain("Due May 19, 2027");
   before.unmount();
   const after = await see({ payments: [{ ...deposit, receivedOn: "2027-05-01" }] });
-  expect(after.text()).toContain("Received May 1");
-  expect(after.text()).not.toContain("Due May 19");
+  expect(after.text()).toContain("Received May 1, 2027");
+  expect(after.text()).not.toContain("Due May 19, 2027");
 });
 
 test("an agreement asks again after a new version", async () => {

@@ -200,7 +200,7 @@ test("a payment can be ticked, changed and deleted", async () => {
   const payment = { id: "1", title: "Deposit", amount: "1500.00", dueDate: "2027-01-02", receivedOn: null, late: true };
   const path = `/api${PAGE}/payments/1`;
   const page = await see({ payments: [payment] }, { [`PUT ${path}/received`]: undefined, [`PUT ${path}`]: undefined, [`DELETE ${path}`]: undefined });
-  expect(page.text()).toContain("$1,500.00Due Jan 2 Late");
+  expect(page.text()).toContain("$1,500.00Due Jan 2, 2027 Late");
   await page.user.click(press("Mark received: Deposit"));
   await waitFor(() => expect(page.sent).toHaveLength(1));
   expect(page.sent[0]?.body).toEqual({ received: true });

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { post, put, remove, upload } from "../api.ts";
 import { picked, type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
 import type { Made, Member, Payment, PlannerFile, PlannerWedding, Question } from "../types.ts";
-import { AUDIENCES, FILE_PROBLEMS, money, shortDay } from "../words.ts";
+import { AUDIENCES, FILE_PROBLEMS, money, shortDate, shortDay } from "../words.ts";
 import { AudienceSelect } from "./AudienceSelect.tsx";
 
 interface Props {
@@ -252,7 +252,7 @@ function PaymentRow({ wedding, payment }: Props & { payment: Payment }) {
       <strong>{payment.title}</strong>
       <span>{money(payment.amount)}</span>
       <span>
-        {payment.receivedOn ? `Received ${shortDay(payment.receivedOn)}` : payment.dueDate && `Due ${shortDay(payment.dueDate)}`}{" "}
+        {payment.receivedOn ? `Received ${shortDate(payment.receivedOn)}` : payment.dueDate && `Due ${shortDate(payment.dueDate)}`}{" "}
         {payment.late && <strong className="problem">Late</strong>}
       </span>
       <details>
