@@ -24,11 +24,13 @@ h2 { font-size: 3.4rem; line-height: 1.1; }
 .top { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 1.25rem 0; }
 .top a { padding: .65rem 0; }
 
-.paper { position: relative; filter: drop-shadow(0 1px 1px rgb(60 15 25 / .22)) drop-shadow(0 14px 18px rgb(60 15 25 / .18)); }
+/* Plain box shadows on purpose. filter: drop-shadow() and blend modes made this page slow on iPhones and iPads. */
+.paper { position: relative; }
+.paper::before { content: ""; position: absolute; inset: 4px; box-shadow: 0 2px 6px rgb(60 15 25 / .3), 0 14px 26px rgb(60 15 25 / .24); }
 .face { position: relative; background: var(--card) url(/img/cotton.webp) 0 0 / 200px; clip-path: var(--torn); }
 
 .desk { position: relative; display: grid; overflow-x: clip; place-items: center; padding: .9rem 1.25rem 2.5rem; }
-.envelope { position: absolute; top: 50%; left: 50%; width: max(118vw, 28rem); max-width: 60rem; aspect-ratio: 1.42; background: var(--burgundy) url(/img/laid.webp) 0 0 / 200px; background-blend-mode: soft-light; translate: -50% -50%; rotate: -7deg; }
+.envelope { position: absolute; top: 50%; left: 50%; width: max(118vw, 28rem); max-width: 60rem; aspect-ratio: 1.42; background: var(--burgundy) url(/img/envelope.webp) 0 0 / 200px; translate: -50% -50%; rotate: -7deg; }
 .invitation { width: min(100%, 63rem); rotate: .6deg; }
 .invitation .face { display: grid; align-content: start; justify-items: center; min-height: min(41rem, calc(100svh - 7rem)); padding: 2.2rem 1.5rem 17rem; text-align: center; }
 .invitation h1 { padding: .1em .08em 0; font-size: clamp(3.6rem, 21vw, 5.6rem); line-height: 1.05; }
@@ -38,7 +40,8 @@ h2 { font-size: 3.4rem; line-height: 1.1; }
 .button:hover { background: #56121f; }
 .social { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.2rem; margin-top: .5rem; }
 .social a { padding: .65rem 0; }
-.seal { position: absolute; right: .6rem; bottom: -1.6rem; display: grid; place-items: center; width: 7rem; height: 7rem; background: url(/img/seal.webp) 50% / contain no-repeat; color: #8a6a22; font-size: 1.55rem; line-height: 1; letter-spacing: -.04em; text-shadow: 0 1px 0 #ecd08a, 0 -1px 0 #6d5217; filter: drop-shadow(0 6px 7px rgb(40 10 18 / .38)); }
+.seal { position: absolute; z-index: 1; right: .6rem; bottom: -1.6rem; display: grid; place-items: center; width: 7rem; height: 7rem; background: url(/img/seal.webp) 50% / contain no-repeat; color: #8a6a22; font-size: 1.55rem; line-height: 1; letter-spacing: -.04em; text-shadow: 0 1px 0 #ecd08a, 0 -1px 0 #6d5217; }
+.seal::before { content: ""; position: absolute; z-index: -1; inset: 12%; border-radius: 50%; box-shadow: 0 7px 14px 6px rgb(40 10 18 / .42); }
 
 .print { padding: .6rem; background: #fff; box-shadow: 0 1px 2px rgb(60 15 25 / .28), 0 12px 22px rgb(60 15 25 / .2); }
 .main { position: relative; width: min(100% - 2.5rem, 58rem); margin: .5rem auto 0; rotate: -.6deg; }
