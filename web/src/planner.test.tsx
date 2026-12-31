@@ -30,14 +30,46 @@ test("the planner gets a message to send until the code is used up", async () =>
   expect(full.text()).not.toContain("ABCD-2345");
 });
 
+test("the planner is told when someone was turned away, and can let them in right there", async () => {
+  let turnedAway = true;
+  const here = (name: string, id: string, away: boolean) => ({ id, name, weddingDate: null, people: 2, turnedAway: away });
+  const answers = {
+    "GET /api/planner": () => ({
+      tasks: [],
+      weddings: [here("Sofia & James", WEDDING, turnedAway), here("Priya & Dan", "2", false)],
+    }),
+    [DATA]: () => plannerWedding({ openSpots: 0, turnedAway }),
+    [`POST /api${PAGE}/let-one-more-in`]: () => {
+      turnedAway = false;
+    },
+    [`DELETE /api${PAGE}/turned-away`]: () => {
+      turnedAway = false;
+    },
+  };
+  const home = await open("/planner", planner, answers);
+  expect(home.text()).toContain("Someone tried to join Sofia & James, but the join code is used up.");
+  expect(home.text()).not.toContain("join Priya & Dan");
+  await home.user.click(press("Let one more person in"));
+  await waitFor(() => expect(home.text()).not.toContain("Someone tried to join"));
+  expect(home.sent.map((each) => each.what)).toEqual([`POST /api${PAGE}/let-one-more-in`]);
+  home.unmount();
+
+  turnedAway = true;
+  const wedding = await open(PAGE, planner, answers);
+  expect(wedding.text()).toContain("tell them to type the same code again");
+  await wedding.user.click(press("Leave them out"));
+  await waitFor(() => expect(wedding.text()).not.toContain("Someone tried to join"));
+  expect(wedding.sent.map((each) => each.what)).toEqual([`DELETE /api${PAGE}/turned-away`]);
+});
+
 test("planner home lists open to-dos from every wedding by date", async () => {
   const tasks = [plannerTask("Overdue", { dueDate: "2027-01-02", late: true, weddingName: "Priya & Dan" })];
   const page = await open("/planner", planner, {
     "GET /api/planner": {
       tasks: [...tasks, plannerTask("Guest count", { forCouple: true })],
       weddings: [
-        { id: "1", name: "Priya & Dan", weddingDate: "2027-08-07", people: 0 },
-        { id: "2", name: "Sofia & James", weddingDate: null, people: 2 },
+        { id: "1", name: "Priya & Dan", weddingDate: "2027-08-07", people: 0, turnedAway: false },
+        { id: "2", name: "Sofia & James", weddingDate: null, people: 2, turnedAway: false },
       ],
     },
   });
@@ -381,7 +413,9 @@ test("each spot for a photo has its own picture, and changing one leaves the oth
 
 test("the business name is on every page", async () => {
   const page = await see({});
-  expect(screen.getByRole("link", { name: "Juniper & Vale" }).getAttribute("href")).toBe("/planner");
+  expect(screen.getByRole("link", { name: "Juniper & Vale" }).getAttribute("href")).toBe("/");
+  await page.user.click(screen.getByRole("link", { name: "Weddings" }));
+  expect(page.at()).toBe("/planner");
   page.unmount();
   await open("/join", { ...planner, role: null });
   expect(screen.getByRole("link", { name: "Juniper & Vale" }).getAttribute("href")).toBe("/");

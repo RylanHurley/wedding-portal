@@ -140,7 +140,7 @@ test("the couple's calendar shows theirs", async () => {
     },
   });
   expect(screen.getByRole("heading", { name: "October 2027" })).toBeTruthy();
-  expect(screen.getByText("Your wedding").className).toBe("big-day");
+  expect(within(screen.getByRole("main")).getByText("Your wedding").className).toBe("big-day");
   expect(screen.getByText("Steam the veil").textContent).toBe("Steam the veilLate");
   expect(screen.getByRole("link", { name: "Month before" }).getAttribute("href")).toBe(`${PAGE}/calendar?month=2027-09`);
   expect(page.text()).toContain("Thu, Oct 14");
@@ -193,6 +193,7 @@ test("every link in the preview opens for the planner", async () => {
   // The server's test opens each of these.
   expect(new Set(addresses)).toEqual(
     new Set([
+      "/",
       "/planner",
       `/planner/weddings/${WEDDING}`,
       `${PREVIEW}/documents/contract`,

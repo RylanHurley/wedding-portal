@@ -116,6 +116,43 @@ test("after signing out, the back button shows nothing", async ({ planner, phone
   await expect(couple.getByRole("heading", { level: 1 })).toContainText("Lena");
 });
 
+test("someone turned away gets in once the planner says so", async ({ planner, phone }) => {
+  const name = unique("Full house");
+  const code = await addWedding(planner, name);
+  for (const person of ["Ada", "Ben"]) {
+    const couple = await phone();
+    await join(couple, code, person);
+    await expect(couple.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+  const cousin = await phone();
+  await cousin.goto("/join");
+  await cousin.getByLabel("Code").fill(code);
+  await cousin.getByRole("button", { name: "Continue" }).click();
+  await expect(cousin.getByRole("alert")).toContainText("Ask your planner to let you in");
+
+  await planner.goto("/planner");
+  const note = planner.getByRole("status").filter({ hasText: name });
+  await expect(note).toContainText("the join code is used up");
+  await note.getByRole("button", { name: "Let one more person in" }).click();
+  await expect(note).toHaveCount(0);
+
+  await cousin.getByRole("button", { name: "Continue" }).click();
+  await expect(cousin.getByLabel("Your name")).toBeVisible();
+});
+
+test("the business name opens the website, and there is a way back", async ({ planner, phone }) => {
+  const code = await addWedding(planner, unique("Website"));
+  const couple = await phone();
+  await join(couple, code, "Zoe");
+  await expect(couple.getByRole("heading", { level: 1 })).toBeVisible();
+  for (const [page, back, home] of [[planner, "Your weddings", /\/planner$/], [couple, "Your wedding", /\/weddings\//]] as const) {
+    await page.locator("header.bar a").first().click();
+    await expect(page).toHaveURL("/");
+    await page.getByRole("link", { name: back, exact: true }).click();
+    await expect(page).toHaveURL(home);
+  }
+});
+
 test("signing out everywhere reaches the other phone", async ({ planner, phone }) => {
   const code = await addWedding(planner, unique("Two phones"));
   const first = await phone();

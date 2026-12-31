@@ -78,6 +78,17 @@ def test_what_the_planner_writes_is_what_everyone_sees(world: World, boss: Phone
         assert part in page
 
 
+def test_someone_signed_in_gets_a_way_back_from_the_website(
+    world: World, wedding: UUID, boss: Phone, sofia: Phone
+) -> None:
+    for phone, words, home in ((boss, "Your weddings", "/planner"), (sofia, "Your wedding", "/weddings")):
+        page = phone.get("/").text
+        assert f'<a href="/home">{words}</a>' in page
+        assert ">Login<" not in page
+        assert phone.follow("/home")[0] == home
+    assert "/home" not in world.phone().get("/").text
+
+
 def test_empty_boxes_leave_nothing_behind(world: World, boss: Phone) -> None:
     assert save(boss).status_code == 204
     page = website(world)

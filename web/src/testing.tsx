@@ -134,6 +134,7 @@ export const plannerWedding = (changes: Partial<PlannerWedding> = {}): PlannerWe
   weddingDate: null,
   place: null,
   openSpots: 2,
+  turnedAway: false,
   joinCode: "ABCD-2345",
   joinMessage: "Hi! I made a private page for your wedding.\n\nType this code: ABCD-2345",
   people: [],

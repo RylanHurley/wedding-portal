@@ -210,6 +210,7 @@ export interface PlannerWedding {
   weddingDate: string | null;
   place: string | null;
   openSpots: number;
+  turnedAway: boolean;
   joinCode: string;
   joinMessage: string;
   people: Member[];
@@ -265,4 +266,5 @@ export interface WeddingSummary {
   name: string;
   weddingDate: string | null;
   people: number;
+  turnedAway: boolean;
 }

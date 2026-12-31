@@ -62,6 +62,7 @@ class PlannerWedding(Answer):
     wedding_date: date | None
     place: str | None
     open_spots: int
+    turned_away: bool
     join_code: str
     join_message: str
     people: list[Member]
@@ -319,6 +320,7 @@ def wedding(wedding_id: UUID, request: Request, portal: Site, conn: Tx) -> Plann
         wedding_date=found.wedding_date,
         place=found.place,
         open_spots=found.open_spots,
+        turned_away=found.turned_away,
         join_code=code,
         join_message=f"Hi! I made a private page for your wedding. Open {base_address(request)}/join and type this "
         f"code: {code}\n\nYou can each make your own account, and you'll stay signed in.",
@@ -365,6 +367,11 @@ def replace_code(wedding_id: UUID, conn: Tx) -> None:
 @in_wedding.post("/let-one-more-in", status_code=204)
 def let_one_more_in(wedding_id: UUID, conn: Tx) -> None:
     weddings.let_one_more_in(conn, wedding_id)
+
+
+@in_wedding.delete("/turned-away", status_code=204)
+def leave_out(wedding_id: UUID, conn: Tx) -> None:
+    weddings.leave_out(conn, wedding_id)
 
 
 @in_wedding.delete("/people/{membership_id}", status_code=204)

@@ -10,7 +10,7 @@ interface Props {
   wedding: PlannerWedding;
 }
 
-const pathOf = (wedding: PlannerWedding) => `/api/planner/weddings/${wedding.id}`;
+const pathOf = (wedding: Pick<PlannerWedding, "id">) => `/api/planner/weddings/${wedding.id}`;
 
 export function Documents({ wedding }: Props) {
   const navigate = useNavigate();
@@ -226,6 +226,28 @@ export function Notes({ wedding }: Props) {
   );
 }
 
+/** Shown until the planner lets them in or says no. The site doesn't know who it was, only that they had the code. */
+export function TurnedAway({ wedding }: { wedding: Pick<PlannerWedding, "id" | "name"> }) {
+  return (
+    <div className="notice turned-away" role="status">
+      <p><strong>Someone tried to join {wedding.name}, but the join code is used up.</strong></p>
+      <p>If you let them in, tell them to type the same code again.</p>
+      <div className="actions">
+        <LetOneMoreIn wedding={wedding} />
+        <SaveForm send={() => remove(`${pathOf(wedding)}/turned-away`)}><button className="quiet">Leave them out</button></SaveForm>
+      </div>
+    </div>
+  );
+}
+
+function LetOneMoreIn({ wedding, second = false }: { wedding: Pick<PlannerWedding, "id">; second?: boolean }) {
+  return (
+    <SaveForm send={() => post(`${pathOf(wedding)}/let-one-more-in`)}>
+      <button className={second ? "second" : undefined}>Let one more person in</button>
+    </SaveForm>
+  );
+}
+
 export function Couple({ wedding }: Props) {
   return (
     <section className="panel" id="people">
@@ -242,9 +264,7 @@ export function Couple({ wedding }: Props) {
       ) : (
         <>
           <p>Everyone's in, so the join code is switched off.</p>
-          <SaveForm send={() => post(`${pathOf(wedding)}/let-one-more-in`)}>
-            <button className="second">Let one more person in</button>
-          </SaveForm>
+          <LetOneMoreIn wedding={wedding} second />
         </>
       )}
     </section>
@@ -257,7 +277,7 @@ function MemberRow({ wedding, member }: Props & { member: Member }) {
       <div className="who"><strong>{member.name}</strong><span>{member.email}</span></div>
       <details>
         <summary aria-label={`Remove ${member.name}`}>Remove</summary>
-        <p>They lose access right away, and the join code changes.</p>
+        <p>They lose access right away, and the join code changes. A message you already sent won't work anymore.</p>
         <SaveForm send={() => remove(`${pathOf(wedding)}/people/${member.id}`)}>
           <button className="danger">Remove {member.name}</button>
         </SaveForm>

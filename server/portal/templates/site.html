@@ -20,7 +20,8 @@
 	{% if page.tiktok %}{{ caller("TikTok", page.tiktok) }}{% endif %}
 {% endmacro %}
 <header class="top">
-	<a href="/login">Login</a>
+	{% if user %}<a href="/home">{{ "Your weddings" if user.is_planner else "Your wedding" }}</a>
+	{% else %}<a href="/login">Login</a>{% endif %}
 </header>
 <div class="desk">
 	<div class="paper invitation">
