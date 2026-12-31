@@ -141,6 +141,29 @@ def test_an_agreement_counts_only_for_the_version_they_read(
     assert len(agreements(world, terms)) == 1
 
 
+def test_one_of_the_couple_agrees_for_both(
+    world: World, wedding: UUID, sofia: Phone, boss: Phone, planning: str, page: str
+) -> None:
+    james = world.member("James", wedding)
+    terms = published(world, wedding, Audience.COUPLE, "terms")
+    path = f"{page}/documents/{terms}"
+
+    def asked_to_agree(phone: Phone) -> bool:
+        needs: bool = phone.json(page)["documents"][0]["needsYourOk"]
+        assert needs == (phone.json(path)["agreedAs"] is None)
+        return needs
+
+    assert (asked_to_agree(sofia), asked_to_agree(james)) == (True, True)
+    james.post(f"{path}/agree", {"version": 1, "name": "James Cole"})
+    assert (asked_to_agree(sofia), asked_to_agree(james)) == (False, False)
+    assert sofia.json(path)["agreedAs"] == "James Cole"
+
+    # He turns out to be the wrong James. What he agreed to stays on record, but it isn't the couple's answer.
+    assert boss.delete(f"{planning}/people/{world.membership(james, wedding)}").status_code == 204
+    assert asked_to_agree(sofia)
+    assert len(agreements(world, terms)) == 1
+
+
 def test_dates_use_the_planners_time_zone_not_the_servers(world: World, wedding: UUID, sofia: Phone, page: str) -> None:
     path = f"{page}/documents/{published(world, wedding, Audience.COUPLE, 'terms')}"
     sofia.post(f"{path}/agree", {"version": 1, "name": "Sofia"})

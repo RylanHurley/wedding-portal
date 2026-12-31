@@ -171,12 +171,21 @@ def get_for_couple(conn: Connection, wedding_id: UUID, document_id: UUID, zone: 
     return document
 
 
-def agreement(conn: Connection, document: Document, person_id: UUID | None, zone: ZoneInfo) -> Agreement | None:
-    """This person's agreement to the version they see now. An older version's agreement doesn't count."""
-    for found in agreements(conn, document.id, zone):
-        if found.person_id == person_id and found.number == document.version:
-            return found
-    return None
+def agreement(conn: Connection, document: Document, zone: ZoneInfo) -> Agreement | None:
+    """One of the couple agrees for both. Not for an older version, and not from someone who was removed since."""
+    return row(
+        conn,
+        Agreement,
+        """
+        select a.person_id, a.number, a.typed_name, p.email, (a.agreed_at at time zone %(zone)s)::date as agreed_on
+        from agreement a join person p on p.id = a.person_id join document d on d.id = a.document_id
+            join membership m on m.wedding_id = d.wedding_id and m.person_id = a.person_id
+        where a.document_id = %(id)s and a.number = %(version)s order by a.agreed_at limit 1
+        """,
+        id=document.id,
+        version=document.version,
+        zone=zone.key,
+    )
 
 
 def agree(

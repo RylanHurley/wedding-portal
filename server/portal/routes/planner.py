@@ -25,7 +25,7 @@ from portal import (
 from portal.answers import Answer
 from portal.checklist import ChecklistItem, Unit
 from portal.context import Site, Tx, TxRoute, base_address
-from portal.couple_pages import CoupleCalendar, CoupleDocumentPage, CoupleWedding, Viewer
+from portal.couple_pages import CoupleCalendar, CoupleDocumentPage, CoupleWedding
 from portal.documents import Agreement
 from portal.errors import Problem
 from portal.files import MAX_BYTES, PlannerFile
@@ -522,30 +522,30 @@ def delete_payment(wedding_id: UUID, payment_id: UUID, conn: Tx) -> None:
 # A wedding the way its couple sees it. Only looks: there is nothing here that changes anything.
 
 
-def _viewer(conn: Connection, wedding_id: UUID) -> Viewer:
-    """Agreements are per person, so this follows the first one who joined."""
+def _someone(conn: Connection, wedding_id: UUID) -> str | None:
+    """Whose page she is told this is. They both see the same one."""
     people = weddings.people(conn, wedding_id)
-    return Viewer(people[0].person_id, people[0].name) if people else Viewer(None)
+    return people[0].name if people else None
 
 
 @in_wedding.get("/preview")
 def preview(wedding_id: UUID, portal: Site, conn: Tx) -> CoupleWedding:
     found = weddings.get(conn, wedding_id)
     return couple_pages.wedding_page(
-        conn, found, _viewer(conn, wedding_id), portal.settings.today(), portal.settings.time_zone
+        conn, found, _someone(conn, wedding_id), portal.settings.today(), portal.settings.time_zone
     )
 
 
 @in_wedding.get("/preview/documents/{document_id}")
 def preview_document(wedding_id: UUID, document_id: UUID, portal: Site, conn: Tx) -> CoupleDocumentPage:
     found = weddings.get(conn, wedding_id)
-    return couple_pages.document_page(conn, found, document_id, _viewer(conn, wedding_id), portal.settings.time_zone)
+    return couple_pages.document_page(conn, found, document_id, _someone(conn, wedding_id), portal.settings.time_zone)
 
 
 @in_wedding.get("/preview/calendar")
 def preview_calendar(wedding_id: UUID, portal: Site, conn: Tx, month: str | None = None) -> CoupleCalendar:
     found = weddings.get(conn, wedding_id)
-    return couple_pages.calendar_page(conn, found, month, _viewer(conn, wedding_id), portal.settings.today())
+    return couple_pages.calendar_page(conn, found, month, _someone(conn, wedding_id), portal.settings.today())
 
 
 def _check_size(file: UploadFile) -> Any:
