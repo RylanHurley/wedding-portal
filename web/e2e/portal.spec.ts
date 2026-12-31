@@ -182,7 +182,7 @@ test("the planner's website changes when she saves it", async ({ planner, phone 
   await planner.goto("/planner/website");
   const words = unique("Est.");
   await planner.getByLabel("One line under your name").fill(words);
-  await planner.getByRole("button", { name: "Save" }).click();
+  await planner.getByRole("button", { name: "Save", exact: true }).click();
   await expect(planner.getByRole("status")).toHaveText("Saved. Your website shows it now.");
   const visitor = await phone();
   await visitor.goto("/");
@@ -192,7 +192,7 @@ test("the planner's website changes when she saves it", async ({ planner, phone 
 test("what a visitor writes reaches the planner's inbox", async ({ planner, phone }) => {
   const visitor = await phone();
   await visitor.goto("/");
-  await visitor.getByRole("link", { name: "Write to me" }).click();
+  await visitor.getByRole("link", { name: "Write to me" }).first().click();
   const words = unique("Are you free in June?");
   await visitor.getByLabel("Your name").fill("Lena");
   await visitor.getByLabel("Your email").fill("lena@example.com");

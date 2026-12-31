@@ -34,8 +34,11 @@ class Site(Answer):
     facebook: str
     tiktok: str
     photo_version: str
+    photo_words: str
+    """What is in the photo, for people who can't see it."""
     extra_photos: dict[Spot, str]
     """The version of each one that is there."""
+    extra_photo_words: dict[Spot, str]
 
     @property
     def has_contact(self) -> bool:
@@ -91,8 +94,9 @@ def get(conn: Connection) -> Site:
         conn,
         Site,
         """
-        select name, tagline, about, email, phone, instagram, facebook, tiktok, photo_version,
-            (select coalesce(json_object_agg(spot, version), '{}') from extra_photo) as extra_photos
+        select name, tagline, about, email, phone, instagram, facebook, tiktok, photo_version, photo_words,
+            (select coalesce(json_object_agg(spot, version), '{}') from extra_photo) as extra_photos,
+            (select coalesce(json_object_agg(spot, words), '{}') from extra_photo) as extra_photo_words
         from site
         """,
     )
@@ -140,20 +144,30 @@ def change_photo(db: Database, original: BinaryIO, spot: Spot | None = None) -> 
         return False
     with db.transaction() as conn:
         if spot is None:
-            conn.execute("update site set photo = %s, photo_version = %s", (ready, secrets.token_hex(4)))
+            conn.execute(
+                "update site set photo = %s, photo_version = %s, photo_words = ''", (ready, secrets.token_hex(4))
+            )
         else:
             conn.execute(
                 """
                 insert into extra_photo (spot, content, version) values (%s, %s, %s)
-                on conflict (spot) do update set content = excluded.content, version = excluded.version
+                on conflict (spot) do update set content = excluded.content, version = excluded.version, words = ''
                 """,
                 (spot, ready, secrets.token_hex(4)),
             )
     return True
 
 
+def describe_photo(conn: Connection, spot: Spot | None, words: str) -> None:
+    """A new photo starts without words, so these always belong to the one that is up."""
+    if spot is None:
+        conn.execute("update site set photo_words = %s where photo is not null", (words,))
+    else:
+        conn.execute("update extra_photo set words = %s where spot = %s", (words, spot))
+
+
 def remove_photo(conn: Connection) -> None:
-    conn.execute("update site set photo = null, photo_version = ''")
+    conn.execute("update site set photo = null, photo_version = '', photo_words = ''")
 
 
 def remove_extra_photo(conn: Connection, spot: Spot) -> None:

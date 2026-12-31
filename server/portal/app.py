@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
+from portal import site
 from portal.context import Portal
 from portal.cookies import Cookies
 from portal.database import Database
@@ -51,13 +52,19 @@ PAGES = [
 
 def create_app(settings: Settings | None = None, web: Path = WEB) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
+    db = Database(settings.database)
+
+    def business_name() -> str:
+        with db.transaction() as conn:
+            return site.get(conn).name
+
     portal = Portal(
         settings=settings,
-        db=Database(settings.database),
+        db=db,
         cookies=Cookies(settings.secure_cookies),
         email=EmailSender(settings),
         google=Google(settings),
-        shell=Shell(web),
+        shell=Shell(web, business_name),
     )
 
     @asynccontextmanager
@@ -74,8 +81,8 @@ def create_app(settings: Settings | None = None, web: Path = WEB) -> FastAPI:
     for routes in (public, account, couple, planner, files):
         app.include_router(routes.router)
 
-    def page() -> Response:
-        return portal.shell.page()
+    def page(request: Request) -> Response:
+        return portal.shell.page(signing_in=request.url.path.startswith(("/login", "/join")))
 
     for path in PAGES:
         app.add_api_route(path, page, methods=["GET"], response_class=Response)

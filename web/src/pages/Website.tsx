@@ -19,9 +19,21 @@ const SPOTS: { spot: Spot; title: string; hint: string }[] = [
   { spot: "TALL", title: "Tall photo", hint: "Flowers, a dress or a doorway." },
 ];
 
-/** One spot for a photo on the website. `address` is where everyone sees it, and the planner's own is built the same way. */
-function Photo({ title, hint, address, version }: { title: string; hint: string; address: string; version: string }) {
+interface PhotoProps {
+  title: string;
+  hint: string;
+  /** Not there for the main photo. */
+  spot?: Spot | null;
+  version: string;
+  /** What is in it, for people who can't see it. */
+  words: string;
+}
+
+/** One spot for a photo on the website. */
+function Photo({ title, hint, spot = null, version, words }: PhotoProps) {
   const [said, say] = useState<Said | null>(null);
+  // Where everyone sees it. The planner's own address is built the same way.
+  const address = spot ? `/photo/${spot}` : "/photo";
   const id = address.slice(1).replace("/", "-");
   const mine = `/api/planner/website${address}`;
   return (
@@ -46,6 +58,23 @@ function Photo({ title, hint, address, version }: { title: string; hint: string;
         </div>
         <button>Upload</button>
       </SaveForm>
+      {version && (
+        <SaveForm
+          className="line two"
+          key={version + words}
+          say={say}
+          send={async (form) => {
+            await put("/api/planner/website/photo-words", { spot, words: typed(form, "words") });
+            return "Saved.";
+          }}
+        >
+          <div>
+            <label htmlFor={`${id}-words`}>What's in it, for people who can't see it</label>
+            <input id={`${id}-words`} name="words" maxLength={200} defaultValue={words} placeholder="A table set in blush and gold" />
+          </div>
+          <button className="second">Save description</button>
+        </SaveForm>
+      )}
       {version && <SaveForm say={say} send={() => remove(mine)}><button className="quiet">Remove photo</button></SaveForm>}
     </section>
   );
@@ -97,9 +126,9 @@ export function Website() {
       <section className="panel">
         <h2>Photos</h2>
         <p>Spots you leave empty don't show. JPEG or PNG.</p>
-        <Photo title="Main photo" hint="The big one near the top. It also shows when someone shares your link." address="/photo" version={page.photoVersion} />
+        <Photo title="Main photo" hint="The big one near the top. It also shows when someone shares your link." version={page.photoVersion} words={page.photoWords} />
         {SPOTS.map(({ spot, title, hint }) => (
-          <Photo key={spot} title={title} hint={hint} address={`/photo/${spot}`} version={page.extraPhotos[spot] ?? ""} />
+          <Photo key={spot} title={title} hint={hint} spot={spot} version={page.extraPhotos[spot] ?? ""} words={page.extraPhotoWords[spot] ?? ""} />
         ))}
       </section>
     </Page>

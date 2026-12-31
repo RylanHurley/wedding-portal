@@ -53,6 +53,7 @@ OPEN_TO_EVERYONE = {
     "/",
     "/privacy",
     "/photo",
+    "/icon.png",
     "/photo/ABOUT",
     "/photo/WIDE",
     "/photo/TALL",
@@ -142,7 +143,7 @@ class Gate:
         if changes and path not in NO_ACCOUNT_USED and not self._from_our_own_page(request):
             answer = JSONResponse({"problem": "FORM_TOKEN", "fields": []}, 403)
         elif not _allowed(who_may_open(path), user):
-            answer = self._refusal(path, user)
+            answer = await run_in_threadpool(self._refusal, path, user)
         elif changes:
             upload = request.headers.get("content-type", "").startswith("multipart/")
             most = MOST_UPLOAD if upload and user is not None and user.is_planner else MOST_FORM

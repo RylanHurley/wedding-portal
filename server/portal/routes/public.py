@@ -8,7 +8,7 @@ from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError, field_validator
 
-from portal import limits, people, site
+from portal import icon, limits, people, site
 from portal.context import MaybeUser, Portal, Site, Tx, TxRoute, base_address
 from portal.database import value
 from portal.errors import NotFoundError
@@ -103,6 +103,12 @@ def privacy(request: Request, conn: Tx) -> Response:
     """What the portal keeps about people. Change its words whenever that changes."""
     context = {"page": site.get(conn), "signed_in_days": people.LIFE.days}
     return templates.TemplateResponse(request, "privacy.html", context)
+
+
+@router.get("/icon.png")
+def tab_icon(portal: Site, conn: Tx) -> Response:
+    ready = icon.draw(portal.shell.web, site.get(conn).initial)
+    return Response(ready, media_type="image/png", headers={"Cache-Control": "max-age=86400, public"})
 
 
 @router.get("/photo")

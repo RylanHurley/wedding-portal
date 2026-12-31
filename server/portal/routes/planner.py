@@ -135,6 +135,12 @@ class PublishForm(Form):
     text: Annotated[LongText, AfterValidator(lambda text: _not_blank(text))]
 
 
+class PhotoWordsForm(Form):
+    spot: Spot | None
+    """None is the main photo."""
+    words: Annotated[str, text(200, least=0)]
+
+
 class DocumentSettingsForm(Form):
     title: Title
     audience: Audience
@@ -287,6 +293,11 @@ def change_extra_photo(spot: Spot, file: UploadFile, portal: Site) -> None:
         raise Problem(413, "TOO_BIG")
     if not site.change_photo(portal.db, file.file, spot):
         raise Problem(400, "NOT_A_PHOTO")
+
+
+@router.put("/website/photo-words", status_code=204)
+def describe_photo(form: PhotoWordsForm, conn: Tx) -> None:
+    site.describe_photo(conn, form.spot, form.words)
 
 
 @router.delete("/website/photo", status_code=204)

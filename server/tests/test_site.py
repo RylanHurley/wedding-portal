@@ -89,6 +89,51 @@ def test_someone_signed_in_gets_a_way_back_from_the_website(
     assert "/home" not in world.phone().get("/").text
 
 
+def test_every_tab_has_her_name_and_her_seal(world: World, wedding: UUID, boss: Phone, sofia: Phone) -> None:
+    assert boss.put("/api/planner/website", {"name": "<b>Vale & Co"}).status_code == 204
+    name = "&lt;b&gt;Vale &amp; Co"
+    # The name is there before any script runs, also on pages that are refused or don't exist.
+    for phone, path, status in (
+        (world.phone(), "/login", 200),
+        (world.phone(), "/join", 200),
+        (boss, "/planner", 200),
+        (sofia, f"/weddings/{wedding}", 200),
+        (sofia, "/planner", 403),
+    ):
+        page = phone.get(path)
+        assert page.status_code == status, path
+        assert f"<title>{name}</title>" in page.text, path
+        assert f'<a href="/">{name}</a>' in page.text, path
+        assert "<b>" not in page.text, path
+    icons = []
+    for each in ("Vale", "Vesper", "Juniper", "..."):
+        save(boss, name=each)
+        icon = world.phone().get("/icon.png")
+        assert (icon.status_code, icon.headers["content-type"]) == (200, "image/png")
+        assert Image.open(BytesIO(icon.content)).size == (180, 180)
+        icons.append(icon.content)
+    assert icons[0] == icons[1]
+    assert len(set(icons)) == 3
+
+
+def test_each_photo_says_what_is_in_it(world: World, boss: Phone, sofia: Phone) -> None:
+    """For people who hear the page. The words belong to one photo, so a new one starts without."""
+    save(boss)
+    words = "/api/planner/website/photo-words"
+    photo = encode(Image.new("RGB", (40, 30), "pink"), "png")
+    for spot in (None, "WIDE"):
+        where = f"/api/planner/website/photo{f'/{spot}' if spot else ''}"
+        assert boss.put(words, {"spot": spot, "words": "Too early"}).status_code == 204
+        assert boss.upload("PUT", where, "x.png", photo).status_code == 204
+        assert 'alt="Photo from Juniper &amp; Vale"' in website(world)
+        assert boss.put(words, {"spot": spot, "words": 'A "blush" table'}).status_code == 204
+        assert 'alt="A &#34;blush&#34; table"' in website(world)
+        assert boss.upload("PUT", where, "x.png", photo).status_code == 204
+        assert "blush" not in website(world)
+    assert sofia.put(words, {"spot": None, "words": "Mine"}).status_code == 403
+    assert boss.put(words, {"spot": None, "words": "x" * 201}).status_code == 400
+
+
 def test_empty_boxes_leave_nothing_behind(world: World, boss: Phone) -> None:
     assert save(boss).status_code == 204
     page = website(world)
