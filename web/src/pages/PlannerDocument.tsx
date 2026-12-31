@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useLoaderData, useNavigate } from "react-router";
 import { get, post, put, remove } from "../api.ts";
-import { Page } from "../Page.tsx";
 import { type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
 import type { PlannerDocument as Document } from "../types.ts";
 import { AUDIENCES, shortDate, shortDay } from "../words.ts";
 import { AudienceSelect } from "./AudienceSelect.tsx";
+import { PlannerPage } from "./PlannerPage.tsx";
 
 export function PlannerDocument() {
   const document = useLoaderData<Document>();
@@ -31,7 +31,7 @@ export function PlannerDocument() {
   }
 
   return (
-    <Page title={document.title} bar kind="work">
+    <PlannerPage title={document.title}>
       <p><Link to={wedding}>{document.weddingName}</Link></p>
       <h1>{document.title}</h1>
       <Says said={said} />
@@ -122,6 +122,6 @@ export function PlannerDocument() {
           </SaveForm>
         </details>
       </section>
-    </Page>
+    </PlannerPage>
   );
 }

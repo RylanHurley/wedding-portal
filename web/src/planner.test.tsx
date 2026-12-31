@@ -429,6 +429,27 @@ test("she says what is in a photo", async () => {
   expect(within(screen.getByRole("region", { name: "Tall photo" })).queryByLabelText(/What's in it/)).toBeNull();
 });
 
+test("every wedding is listed next to her pages, with the open one marked, and a new one joins the list", async () => {
+  const listed = [
+    { id: WEDDING, name: "Sofia & Jim", weddingDate: "2027-06-19", people: 1, turnedAway: false },
+    { id: "2", name: "Priya & Dan", weddingDate: null, people: 0, turnedAway: false },
+  ];
+  let times = 0;
+  const page = await open(`/planner/weddings/${WEDDING}`, planner, {
+    [`GET /api/planner/weddings/${WEDDING}`]: plannerWedding(),
+    "GET /api/planner/weddings": () => (++times === 1 ? listed.slice(0, 1) : listed),
+    "GET /api/planner/checklist": [],
+  });
+  const list = () => within(screen.getByRole("navigation", { name: "Weddings and pages" }));
+  expect(list().getByRole("link", { name: /Sofia & Jim/ }).getAttribute("aria-current")).toBe("page");
+  expect(list().queryByRole("link", { name: /Priya/ })).toBeNull();
+  await page.user.click(list().getByRole("link", { name: "Your checklist" }));
+  await screen.findByRole("heading", { level: 1, name: "Your checklist" });
+  expect(list().getByRole("link", { name: /Priya & Dan/ }).textContent).toContain("No date yetNobody joined yet");
+  expect(list().getByRole("link", { name: /Sofia & Jim/ }).getAttribute("aria-current")).toBeNull();
+  expect(list().getByRole("link", { name: "New wedding" }).getAttribute("href")).toBe("/planner#new");
+});
+
 test("the business name is on every page", async () => {
   const page = await see({});
   expect(screen.getByRole("link", { name: "Juniper & Vale" }).getAttribute("href")).toBe("/");

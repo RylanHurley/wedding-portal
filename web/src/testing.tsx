@@ -34,7 +34,7 @@ export interface Sent {
 /** Opens a page. `answers` are what the server says, by method and address. Anything else is "not found". */
 export async function open(address: string, me: Me, answers: Record<string, Answer> = {}) {
   const sent: Sent[] = [];
-  const all: Record<string, Answer> = { "GET /api/me": me, ...answers };
+  const all: Record<string, Answer> = { "GET /api/me": me, "GET /api/planner/weddings": [], ...answers };
   vi.stubGlobal("fetch", async (path: string, { method = "GET", headers = {}, body }: RequestInit = {}) => {
     const what = `${method} ${path}`;
     const read = typeof body === "string" ? JSON.parse(body) : body;
