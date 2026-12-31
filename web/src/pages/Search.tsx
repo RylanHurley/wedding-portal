@@ -1,6 +1,6 @@
 import { Form, Link, useLoaderData, useSearchParams } from "react-router";
-import { Page } from "../Page.tsx";
 import type { SearchResult } from "../types.ts";
+import { PlannerPage } from "./PlannerPage.tsx";
 
 export function SearchBox({ text = "" }: { text?: string }) {
   return (
@@ -26,8 +26,8 @@ export function Search() {
   const results = useLoaderData<SearchResult[]>();
   const text = useSearchParams()[0].get("q") ?? "";
   return (
-    <Page title="Search" bar kind="work">
-      <p><Link to="/planner">All weddings</Link></p>
+    <PlannerPage title="Search">
+      <p className="narrow"><Link to="/planner">All weddings</Link></p>
       <h1>Search</h1>
       <SearchBox text={text} />
       {text && results.length === 0 && <p>Nothing matches. Try fewer letters.</p>}
@@ -42,7 +42,7 @@ export function Search() {
           ))}
         </ul>
       )}
-    </Page>
+    </PlannerPage>
   );
 }
 

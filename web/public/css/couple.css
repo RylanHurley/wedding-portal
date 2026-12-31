@@ -1,15 +1,10 @@
 /* The couple's pages: the same stationery as the public website, on black cherry velvet.
    The planner's pages and signing in use portal.css. The lace, paper and flowers are shared with site.css. */
-@font-face { font-family: "Pinyon Script"; src: url(/fonts/pinyon-script.woff2) format("woff2"); font-display: block; }
-@font-face { font-family: "Libre Caslon Text"; src: url(/fonts/libre-caslon-text.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Libre Caslon Text"; font-style: italic; src: url(/fonts/libre-caslon-text-italic.woff2) format("woff2"); font-display: swap; }
 .paper {
 	--wall: #2d0a13; --glow: #5c1a2a; --accent: #6b1a2b; --on-wall: #f8ebdc; --gold: #c9a24b;
-	--card: #fffaf1; --ink: #35121a; --soft: #6b444b; --line: #e3d3c6; --green: var(--accent); --red: #a11d2e;
+	--card: #fffaf1; --ink: #35121a; --soft: #6b444b; --line: #e3d3c6;
 	--cotton: var(--card) url(/img/cotton.webp) 0 0 / 200px;
 	--lift: 0 .6rem 2rem rgb(15 2 6 / .4);
-	--script: "Pinyon Script", "Snell Roundhand", "Segoe Script", cursive;
-	--serif: "Libre Caslon Text", Baskerville, Georgia, serif;
 	min-height: 100svh; overflow-x: clip; color: var(--on-wall);
 	background: url(/img/velvet.webp) 0 0 / 110px, radial-gradient(75rem 48rem at 50% 14rem, var(--glow), transparent) no-repeat, var(--wall);
 	font: 1.0625rem/1.6 var(--serif);
@@ -19,8 +14,8 @@ html:has(.paper) { background: #2d0a13; }
 .paper :focus-visible { outline-color: var(--gold); }
 .paper h1, .paper h2 { font-family: var(--script); font-weight: 400; overflow-wrap: break-word; }
 .paper h2 { margin: 0 0 .9rem; font-size: 2.7rem; line-height: 1.1; }
-.paper .bar { border: 0; padding: .6rem 1.1rem; }
-.paper .bar a, .paper .bar button { color: var(--on-wall); font: 1rem/1.5 var(--serif); }
+.paper .bar { padding: .6rem 1.1rem; background: none; }
+.paper .bar :is(a, button) { font: 1rem/1.5 var(--serif); }
 .paper summary { color: inherit; }
 .paper .note { color: inherit; font-size: .95rem; }
 .paper p > a:only-child:not(.button) { padding: .6rem 0; }
@@ -74,6 +69,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .suite li strong { font-weight: 400; }
 .suite li > div span, .paper .cards span:not(.chip) { color: var(--soft); font-size: .95rem; font-style: italic; }
 .suite .tick { display: grid; place-items: center; width: 2.75rem; margin-left: -.55rem; padding: 0; border: 0; background: none; color: var(--accent); }
+.suite .tick::before { content: none; }
 .tick span { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1.5px solid var(--accent); border-radius: 4px 3px 5px 3px; font: 700 1.1rem/1 system-ui, sans-serif; }
 .tick:enabled:hover span { background: #f3e3e0; }
 .done .tick span { background: var(--accent); color: #fff; }
@@ -120,7 +116,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .paper .month p { border-color: var(--accent); background: #f3e3e0; }
 .paper .month .big-day { background: var(--accent); font: 1.7rem/1.2 var(--script); }
 
-@media (max-width: 41.99rem) { .paper .empty + .month { display: none; } }
+@container work (max-width: 39.99rem) { .paper .empty + .month { display: none; } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.mood li { transition: rotate .5s cubic-bezier(.2, .8, .2, 1); }
 	.mood li:hover { rotate: 0deg; }
@@ -130,6 +126,8 @@ progress::-moz-progress-bar { background: var(--gold); }
 	.mood { grid-template-columns: repeat(3, 1fr); }
 	.mood li:last-child:nth-child(odd):not(:only-child) { grid-column: auto; justify-self: stretch; width: auto; }
 	.paper .sheet { padding: 3rem 3.2rem; }
+}
+@container work (min-width: 40rem) {
 	.paper .work > .month { padding: 1.2rem; border: 0; }
 	.paper .month li, .paper .month .none { background: none; }
 	.paper .month .weekday { font-style: italic; font-weight: 400; }

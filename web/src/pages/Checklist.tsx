@@ -1,9 +1,9 @@
 import { Link, useLoaderData } from "react-router";
 import { post, put, remove } from "../api.ts";
-import { Page } from "../Page.tsx";
 import { SaveForm, typed } from "../SaveForm.tsx";
 import type { ChecklistItem } from "../types.ts";
 import { UNITS, when } from "../words.ts";
+import { PlannerPage } from "./PlannerPage.tsx";
 import { WhoDoesIt } from "./TaskRow.tsx";
 
 const typedStep = (form: FormData) => ({
@@ -16,8 +16,8 @@ const typedStep = (form: FormData) => ({
 export function Checklist() {
   const items = useLoaderData<ChecklistItem[]>();
   return (
-    <Page title="Your checklist" bar kind="work">
-      <p><Link to="/planner">All weddings</Link></p>
+    <PlannerPage title="Your checklist">
+      <p className="narrow"><Link to="/planner">All weddings</Link></p>
       <h1>Your checklist</h1>
       <p>Every new wedding starts with these steps, dated from the wedding day. Changes here don't touch weddings you already have.</p>
       <ul className="rows docs">
@@ -29,7 +29,7 @@ export function Checklist() {
         <div><WhoDoesIt id="who" /></div>
         <button>Add</button>
       </SaveForm>
-    </Page>
+    </PlannerPage>
   );
 }
 

@@ -40,7 +40,7 @@ test("a couple joins, ticks a to-do and agrees, and the planner sees it", async 
 
   await planner.reload();
   await expect(planner.getByText("Ava Stone")).toBeVisible();
-  await planner.getByRole("link", { name }).click();
+  await planner.getByRole("main").getByRole("link", { name }).click();
   await expect(planner.getByText("Works for one more person, then switches off.")).toBeVisible();
 });
 
@@ -232,7 +232,7 @@ test("what a visitor writes reaches the planner's inbox", async ({ planner, phon
 
 test("every page fits the screen, and the browser blocks nothing", async ({ planner, phone }) => {
   await planner.goto("/planner");
-  const wedding = await planner.locator(".rows:not(.todo)").getByRole("link", { name: "Sofia & James" }).getAttribute("href");
+  const wedding = await planner.getByRole("link", { name: /Sofia & James/ }).first().getAttribute("href");
   await planner.goto(wedding!);
   const contract = await planner.getByRole("link", { name: "Planning agreement" }).getAttribute("href");
   const preview = `${wedding}/preview`;

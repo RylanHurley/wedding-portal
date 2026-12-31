@@ -1,9 +1,9 @@
 import { type ComponentProps, useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import { put, remove, upload } from "../api.ts";
-import { Page } from "../Page.tsx";
 import { picked, type Said, SaveForm, Says, typed } from "../SaveForm.tsx";
 import type { Site, Spot } from "../types.ts";
+import { PlannerPage } from "./PlannerPage.tsx";
 
 const BOXES = ["name", "tagline", "about", "email", "phone", "instagram", "facebook", "tiktok"] as const;
 
@@ -86,8 +86,8 @@ export function Website() {
   const box = (name: (typeof BOXES)[number]) => ({ id: name, name, defaultValue: page[name] });
   const social: ComponentProps<"input"> = { maxLength: 300, autoCapitalize: "none", spellCheck: false };
   return (
-    <Page title="Your website" bar kind="work">
-      <p><Link to="/planner">All weddings</Link></p>
+    <PlannerPage title="Your website">
+      <p className="narrow"><Link to="/planner">All weddings</Link></p>
       <h1>Your website</h1>
       <p>Anyone can see this. Boxes you leave empty don't show. <a href="/" target="_blank">Look at it</a></p>
       <Says said={said} />
@@ -131,6 +131,6 @@ export function Website() {
           <Photo key={spot} title={title} hint={hint} spot={spot} version={page.extraPhotos[spot] ?? ""} words={page.extraPhotoWords[spot] ?? ""} />
         ))}
       </section>
-    </Page>
+    </PlannerPage>
   );
 }

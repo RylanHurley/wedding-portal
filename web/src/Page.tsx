@@ -16,10 +16,12 @@ interface Props {
   kind: string;
   /** Shown between the bar and the middle part. */
   above?: ReactNode;
+  /** Shown to the left of the middle part, on screens with room for it. */
+  beside?: ReactNode;
   children: ReactNode;
 }
 
-export function Page({ title, paper = false, bar = false, kind, above, children }: Props) {
+export function Page({ title, paper = false, bar = false, kind, above, beside, children }: Props) {
   const main = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -31,13 +33,14 @@ export function Page({ title, paper = false, bar = false, kind, above, children 
     if (!main.current?.contains(document.activeElement)) main.current?.focus({ preventScroll: true });
   }, []);
 
+  const middle = <main className={kind} ref={main} tabIndex={-1}>{children}</main>;
   return (
     <>
       <title>{title}</title>
       {paper && <meta name="theme-color" content="#2d0a13" />}
       {bar && <Bar />}
       {above}
-      <main className={kind} ref={main} tabIndex={-1}>{children}</main>
+      {beside ? <div className="desk">{beside}{middle}</div> : middle}
     </>
   );
 }

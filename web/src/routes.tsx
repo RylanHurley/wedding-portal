@@ -32,7 +32,7 @@ import { Trouble } from "./SaveForm.tsx";
 import type { MyWedding } from "./types.ts";
 
 /** A page's data has the same address as the page, with /api in front. */
-async function load({ request }: LoaderFunctionArgs): Promise<unknown> {
+async function load({ request }: Pick<LoaderFunctionArgs, "request">): Promise<unknown> {
   const { pathname, search } = new URL(request.url);
   try {
     return await get(`/api${pathname}${search}`, request.signal);
@@ -78,13 +78,21 @@ export const routes: RouteObject[] = [
           { path: "/join/account", loader: load, element: <Account /> },
           { path: "/weddings", loader: weddings, element: <Weddings /> },
           ...couplePages("/weddings/:wedding"),
-          { path: "/planner", loader: load, element: <PlannerHome /> },
-          { path: "/planner/search", loader: load, element: <Search /> },
-          { path: "/planner/calendar", loader: load, element: <PlannerCalendar /> },
-          { path: "/planner/checklist", loader: load, element: <Checklist /> },
-          { path: "/planner/website", loader: load, element: <Website /> },
-          { path: "/planner/weddings/:wedding", loader: load, element: <PlannerWedding /> },
-          { path: "/planner/weddings/:wedding/documents/:document", loader: load, element: <PlannerDocument /> },
+          {
+            // The list of weddings next to each of these pages. Always asked for again, so a new wedding is on it.
+            id: "planner",
+            loader: ({ request }) => load({ request: new Request(new URL("/planner/weddings", request.url), request) }),
+            shouldRevalidate: () => true,
+            children: [
+              { path: "/planner", loader: load, element: <PlannerHome /> },
+              { path: "/planner/search", loader: load, element: <Search /> },
+              { path: "/planner/calendar", loader: load, element: <PlannerCalendar /> },
+              { path: "/planner/checklist", loader: load, element: <Checklist /> },
+              { path: "/planner/website", loader: load, element: <Website /> },
+              { path: "/planner/weddings/:wedding", loader: load, element: <PlannerWedding /> },
+              { path: "/planner/weddings/:wedding/documents/:document", loader: load, element: <PlannerDocument /> },
+            ],
+          },
           ...couplePages("/planner/weddings/:wedding/preview"),
           { path: "*", element: <NotAvailable /> },
         ],

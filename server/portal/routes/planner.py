@@ -203,6 +203,12 @@ def home(portal: Site, conn: Tx) -> PlannerHome:
     )
 
 
+@router.get("/weddings")
+def list_of_weddings(conn: Tx) -> list[WeddingSummary]:
+    """For the side of every page."""
+    return weddings.summaries(conn)
+
+
 @router.get("/search")
 def find(conn: Tx, q: Annotated[str, Query(max_length=200), AfterValidator(storable)] = "") -> list[SearchResult]:
     return search.find(conn, q)

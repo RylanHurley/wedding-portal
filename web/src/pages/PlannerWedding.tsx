@@ -1,10 +1,10 @@
 import { Fragment } from "react";
 import { Link, useLoaderData } from "react-router";
 import { post, put } from "../api.ts";
-import { Page } from "../Page.tsx";
 import { SaveForm, typed } from "../SaveForm.tsx";
 import type { PlannerTask, PlannerWedding as Wedding } from "../types.ts";
 import { fullDate } from "../words.ts";
+import { PlannerPage } from "./PlannerPage.tsx";
 import { Couple, Documents, Files, Links, Notes, Payments, TurnedAway } from "./PlannerSections.tsx";
 import { TaskRow, typedTask, WhoDoesIt } from "./TaskRow.tsx";
 
@@ -12,8 +12,8 @@ export function PlannerWedding() {
   const wedding = useLoaderData<Wedding>();
   const path = `/api/planner/weddings/${wedding.id}`;
   return (
-    <Page title={wedding.name} bar kind="work">
-      <p><Link to="/planner">All weddings</Link></p>
+    <PlannerPage title={wedding.name}>
+      <p className="narrow"><Link to="/planner">All weddings</Link></p>
       <h1>{wedding.name}</h1>
       <p>{wedding.weddingDate ? fullDate(wedding.weddingDate) : "No date yet"}</p>
       {wedding.place && <p>{wedding.place}</p>}
@@ -75,7 +75,7 @@ export function PlannerWedding() {
       <Payments wedding={wedding} />
       <Notes wedding={wedding} />
       <Couple wedding={wedding} />
-    </Page>
+    </PlannerPage>
   );
 }
 
