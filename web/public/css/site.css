@@ -118,7 +118,7 @@ footer a { display: inline-block; padding: .65rem; font-size: .95rem; }
 	.desk { padding-inline: 1.5rem; }
 	.invitation .face { grid-template-columns: 38% 1fr; align-content: center; min-height: min(39rem, calc(100svh - 11.5rem)); padding: 2.5rem 1.5rem 2.5rem 0; }
 	.invitation .said { grid-column: 2; }
-	.invitation h1 { padding-left: 0; font-size: clamp(4.4rem, 9vw, 7.8rem); }
+	.invitation h1 { padding-left: 0; font-size: clamp(4.4rem, 9vw, 6.6rem); }
 	.flowers { inset: 1.6rem auto 0 0; width: 40%; height: auto; background-position: 50% 100%; background-size: contain; }
 	[data-flowers="blush"] .flowers, [data-flowers="ivory"] .flowers { inset: -1rem auto -3rem -4.2rem; width: 47%; height: auto; background: url(/img/bouquet-peony-side.webp) 0 100% / contain no-repeat; }
 	[data-flowers="ivory"] .flowers { background-image: url(/img/bouquet-ivory-side.webp); }

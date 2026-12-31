@@ -69,6 +69,18 @@ test("the envelope is sealed once on each device, and again when they ask", asyn
   await expect(planner.getByRole("button", { name: "Open your invitation" })).toHaveCount(0);
 });
 
+test("on the first day, with no date or place yet, the flowers stay clear of the names", async ({ planner, phone }) => {
+  const code = await addWedding(planner, unique("Ava & Noah"));
+  const couple = await phone();
+  await join(couple, code, "Ava");
+  const names = (await couple.locator(".invite .names").boundingBox())!;
+  const flowers = (await couple.locator(".invite .flowers").boundingBox())!;
+  // Under the names, or next to them. The picture has some air on its right side.
+  const under = flowers.y - (names.y + names.height);
+  const beside = names.x + 32 - (flowers.x + flowers.width);
+  expect(Math.max(under, beside)).toBeGreaterThanOrEqual(0);
+});
+
 test("a file goes up, is shared, replaced and taken away", async ({ planner, phone }) => {
   const code = await addWedding(planner, unique("Files"));
   const couple = await phone();
