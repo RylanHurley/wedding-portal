@@ -14,4 +14,4 @@
 
 ## If a database from the Java version ever moves over
 
-It has the same first nine files and keeps its own list of what ran, so this version starts on it as it is and only adds what is new. That is one way: files are kept in pieces afterwards, which the Java version can't read. Back up with [`ops/backup.sh`](../ops/backup.sh) first.
+It has the same first nine files and keeps its own list of what ran, so this version starts on it as it is and only adds what is new. That is one way: files are kept in pieces afterwards, which the Java version can't read. Make a copy with `pg_dump` first.
