@@ -113,9 +113,9 @@ progress::-moz-progress-bar { background: var(--gold); }
 /* The calendar */
 .paper .work { max-width: 60rem; }
 .paper .views { border-color: var(--on-wall); border-radius: 2px; }
-.paper .views a { padding: .6rem 1.2rem; }
+.paper .views a { padding: .6rem min(1.2rem, 5vw); }
 .paper .views [aria-current] { background: var(--on-wall); color: var(--accent); font-weight: 400; }
-.paper .turn h1 { font-size: clamp(2.1rem, 9vw, 2.9rem); line-height: 1.1; white-space: nowrap; }
+.paper .turn h1 { font-size: clamp(min(2.1rem, 11vw), 9vw, 2.9rem); line-height: 1.1; }
 .paper .turn a { border-color: rgb(255 240 225 / .5); }
 .paper .work > .month { padding: .6rem 1.3rem; }
 .paper .month li:first-of-type { border-top: 0; }
