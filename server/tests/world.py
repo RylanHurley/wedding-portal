@@ -57,7 +57,7 @@ class World:
         self.run(
             lambda conn: conn.execute(
                 """
-                truncate person, wedding, email_code, attempt, checklist_item cascade;
+                truncate person, wedding, email_code, attempt, checklist_item, extra_photo cascade;
                 insert into checklist_item select * from checklist_start;
                 update site set name = 'Wedding Portal', tagline = '', about = '', email = '', phone = '',
                     instagram = '', facebook = '', tiktok = '', photo = null, photo_version = ''

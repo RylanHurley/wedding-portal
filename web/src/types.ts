@@ -253,7 +253,10 @@ export interface Site {
   facebook: string;
   tiktok: string;
   photoVersion: string;
+  extraPhotos: Partial<Record<Spot, string>>;
 }
+
+export type Spot = "ABOUT" | "WIDE" | "TALL";
 
 export type Unit = "DAYS" | "WEEKS" | "MONTHS";
 

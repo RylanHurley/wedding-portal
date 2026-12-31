@@ -37,6 +37,14 @@ def photo(conn: Tx) -> Response:
     return Response(found, media_type="image/jpeg", headers={"Cache-Control": "max-age=31536000, public"})
 
 
+@router.get("/photo/{spot}")
+def extra_photo(spot: site.Spot, conn: Tx) -> Response:
+    found = site.get_extra_photo(conn, spot)
+    if found is None:
+        raise NotFoundError
+    return Response(found, media_type="image/jpeg", headers={"Cache-Control": "max-age=31536000, public"})
+
+
 @router.get("/health")
 def health(conn: Tx) -> PlainTextResponse:
     """Asked by the host and the uptime check. Says ok only if the database answers too."""

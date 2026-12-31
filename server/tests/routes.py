@@ -11,6 +11,7 @@ OPEN_TO_EVERYONE = {
     "/",
     "/privacy",
     "/photo",
+    "/photo/{spot}",
     "/login",
     "/login/code",
     "/join",
@@ -27,6 +28,8 @@ OPEN_TO_EVERYONE = {
     "/api/logout",
     "/assets",
     "/css",
+    "/fonts",
+    "/img",
 }
 
 

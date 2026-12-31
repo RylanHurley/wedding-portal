@@ -10,7 +10,7 @@ A client portal for a wedding planner. The planner runs every wedding from one p
 
 - **The planner** is one Google account, set in the server's settings. She creates weddings and sees all of them. Her side can't be opened with an emailed code.
 - **The couple** types the code from their planner and makes an account right there, with Google or any email. The code lets two people in, then switches off, so a forwarded one is useless.
-- **The public website** is one screen the planner writes herself: her name, a photo, about, contact and social links. Photos are shrunk, turned upright and stripped of the place they were taken.
+- **The public website** is a paper invitation with a wax seal, in words and photos the planner changes herself: her name, about, four spots for photos, contact and social links. Photos are shrunk, turned upright and stripped of the place they were taken.
 - **Every wedding starts with the same checklist**, dated from the wedding day. If the day moves, the open steps move too. To-dos show as a list or a calendar.
 - **The planner can see any wedding as its couple does.** It is their real page, with every button off.
 - **There are no passwords.** Email accounts get a 6-digit code that works once, for ten minutes, with five tries. Whichever way someone signs in, the same confirmed email is the same account.

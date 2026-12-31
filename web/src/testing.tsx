@@ -63,8 +63,8 @@ export async function open(address: string, me: Me, answers: Record<string, Answ
 }
 
 /** Picks a file and sends its form. jsdom can't put a picked file into a form, so this does. Real uploads are in e2e. */
-export function sendFile(label: string, file: File) {
-  const input = screen.getByLabelText<HTMLInputElement>(label);
+export function sendFile(label: string, file: File, place: Pick<typeof screen, "getByLabelText"> = screen) {
+  const input = place.getByLabelText<HTMLInputElement>(label);
   vi.stubGlobal(
     "FormData",
     class extends FormData {

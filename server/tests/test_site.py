@@ -262,3 +262,40 @@ def test_a_photo_can_be_taken_down(world: World, boss: Phone) -> None:
     assert boss.delete("/api/planner/website/photo").status_code == 204
     assert "<img" not in website(world)
     assert phone.get("/photo").status_code == 404
+
+
+def test_every_spot_for_a_photo_is_its_own(world: World, boss: Phone, sofia: Phone) -> None:
+    save(boss, about="Hello.")
+    phone = world.phone()
+    picture = encode(Image.new("RGB", (60, 40), RED), "png")
+    for spot in ("ABOUT", "WIDE", "TALL"):
+        address = f"/api/planner/website/photo/{spot}"
+        assert phone.get(f"/photo/{spot}").status_code == 404
+        assert f"/photo/{spot}" not in website(world)
+        assert sofia.upload("PUT", address, "photo", picture).status_code == 403
+        assert boss.upload("PUT", address, "photo", b"<html>").json()["problem"] == "NOT_A_PHOTO"
+        assert boss.upload("PUT", address, "photo", picture).status_code == 204
+        shown_now = phone.get(f"/photo/{spot}")
+        assert shown_now.headers["content-type"] == "image/jpeg"
+        assert f'src="/photo/{spot}?v=' in website(world)
+    assert phone.get("/photo").status_code == 404
+
+    before = boss.json("/api/planner/website")["extraPhotos"]
+    assert boss.upload("PUT", "/api/planner/website/photo/WIDE", "photo", picture).status_code == 204
+    after = boss.json("/api/planner/website")["extraPhotos"]
+    assert after["WIDE"] != before["WIDE"]
+    assert after["TALL"] == before["TALL"]
+
+    assert sofia.delete("/api/planner/website/photo/WIDE").status_code == 403
+    assert boss.delete("/api/planner/website/photo/WIDE").status_code == 204
+    assert sorted(boss.json("/api/planner/website")["extraPhotos"]) == ["ABOUT", "TALL"]
+    assert boss.upload("PUT", "/api/planner/website/photo/ANYWHERE", "photo", picture).status_code in (400, 404, 422)
+
+
+@pytest.mark.parametrize(
+    ("name", "initials"),
+    [("Juniper & Vale", "J&amp;V"), ("Juniper Vale Events", "J&amp;V"), ("juniper", "J"), ("<b>", "")],
+)
+def test_the_wax_seal_has_the_business_initials(world: World, boss: Phone, name: str, initials: str) -> None:
+    save(boss, name=name)
+    assert f'<span class="seal" aria-hidden="true">{initials}</span>' in website(world)

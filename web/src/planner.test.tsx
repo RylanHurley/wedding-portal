@@ -315,6 +315,7 @@ const site: Site = {
   facebook: "",
   tiktok: "",
   photoVersion: "abc",
+  extraPhotos: {},
 };
 
 test("a link to anywhere else is not saved and nothing she typed is lost", async () => {
@@ -343,7 +344,7 @@ test("what the planner writes is saved, and the page shows the links it made", a
   await page.user.type(screen.getByLabelText("Instagram name or link"), "@juniper.vale");
   await page.user.click(press("Save"));
   await screen.findByText("Saved. Your website shows it now.");
-  const { photoVersion: _, ...boxes } = site;
+  const { photoVersion: _, extraPhotos: __, ...boxes } = site;
   expect(page.sent[0]?.body).toEqual({ ...boxes, instagram: "@juniper.vale" });
   await screen.findByDisplayValue("https://www.instagram.com/juniper.vale");
 });
@@ -359,6 +360,23 @@ test("a file that is not a photo changes nothing, and a photo can be taken down"
   expect((await screen.findByRole("alert")).textContent).toContain("couldn't be opened as a photo");
   await page.user.click(press("Remove photo"));
   await waitFor(() => expect(page.sent[1]?.what).toBe("DELETE /api/planner/website/photo"));
+});
+
+test("each spot for a photo has its own picture, and changing one leaves the others alone", async () => {
+  const page = await open("/planner/website", planner, {
+    "GET /api/planner/website": { ...site, extraPhotos: { WIDE: "w1" } },
+    "PUT /api/planner/website/photo/TALL": undefined,
+    "DELETE /api/planner/website/photo/WIDE": undefined,
+  });
+  const wide = within(screen.getByRole("region", { name: "Wide photo" }));
+  expect(wide.getByRole("img").getAttribute("src")).toBe("/photo/WIDE?v=w1");
+  await page.user.click(wide.getByRole("button", { name: "Remove photo" }));
+  await waitFor(() => expect(page.sent[0]?.what).toBe("DELETE /api/planner/website/photo/WIDE"));
+  const tall = within(screen.getByRole("region", { name: "Tall photo" }));
+  expect(tall.queryByRole("img")).toBeNull();
+  sendFile("Add a photo", new File(["x"], "x.png", { type: "image/png" }), tall);
+  await tall.findByText("Your new photo is on the website.");
+  expect(page.sent[1]?.what).toBe("PUT /api/planner/website/photo/TALL");
 });
 
 test("the business name is on every page", async () => {
